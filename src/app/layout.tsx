@@ -33,9 +33,31 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://v2.ayushetty.me"),
   title: "Ayush Shetty — Craft & Architecture",
   description:
     "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/favicon.ico",
+  },
+  openGraph: {
+    title: "Ayush Shetty — Craft & Architecture",
+    description:
+      "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
+    url: "https://v2.ayushetty.me",
+    siteName: "Ayush Shetty",
+    images: [{ url: "/favicon.ico", alt: "Ayush Shetty" }],
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Ayush Shetty — Craft & Architecture",
+    description:
+      "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
+    images: ["/favicon.ico"],
+  },
 };
 
 export default function RootLayout({
