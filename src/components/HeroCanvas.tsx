@@ -152,11 +152,13 @@ const FRAGMENT_SHADER = /* glsl */ `
   varying float vRipple;
 
   vec3 iridescentPalette(float t) {
-    vec3 a = vec3(0.55, 0.56, 0.62);
-    vec3 b = vec3(0.45, 0.44, 0.48);
-    vec3 c = vec3(1.0, 1.0, 1.0);
-    vec3 d = vec3(0.00, 0.33, 0.67);
-    return a + b * cos(6.28318 * (c * t + d));
+    // Subtle luxury pearl, brushed titanium, and warm champagne sheen (zero neon)
+    vec3 pearl = vec3(0.95, 0.94, 0.91);
+    vec3 silver = vec3(0.76, 0.77, 0.80);
+    vec3 champagne = vec3(0.84, 0.71, 0.55);
+    float w1 = 0.5 + 0.5 * cos(6.28318 * t);
+    float w2 = 0.5 + 0.5 * sin(6.28318 * t * 0.7);
+    return mix(mix(silver, pearl, w1), champagne, w2 * 0.45);
   }
 
   void main() {
@@ -248,7 +250,7 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
     const container = containerRef.current;
     if (!container) return;
 
-    const initial = SHADER_THEMES[themeRef.current] ?? SHADER_THEMES.chrome;
+    const initial = SHADER_THEMES[themeRef.current] ?? SHADER_THEMES.titanium;
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
 
@@ -286,11 +288,13 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
       uRimColor: { value: new THREE.Color(initial.rimHex) },
       uIridescence: {
         value:
-          themeRef.current === "chrome"
-            ? 0.82
-            : themeRef.current === "solar"
-              ? 0.35
-              : 0.25,
+          themeRef.current === "titanium"
+            ? 0.55
+            : themeRef.current === "alabaster"
+              ? 0.65
+              : themeRef.current === "bronze"
+                ? 0.28
+                : 0.18,
       },
     };
 
@@ -446,7 +450,13 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
       );
 
       const targetIrid =
-        activeTheme === "chrome" ? 0.82 : activeTheme === "solar" ? 0.35 : 0.25;
+        activeTheme === "titanium"
+          ? 0.55
+          : activeTheme === "alabaster"
+            ? 0.65
+            : activeTheme === "bronze"
+              ? 0.28
+              : 0.18;
       uniforms.uIridescence.value = THREE.MathUtils.lerp(
         uniforms.uIridescence.value,
         targetIrid,

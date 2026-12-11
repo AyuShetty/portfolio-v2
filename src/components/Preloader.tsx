@@ -9,11 +9,11 @@ interface PreloaderProps {
 }
 
 const TELEMETRY_LINES = [
-  "ALLOCATING WEBGL2 CONTEXT...",
-  "COMPILING 3D SIMPLEX GLSL SHADERS...",
-  "CALIBRATING FRESNEL CHROME SPECULAR...",
-  "SYNCING LENIS TELEMETRY STREAM...",
-  "STAGE LOCKED // READY FOR ENTRY",
+  "ALLOCATING WEBGL2 STAGE...",
+  "COMPILING LIQUID TITANIUM SHADERS...",
+  "CALIBRATING FRESNEL STUDIO LIGHTING...",
+  "SYNCING ARCHITECTURAL MOTION BUS...",
+  "ATELIER READY // ENTER",
 ];
 
 export function Preloader({ onComplete }: PreloaderProps) {
@@ -103,7 +103,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
   return (
     <div
       aria-label="Loading AYU.OS portfolio stage"
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#07080A] px-6 py-8 md:px-12 md:py-10 select-none"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#09090B] px-6 py-8 md:px-12 md:py-10 select-none"
       style={{
         clipPath:
           phase === "revealing"
@@ -122,42 +122,46 @@ export function Preloader({ onComplete }: PreloaderProps) {
         }}
       />
 
-      {/* Top Telemetry Header */}
+      {/* Top Editorial Header */}
       <div className="relative z-10 flex items-center justify-between font-mono text-[11px] tracking-[0.2em] text-zinc-400">
         <div className="flex items-center gap-3">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#CCFF00] animate-pulse" />
-          <span className="text-zinc-200 font-medium">
-            AYU.OS // WEBGL STAGE INITIALIZING
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#C89B6E] animate-pulse" />
+          <span className="text-[#F4F1EA] font-medium">
+            AYUSH SHETTY // ATELIER STAGE
           </span>
         </div>
         <div className="hidden sm:flex items-center gap-4 text-zinc-500">
-          <span>SYS.REV 2.0</span>
+          <span>EDITION 02</span>
           <span>12.9716° N / 77.5946° E</span>
         </div>
       </div>
 
       {/* Center Kinetic Counter */}
       <div className="relative z-10 flex flex-col items-start justify-center my-auto">
-        <div className="font-mono text-xs uppercase tracking-[0.25em] text-[#CCFF00] mb-3">
-          CRAFT &amp; OBSESSION // BOOT SEQUENCE
+        <div className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-[#D6B48C]">
+          <span>CRAFT &amp; OBSESSION</span>
+          <span className="text-zinc-600">/</span>
+          <span className="font-serif italic normal-case tracking-normal text-base text-[#F4F1EA]/90">
+            Initializing
+          </span>
         </div>
 
         <div className="flex items-baseline gap-4">
           <span
-            className="font-display text-[22vw] sm:text-[15vw] md:text-[11rem] font-extrabold leading-[0.85] tracking-[-0.05em] text-white tabular-nums"
+            className="font-display text-[22vw] sm:text-[15vw] md:text-[11rem] font-extrabold leading-[0.85] tracking-[-0.05em] text-[#F4F1EA] tabular-nums"
           >
             {formattedCounter}
           </span>
-          <span className="font-mono text-2xl md:text-4xl font-bold text-[#CCFF00]">
+          <span className="font-serif italic text-3xl md:text-5xl text-[#D6B48C]">
             %
           </span>
         </div>
 
         {/* Precision progress bar */}
         <div className="mt-8 w-full max-w-xl">
-          <div className="h-[2px] w-full bg-zinc-800/90 overflow-hidden">
+          <div className="h-[1px] w-full bg-white/[0.08] overflow-hidden">
             <div
-              className="h-full bg-[#CCFF00] transition-[width] duration-75 ease-out"
+              className="h-full bg-[#D6B48C] transition-[width] duration-75 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -169,16 +173,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
       </div>
 
       {/* Bottom Interactive Entry Controls */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800/80 pt-5">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5">
         <div className="font-mono text-[11px] tracking-[0.15em] text-zinc-500">
-          LUSION × MOTORSPORT TELEMETRY ARCHITECTURE
+          REAL-TIME WEBGL &amp; ARCHITECTURAL SYSTEMS
         </div>
 
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => triggerReveal(false)}
-            className="group flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-4 py-2 font-mono text-[11px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-zinc-600 hover:text-white cursor-pointer"
+            className="group flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111114]/80 px-4 py-2 font-mono text-[11px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-white/25 hover:text-[#F4F1EA] cursor-pointer"
           >
             <VolumeX className="h-3.5 w-3.5 text-zinc-500 group-hover:text-zinc-300" />
             <span>{phase === "ready" ? "ENTER SILENT" : "SKIP"}</span>
@@ -187,7 +191,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
           <button
             type="button"
             onClick={() => triggerReveal(true)}
-            className="group flex items-center gap-2 rounded-full bg-[#CCFF00] px-5 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[#07080A] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            className="group flex items-center gap-2 rounded-full bg-[#F4F1EA] px-5 py-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-[#09090B] transition-transform duration-200 hover:scale-[1.02] hover:bg-[#D6B48C] active:scale-[0.98] cursor-pointer"
           >
             <Volume2 className="h-3.5 w-3.5" />
             <span>ENTER WITH SOUND</span>

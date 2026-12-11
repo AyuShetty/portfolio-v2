@@ -5,7 +5,6 @@ import {
   Volume2,
   VolumeX,
   Command,
-  Activity,
   Sparkles,
   Navigation,
   Copy,
@@ -26,11 +25,12 @@ interface TelemetryHudProps {
 }
 
 const ACT_ROUTES = [
-  { id: "#act-01", code: "01", label: "LIQUID CHROME HERO" },
+  { id: "#act-01", code: "01", label: "LIQUID TITANIUM HERO" },
   { id: "#act-02", code: "02", label: "CRAFT & OBSESSION" },
   { id: "#act-03", code: "03", label: "PROJECT VAULT" },
-  { id: "#act-04", code: "04", label: "PHYSICS SKILL ARENA" },
-  { id: "#act-05", code: "05", label: "CONTACT PIT-WALL" },
+  { id: "#act-04", code: "04", label: "3D DOME GALLERY" },
+  { id: "#act-05", code: "05", label: "PHYSICS SKILL ARENA" },
+  { id: "#act-06", code: "06", label: "CONTACT ATELIER" },
 ];
 
 function getBengaluruTime(): string {
@@ -52,7 +52,6 @@ export function TelemetryHud({
   onThemeChange,
 }: TelemetryHudProps) {
   const [istTime, setIstTime] = useState<string>("--:--:--");
-  const [fps, setFps] = useState<number>(60);
   const [muted, setMuted] = useState<boolean>(true);
   const [cmdOpen, setCmdOpen] = useState<boolean>(false);
   const [emailCopied, setEmailCopied] = useState<boolean>(false);
@@ -71,28 +70,6 @@ export function TelemetryHud({
       window.cancelAnimationFrame(rafId);
       window.clearInterval(interval);
     };
-  }, []);
-
-  // Live FPS telemetry meter
-  useEffect(() => {
-    let frames = 0;
-    let lastSample = performance.now();
-    let rafId = 0;
-
-    const sample = (now: number) => {
-      frames += 1;
-      const elapsed = now - lastSample;
-      if (elapsed >= 500) {
-        const measured = Math.round((frames * 1000) / elapsed);
-        setFps(Math.min(144, Math.max(1, measured)));
-        frames = 0;
-        lastSample = now;
-      }
-      rafId = window.requestAnimationFrame(sample);
-    };
-
-    rafId = window.requestAnimationFrame(sample);
-    return () => window.cancelAnimationFrame(rafId);
   }, []);
 
   // Cmd+K / Ctrl+K shortcut listener
@@ -142,34 +119,28 @@ export function TelemetryHud({
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-4 py-4 md:px-8 md:py-6">
-        {/* Top-Left Identity & Bengaluru IST Clock */}
-        <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/10 bg-[#07080A]/70 px-3.5 py-2 backdrop-blur-md">
+        {/* Minimal Identity & Live Bengaluru IST */}
+        <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-4 py-2 backdrop-blur-md">
           <span
-            className="h-2 w-2 rounded-full animate-pulse"
+            className="h-1.5 w-1.5 rounded-full transition-colors duration-300"
             style={{ backgroundColor: currentTheme.accentHex }}
           />
-          <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-zinc-100">
-            AYU.OS
+          <span className="font-serif italic text-sm tracking-normal text-[#F4F1EA]">
+            Ayush Shetty
           </span>
-          <span className="hidden sm:inline text-zinc-600">/</span>
-          <span className="hidden sm:inline font-mono text-[11px] tracking-[0.14em] text-zinc-400">
-            BLR {istTime} IST
+          <span className="hidden sm:inline text-zinc-700">·</span>
+          <span className="hidden sm:inline font-mono text-[10px] tracking-[0.16em] text-zinc-400 tabular-nums">
+            {istTime} IST
           </span>
         </div>
 
-        {/* Top-Right Telemetry Controls: FPS + Shader Switcher + Sound + Cmd+K */}
+        {/* Calm Material Mode + Sound + Cmd+K */}
         <div className="pointer-events-auto flex items-center gap-2">
-          {/* FPS Readout */}
-          <div className="hidden lg:flex items-center gap-1.5 rounded-full border border-white/10 bg-[#07080A]/70 px-3 py-2 font-mono text-[11px] tracking-[0.14em] text-zinc-300 backdrop-blur-md">
-            <Activity className="h-3 w-3 text-[#CCFF00]" />
-            <span className="tabular-nums">{fps} FPS</span>
-          </div>
-
-          {/* Shader Mode Switcher Pill */}
+          {/* Material Mode Switcher */}
           <div
-            className="flex items-center gap-1 rounded-full border border-white/10 bg-[#07080A]/75 p-1 backdrop-blur-md"
+            className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-[#09090B]/75 p-1 backdrop-blur-md"
             role="group"
-            aria-label="Shader theme switcher"
+            aria-label="Material shader mode"
           >
             {SHADER_THEME_ORDER.map((id) => {
               const cfg = SHADER_THEMES[id];
@@ -180,18 +151,18 @@ export function TelemetryHud({
                   type="button"
                   data-cursor="MODE"
                   onClick={() => handleSelectTheme(id)}
-                  title={cfg.label}
+                  title={`${cfg.label} — ${cfg.subtitle}`}
                   className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] transition-all cursor-pointer ${
                     isActive
-                      ? "bg-white/12 text-white font-semibold"
-                      : "text-zinc-400 hover:text-zinc-200"
+                      ? "bg-white/[0.1] text-[#F4F1EA] font-medium"
+                      : "text-zinc-500 hover:text-zinc-300"
                   }`}
                 >
                   <span
                     className="h-1.5 w-1.5 rounded-full transition-transform"
                     style={{
                       backgroundColor: cfg.accentHex,
-                      transform: isActive ? "scale(1.25)" : "scale(0.9)",
+                      transform: isActive ? "scale(1.2)" : "scale(0.85)",
                     }}
                   />
                   <span className="hidden md:inline">{cfg.label}</span>
@@ -207,27 +178,27 @@ export function TelemetryHud({
             data-cursor={muted ? "UNMUTE" : "MUTE"}
             onClick={handleToggleSound}
             aria-label={muted ? "Enable sound" : "Mute sound"}
-            className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#07080A]/75 px-3 py-2 font-mono text-[10px] tracking-[0.16em] text-zinc-200 backdrop-blur-md transition-colors hover:border-[#CCFF00]/50 cursor-pointer"
+            className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-3 py-2 font-mono text-[10px] tracking-[0.16em] text-zinc-300 backdrop-blur-md transition-colors hover:border-[#D6B48C]/50 hover:text-[#F4F1EA] cursor-pointer"
           >
             {muted ? (
-              <VolumeX className="h-3.5 w-3.5 text-zinc-400" />
+              <VolumeX className="h-3.5 w-3.5 text-zinc-500" />
             ) : (
-              <Volume2 className="h-3.5 w-3.5 text-[#CCFF00]" />
+              <Volume2 className="h-3.5 w-3.5 text-[#D6B48C]" />
             )}
             <span className="hidden sm:inline">
-              {muted ? "MUTED" : "AUDIO"}
+              {muted ? "MUTED" : "SOUND"}
             </span>
           </button>
 
           {/* Cmd+K Trigger */}
           <button
             type="button"
-            data-cursor="OPEN"
+            data-cursor="INDEX"
             onClick={() => {
               audioEngine.playClickHarmonic();
               setCmdOpen((prev) => !prev);
             }}
-            className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#07080A]/75 px-3 py-2 font-mono text-[10px] tracking-[0.14em] text-zinc-200 backdrop-blur-md transition-colors hover:border-[#CCFF00]/60 hover:text-[#CCFF00] cursor-pointer"
+            className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-3 py-2 font-mono text-[10px] tracking-[0.14em] text-zinc-300 backdrop-blur-md transition-colors hover:border-[#D6B48C]/50 hover:text-[#F4F1EA] cursor-pointer"
           >
             <Command className="h-3 w-3" />
             <span>K</span>
@@ -235,26 +206,26 @@ export function TelemetryHud({
         </div>
       </header>
 
-      {/* Quick Telemetry Command Modal (Cmd+K) */}
+      {/* Architectural Command Console (Cmd+K) */}
       {cmdOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-16 sm:pt-24 backdrop-blur-sm overflow-y-auto pb-12"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#09090B]/80 px-4 pt-16 sm:pt-24 backdrop-blur-md overflow-y-auto pb-12"
           onClick={() => setCmdOpen(false)}
         >
           <div
             data-lenis-prevent
-            className="w-full max-w-xl rounded-2xl border border-white/15 bg-[#0C0E13]/95 p-5 shadow-2xl"
+            className="w-full max-w-xl rounded-2xl border border-white/[0.08] bg-[#111114]/95 p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[#CCFF00]">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-[#D6B48C]">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>AYU.OS // TELEMETRY CONSOLE</span>
+                <span>ATELIER // NAVIGATION CONSOLE</span>
               </div>
               <button
                 type="button"
                 onClick={() => setCmdOpen(false)}
-                className="font-mono text-[10px] tracking-[0.16em] text-zinc-400 hover:text-white cursor-pointer"
+                className="font-mono text-[10px] tracking-[0.16em] text-zinc-400 hover:text-[#F4F1EA] cursor-pointer"
               >
                 ESC
               </button>
@@ -273,10 +244,10 @@ export function TelemetryHud({
                     type="button"
                     onMouseEnter={() => audioEngine.playHoverTick()}
                     onClick={() => handleJumpAct(act.id)}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 font-mono text-[11px] tracking-[0.12em] text-zinc-200 transition-colors hover:border-[#CCFF00]/60 hover:bg-[#CCFF00]/10 hover:text-white cursor-pointer"
+                    className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2 font-mono text-[11px] tracking-[0.12em] text-zinc-300 transition-colors hover:border-[#D6B48C]/50 hover:bg-[#D6B48C]/10 hover:text-[#F4F1EA] cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <span className="text-[#CCFF00]">{act.code}</span>
+                      <span className="text-[#C89B6E]">{act.code}</span>
                       <span>{act.label}</span>
                     </span>
                     <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500" />
@@ -295,13 +266,13 @@ export function TelemetryHud({
                   type="button"
                   onMouseEnter={() => audioEngine.playHoverTick()}
                   onClick={handleToggleSound}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5 font-mono text-[11px] tracking-[0.12em] text-zinc-200 transition-colors hover:border-[#CCFF00]/60 cursor-pointer"
+                  className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 font-mono text-[11px] tracking-[0.12em] text-zinc-200 transition-colors hover:border-[#D6B48C]/50 cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
                     {muted ? (
                       <VolumeX className="h-3.5 w-3.5 text-zinc-400" />
                     ) : (
-                      <Volume2 className="h-3.5 w-3.5 text-[#CCFF00]" />
+                      <Volume2 className="h-3.5 w-3.5 text-[#D6B48C]" />
                     )}
                     <span>{muted ? "ENABLE AUDIO SYNTH" : "MUTE AUDIO SYNTH"}</span>
                   </span>
@@ -314,11 +285,11 @@ export function TelemetryHud({
                   type="button"
                   onMouseEnter={() => audioEngine.playHoverTick()}
                   onClick={handleCopyEmail}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5 font-mono text-[11px] tracking-[0.12em] text-zinc-200 transition-colors hover:border-[#CCFF00]/60 cursor-pointer"
+                  className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 font-mono text-[11px] tracking-[0.12em] text-zinc-200 transition-colors hover:border-[#D6B48C]/50 cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
                     {emailCopied ? (
-                      <Check className="h-3.5 w-3.5 text-[#CCFF00]" />
+                      <Check className="h-3.5 w-3.5 text-[#D6B48C]" />
                     ) : (
                       <Copy className="h-3.5 w-3.5 text-zinc-400" />
                     )}
@@ -333,10 +304,10 @@ export function TelemetryHud({
               </div>
             </div>
 
-            {/* Shader Switcher */}
+            {/* Material Mode Switcher */}
             <div className="mt-4 space-y-2">
               <div className="font-mono text-[10px] tracking-[0.18em] text-zinc-500">
-                SWITCH SHADER PIPELINE
+                SWITCH MATERIAL FINISH
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {SHADER_THEME_ORDER.map((id) => {
@@ -352,8 +323,8 @@ export function TelemetryHud({
                       }}
                       className={`flex items-center justify-between rounded-xl border px-3 py-2.5 font-mono text-[11px] tracking-[0.12em] transition-colors cursor-pointer ${
                         active
-                          ? "border-[#CCFF00]/70 bg-[#CCFF00]/10 text-white"
-                          : "border-white/10 bg-white/[0.02] text-zinc-300 hover:border-white/25"
+                          ? "border-[#D6B48C]/60 bg-[#D6B48C]/10 text-[#F4F1EA]"
+                          : "border-white/[0.08] bg-white/[0.02] text-zinc-300 hover:border-white/25"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -372,9 +343,9 @@ export function TelemetryHud({
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10px] tracking-[0.14em] text-zinc-500">
-              <span>AUDIO ENGINE: {muted ? "MUTED" : "ACTIVE"}</span>
-              <span>BLR {istTime} IST // {fps} FPS</span>
+            <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-3 font-mono text-[10px] tracking-[0.14em] text-zinc-500">
+              <span>AUDIO: {muted ? "MUTED" : "ACTIVE"}</span>
+              <span>BLR {istTime} IST</span>
             </div>
           </div>
         </div>

@@ -31,8 +31,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "ENGINEERING ZERO-LATENCY DIGITAL INSTRUMENTS.",
     summary:
       "Obsessed with tactile 60fps interfaces where WebGL2 shaders, physics, and Web Audio respond within a single frame. Every surface behaves like a precision motorsport cockpit rather than a static document.",
-    accentHex: "#CCFF00",
-    glowRgba: "rgba(204, 255, 0, 0.14)",
+    accentHex: "#E4E4E7",
+    glowRgba: "rgba(228, 228, 231, 0.08)",
     coords: "12.9716° N // 77.5946° E // 60FPS LOCK",
     telemetryTag: "GLSL SIMPLEX + LENIS + GSAP",
     signals: [
@@ -59,8 +59,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "AGENTS THAT EXECUTE, VERIFY, AND HAND OFF WORK.",
     summary:
       "Building local-first multi-agent systems that operate real browsers over CDP, share persistent SQLite memory graphs, and collaborate across Model Context Protocol buses without losing state.",
-    accentHex: "#00F0FF",
-    glowRgba: "rgba(0, 240, 255, 0.14)",
+    accentHex: "#D6B48C",
+    glowRgba: "rgba(214, 180, 140, 0.09)",
     coords: "CDP :9222 // MCP SSE :8001 // WAL SYNC",
     telemetryTag: "LOCAL LLMS + CDP + MISSION CONTROL",
     signals: [
@@ -87,8 +87,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "SHIPPED PRODUCTION ARCHITECTURE FROM SCHEMA TO EDGE.",
     summary:
       "Full-time product engineering experience shipping React, Next.js, C# ASP.NET Core, and PostgreSQL platforms under real user load. Strict schemas, clean RBAC boundaries, and zero-fluff API contracts.",
-    accentHex: "#FF4D00",
-    glowRgba: "rgba(255, 77, 0, 0.14)",
+    accentHex: "#C89B6E",
+    glowRgba: "rgba(200, 155, 110, 0.09)",
     coords: "NEXT 16 // ASP.NET CORE // POSTGRESQL",
     telemetryTag: "AVARCH LLC + DIECAST + SANKALPA",
     signals: [
@@ -115,8 +115,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "OPEN PROTOCOLS, TECHNICAL WRITING, AND MENTORSHIP.",
     summary:
       "Technology only counts when people can understand and wield it. From publishing 250+ protocol deep-dives at EtherWorld to mentoring children with Diya Ghar and organizing Web3 builder sprints.",
-    accentHex: "#00FFA3",
-    glowRgba: "rgba(0, 255, 163, 0.14)",
+    accentHex: "#F4F1EA",
+    glowRgba: "rgba(244, 241, 234, 0.08)",
     coords: "250+ ARTICLES // ETH.ED // DIYA GHAR",
     telemetryTag: "ETHERWORLD + METAQUBE + MENTORSHIP",
     signals: [
@@ -260,7 +260,7 @@ export function CraftSectors() {
     <section
       id="act-02"
       ref={sectionRef}
-      className="relative border-t border-white/10 bg-[#07080A] text-[#F4F5F7]"
+      className="relative border-t border-white/[0.08] bg-[#09090B] text-[#F4F1EA]"
     >
       <div
         ref={pinViewportRef}
@@ -271,14 +271,14 @@ export function CraftSectors() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-all duration-700 ease-out"
           style={{
-            background: `radial-gradient(circle at 65% 45%, ${activeChapter.glowRgba} 0%, rgba(7, 8, 10, 0.85) 55%, #07080A 100%)`,
+            background: `radial-gradient(circle at 65% 45%, ${activeChapter.glowRgba} 0%, rgba(9, 9, 11, 0.85) 55%, #09090B 100%)`,
           }}
         />
-        <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-35" />
+        <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-30" />
 
         {/* Top Telemetry Bar & Live Progress Rail */}
         <div className="relative z-20 mx-auto w-full px-5 pt-2 md:px-10 md:pt-24">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.24em] text-zinc-400">
                 <Terminal
@@ -293,7 +293,7 @@ export function CraftSectors() {
             </div>
 
             {/* Interactive Chapter Switcher Pills */}
-            <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0B0D12]/80 p-1 backdrop-blur-md">
+            <div className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114]/85 p-1 backdrop-blur-md">
               {CHAPTERS.map((chap, idx) => {
                 const isActive = idx === activeIndex;
                 return (
@@ -353,25 +353,25 @@ export function CraftSectors() {
                 key={chap.index}
                 data-cursor="INSPECT"
                 onMouseEnter={() => audioEngine.playHoverTick()}
-                className="sector-card group relative flex w-full shrink-0 flex-col justify-between overflow-hidden rounded-3xl border bg-[#0B0D12]/80 p-6 backdrop-blur-md transition-colors duration-500 md:h-[62vh] md:min-h-[450px] md:w-[74vw] lg:w-[66vw] md:p-10"
+                className="sector-card group relative flex w-full shrink-0 flex-col justify-between overflow-hidden rounded-3xl border bg-[#111114]/85 p-6 backdrop-blur-md transition-colors duration-500 md:h-[62vh] md:min-h-[450px] md:w-[74vw] lg:w-[66vw] md:p-10"
                 style={{
                   borderColor: isCurrent
-                    ? `${chap.accentHex}55`
-                    : "rgba(255,255,255,0.1)",
+                    ? `${chap.accentHex}45`
+                    : "rgba(255,255,255,0.08)",
                 }}
               >
                 {/* Huge Kinetic Background Numeral */}
                 <div
                   aria-hidden="true"
-                  className="sector-numeral pointer-events-none absolute -bottom-8 right-4 select-none font-display text-[36vw] font-extrabold leading-none tracking-[-0.06em] md:text-[21rem]"
-                  style={{ color: chap.accentHex, opacity: 0.1 }}
+                  className="sector-numeral pointer-events-none absolute -bottom-8 right-4 select-none font-serif italic text-[36vw] font-normal leading-none tracking-[-0.04em] md:text-[21rem]"
+                  style={{ color: chap.accentHex, opacity: 0.09 }}
                 >
                   {chap.index}
                 </div>
 
                 {/* Top Card Telemetry */}
                 <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-zinc-200">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#09090B]/60 px-3 py-1.5 font-mono text-[10px] tracking-[0.2em] text-zinc-200">
                     <SectorIcon kind={chap.icon} color={chap.accentHex} />
                     <span>{chap.code}</span>
                   </div>
@@ -383,7 +383,7 @@ export function CraftSectors() {
                 {/* Center Editorial Headline & Breakdown */}
                 <div className="relative z-10 my-6 grid gap-6 md:grid-cols-12 md:items-end">
                   <div className="space-y-4 md:col-span-7">
-                    <h2 className="font-display text-2xl font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-white sm:text-3xl md:text-5xl">
+                    <h2 className="font-display text-2xl font-extrabold uppercase leading-[0.98] tracking-[-0.03em] text-[#F4F1EA] sm:text-3xl md:text-5xl">
                       {chap.heading}
                     </h2>
                     <p className="max-w-xl text-sm leading-relaxed text-zinc-300 md:text-base">
@@ -396,7 +396,7 @@ export function CraftSectors() {
                     {chap.signals.map((sig) => (
                       <div
                         key={sig.label}
-                        className="rounded-xl border border-white/8 bg-white/[0.02] p-3 transition-colors duration-300 group-hover:border-white/15"
+                        className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 transition-colors duration-300 group-hover:border-white/15"
                       >
                         <div
                           className="font-mono text-[10px] font-bold tracking-[0.18em]"

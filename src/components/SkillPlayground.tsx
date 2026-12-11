@@ -18,20 +18,20 @@ interface SkillDef {
 }
 
 const SKILLS: SkillDef[] = [
-  { id: "ts", label: "TypeScript", tier: "CORE", accent: "#38BDF8" },
-  { id: "nextjs", label: "Next.js", tier: "WEB", accent: "#F4F5F7" },
-  { id: "three", label: "Three.js", tier: "3D", accent: "#CCFF00" },
-  { id: "glsl", label: "GLSL", tier: "SHADER", accent: "#00F0FF" },
-  { id: "python", label: "Python", tier: "CORE", accent: "#FFB800" },
-  { id: "fastapi", label: "FastAPI", tier: "API", accent: "#00FFA3" },
-  { id: "dotnet", label: "C# / .NET", tier: "SYSTEMS", accent: "#A855F7" },
-  { id: "postgres", label: "PostgreSQL", tier: "DATA", accent: "#60A5FA" },
-  { id: "docker", label: "Docker", tier: "INFRA", accent: "#00F0FF" },
-  { id: "playwright", label: "Playwright", tier: "CDP / QA", accent: "#CCFF00" },
-  { id: "agents", label: "AI Agents", tier: "LLM", accent: "#FF5E99" },
-  { id: "react", label: "React", tier: "UI", accent: "#38BDF8" },
-  { id: "gsap", label: "GSAP", tier: "MOTION", accent: "#00FFA3" },
-  { id: "linux", label: "Linux", tier: "OS", accent: "#FF4D00" },
+  { id: "ts", label: "TypeScript", tier: "CORE", accent: "#E4E4E7" },
+  { id: "nextjs", label: "Next.js", tier: "WEB", accent: "#F4F1EA" },
+  { id: "three", label: "Three.js", tier: "3D", accent: "#D6B48C" },
+  { id: "glsl", label: "GLSL", tier: "SHADER", accent: "#C89B6E" },
+  { id: "python", label: "Python", tier: "CORE", accent: "#A1A1AA" },
+  { id: "fastapi", label: "FastAPI", tier: "API", accent: "#E4E4E7" },
+  { id: "dotnet", label: "C# / .NET", tier: "SYSTEMS", accent: "#D6B48C" },
+  { id: "postgres", label: "PostgreSQL", tier: "DATA", accent: "#F4F1EA" },
+  { id: "docker", label: "Docker", tier: "INFRA", accent: "#C89B6E" },
+  { id: "playwright", label: "Playwright", tier: "CDP / QA", accent: "#E4E4E7" },
+  { id: "agents", label: "AI Agents", tier: "LLM", accent: "#D6B48C" },
+  { id: "react", label: "React", tier: "UI", accent: "#F4F1EA" },
+  { id: "gsap", label: "GSAP", tier: "MOTION", accent: "#A1A1AA" },
+  { id: "linux", label: "Linux", tier: "OS", accent: "#C89B6E" },
 ];
 
 interface PhysicsBody {
@@ -418,21 +418,24 @@ export function SkillPlayground() {
 
   return (
     <section
-      id="act-04"
-      className="relative border-t border-white/10 bg-[#07080A] px-5 py-24 md:px-10 md:py-32"
+      id="act-05"
+      className="relative border-t border-white/[0.08] bg-[#09090B] px-5 py-24 md:px-10 md:py-32"
     >
       <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-25" />
 
       <div className="relative z-10 mx-auto max-w-7xl space-y-8">
         {/* Header & Interactive Physics Controls */}
-        <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-white/[0.08] pb-8 lg:flex-row lg:items-end">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] text-[#CCFF00]">
+            <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C]">
               <Atom className="h-3.5 w-3.5" />
-              <span>ACT 04 // INTERACTIVE PHYSICS SKILL ARENA</span>
+              <span>ACT 05 // INTERACTIVE PHYSICS SKILL ARENA</span>
             </div>
-            <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-white sm:text-5xl md:text-6xl">
-              CORE STACK SANDBOX
+            <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#F4F1EA] sm:text-5xl md:text-6xl">
+              CORE STACK{" "}
+              <span className="font-serif italic font-normal normal-case tracking-normal text-[#D6B48C]">
+                Sandbox
+              </span>
             </h2>
             <p className="max-w-xl font-mono text-xs leading-relaxed tracking-[0.06em] text-zinc-400">
               GRAB, DRAG, AND FLING ANY NODE. SWITCH GRAVITY VECTORS OR TRIGGER A
@@ -448,8 +451,8 @@ export function SkillPlayground() {
               onClick={handleToggleGravity}
               className={`flex items-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[11px] font-bold tracking-[0.16em] transition-all cursor-pointer ${
                 zeroG
-                  ? "border-[#00F0FF]/70 bg-[#00F0FF]/15 text-[#00F0FF] shadow-[0_0_24px_rgba(0,240,255,0.25)]"
-                  : "border-white/15 bg-white/[0.04] text-zinc-200 hover:border-[#CCFF00]/60 hover:text-[#CCFF00]"
+                  ? "border-[#D6B48C]/70 bg-[#D6B48C]/15 text-[#D6B48C] shadow-[0_0_24px_rgba(214,180,140,0.18)]"
+                  : "border-white/[0.1] bg-white/[0.03] text-zinc-200 hover:border-[#D6B48C]/50 hover:text-[#D6B48C]"
               }`}
             >
               <Orbit className="h-3.5 w-3.5" />
@@ -461,7 +464,7 @@ export function SkillPlayground() {
               data-cursor="BLAST"
               onMouseEnter={() => audioEngine.playHoverTick()}
               onClick={handleShockwave}
-              className="flex items-center gap-2 rounded-full bg-[#CCFF00] px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.16em] text-[#07080A] transition-transform hover:scale-[1.03] active:scale-[0.97] cursor-pointer"
+              className="flex items-center gap-2 rounded-full bg-[#F4F1EA] px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.16em] text-[#09090B] transition-transform hover:scale-[1.03] hover:bg-[#D6B48C] active:scale-[0.97] cursor-pointer"
             >
               <Zap className="h-3.5 w-3.5" />
               <span>SHOCKWAVE</span>
@@ -473,7 +476,7 @@ export function SkillPlayground() {
               onMouseEnter={() => audioEngine.playHoverTick()}
               onClick={handleReset}
               aria-label="Reset skill positions"
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2.5 font-mono text-[10px] tracking-[0.16em] text-zinc-400 transition-colors hover:border-white/30 hover:text-white cursor-pointer"
+              className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 font-mono text-[10px] tracking-[0.16em] text-zinc-400 transition-colors hover:border-white/25 hover:text-[#F4F1EA] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>RESET</span>
@@ -484,16 +487,16 @@ export function SkillPlayground() {
         {/* Bounded Physics Sandbox Arena */}
         <div
           ref={arenaRef}
-          className="relative h-[460px] w-full overflow-hidden rounded-3xl border border-white/12 bg-[#090B10]/90 shadow-[inset_0_0_60px_rgba(0,0,0,0.8)] select-none sm:h-[500px]"
+          className="relative h-[460px] w-full overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114]/90 shadow-[inset_0_0_60px_rgba(0,0,0,0.75)] select-none sm:h-[500px]"
         >
           {/* Ambient Telemetry Reticle */}
-          <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-40" />
+          <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-35" />
           <div
             className="pointer-events-none absolute inset-0 transition-opacity duration-500"
             style={{
               background: zeroG
-                ? "radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.08), transparent 65%)"
-                : "radial-gradient(circle at 50% 85%, rgba(204, 255, 0, 0.08), transparent 65%)",
+                ? "radial-gradient(circle at 50% 50%, rgba(228, 228, 231, 0.06), transparent 65%)"
+                : "radial-gradient(circle at 50% 85%, rgba(200, 155, 110, 0.08), transparent 65%)",
             }}
           />
 
@@ -502,13 +505,13 @@ export function SkillPlayground() {
             <div
               key={shockwaveKey}
               aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#CCFF00]/70 animate-[ping_0.65s_cubic-bezier(0,0,0.2,1)_1]"
+              className="pointer-events-none absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#D6B48C]/70 animate-[ping_0.65s_cubic-bezier(0,0,0.2,1)_1]"
             />
           )}
 
           {/* Arena Corner Telemetry */}
           <div className="pointer-events-none absolute left-5 top-4 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em] text-zinc-500">
-            <Sparkles className="h-3 w-3 text-[#CCFF00]" />
+            <Sparkles className="h-3 w-3 text-[#C89B6E]" />
             <span>NODES :: {SKILLS.length}</span>
             <span>{"//"}</span>
             <span>{zeroG ? "MODE: ZERO-G ORBIT" : "MODE: TERRESTRIAL 1G"}</span>
@@ -532,15 +535,15 @@ export function SkillPlayground() {
               onPointerCancel={handlePointerUp}
               style={{
                 touchAction: "none",
-                borderColor: `${skill.accent}55`,
+                borderColor: `${skill.accent}38`,
               }}
-              className="absolute left-0 top-0 flex items-center gap-2.5 rounded-full border bg-[#0E1118]/95 px-4 py-2.5 shadow-[0_10px_25px_rgba(0,0,0,0.55)] backdrop-blur-md transition-shadow hover:shadow-[0_0_24px_rgba(204,255,0,0.22)] will-change-transform cursor-grab active:cursor-grabbing"
+              className="absolute left-0 top-0 flex items-center gap-2.5 rounded-full border bg-[#09090B]/95 px-4 py-2.5 shadow-[0_10px_25px_rgba(0,0,0,0.55)] backdrop-blur-md transition-shadow hover:shadow-[0_0_24px_rgba(214,180,140,0.16)] will-change-transform cursor-grab active:cursor-grabbing"
             >
               <span
                 className="h-2 w-2 rounded-full shrink-0"
                 style={{ backgroundColor: skill.accent }}
               />
-              <span className="font-display text-sm font-bold tracking-tight text-white whitespace-nowrap sm:text-base">
+              <span className="font-display text-sm font-bold tracking-tight text-[#F4F1EA] whitespace-nowrap sm:text-base">
                 {skill.label}
               </span>
               <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[9px] tracking-[0.14em] text-zinc-400">

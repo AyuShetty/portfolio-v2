@@ -96,7 +96,7 @@ function ProceduralShaderPreview({
       t += active ? 0.026 : 0.014;
 
       // Dark obsidian base with subtle radial glow
-      ctx.fillStyle = "#080A0F";
+      ctx.fillStyle = "#0C0C0F";
       ctx.fillRect(0, 0, w, h);
 
       const bgGrad = ctx.createRadialGradient(
@@ -107,9 +107,9 @@ function ProceduralShaderPreview({
         h * 0.5,
         Math.max(w, h) * 0.75
       );
-      bgGrad.addColorStop(0, `rgba(${r1}, ${g1}, ${b1}, ${active ? 0.22 : 0.14})`);
-      bgGrad.addColorStop(0.55, `rgba(${r2}, ${g2}, ${b2}, 0.06)`);
-      bgGrad.addColorStop(1, "rgba(7, 8, 10, 0)");
+      bgGrad.addColorStop(0, `rgba(${r1}, ${g1}, ${b1}, ${active ? 0.18 : 0.11})`);
+      bgGrad.addColorStop(0.55, `rgba(${r2}, ${g2}, ${b2}, 0.05)`);
+      bgGrad.addColorStop(1, "rgba(9, 9, 11, 0)");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
@@ -328,7 +328,7 @@ function ProceduralShaderPreview({
   }, [pattern, accentColor, secondaryColor, active, large]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#080A0F]">
+    <div className="relative h-full w-full overflow-hidden bg-[#0C0C0F]">
       <canvas ref={canvasRef} className="h-full w-full block" />
       {/* Precision SVG Telemetry Reticle Overlay */}
       <svg
@@ -412,25 +412,25 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0B0D12]/90 text-left transition-[transform,border-color,box-shadow] duration-200 ease-out cursor-pointer"
+      className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114]/90 text-left transition-[transform,border-color,box-shadow] duration-200 ease-out cursor-pointer"
       style={{
-        borderColor: hovered ? `${project.accentColor}75` : "rgba(255,255,255,0.1)",
+        borderColor: hovered ? "rgba(214, 180, 140, 0.45)" : "rgba(255,255,255,0.08)",
         boxShadow: hovered
-          ? `-4px 0 22px rgba(255, 0, 85, 0.18), 4px 0 22px rgba(0, 240, 255, 0.18), 0 18px 48px rgba(0, 0, 0, 0.55)`
+          ? "0 24px 56px rgba(0, 0, 0, 0.68), 0 0 32px rgba(200, 155, 110, 0.12)"
           : "0 10px 30px rgba(0,0,0,0.35)",
       }}
     >
-      {/* RGB Chromatic Aberration Edge Aura on Hover */}
+      {/* Subtle Champagne Architectural Edge Highlight on Hover */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
-          boxShadow: `inset 2px 0 0 rgba(255, 45, 100, 0.35), inset -2px 0 0 rgba(0, 240, 255, 0.35)`,
+          boxShadow: "inset 0 1px 0 rgba(244, 241, 234, 0.16)",
         }}
       />
 
       {/* Procedural Generative Shader Preview */}
-      <div className="relative h-52 w-full overflow-hidden border-b border-white/10 sm:h-60">
+      <div className="relative h-52 w-full overflow-hidden border-b border-white/[0.08] sm:h-60">
         <ProceduralShaderPreview
           pattern={project.pattern}
           accentColor={project.accentColor}
@@ -440,14 +440,14 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
 
         {/* Floating Index + Category Badge */}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-          <span className="rounded-full border border-white/15 bg-[#07080A]/80 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.2em] text-white backdrop-blur-md">
+          <span className="rounded-full border border-white/10 bg-[#09090B]/80 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.2em] text-[#F4F1EA] backdrop-blur-md">
             ARTIFACT // {project.index}
           </span>
           <span
             className="rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] backdrop-blur-md"
             style={{
-              borderColor: `${project.accentColor}55`,
-              backgroundColor: "rgba(7, 8, 10, 0.78)",
+              borderColor: `${project.accentColor}45`,
+              backgroundColor: "rgba(9, 9, 11, 0.8)",
               color: project.accentColor,
             }}
           >
@@ -456,10 +456,10 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
         </div>
 
         <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-zinc-300">
-          <span className="rounded bg-black/70 px-2 py-0.5 backdrop-blur-sm">
+          <span className="rounded bg-[#09090B]/75 px-2 py-0.5 backdrop-blur-sm">
             {project.category}
           </span>
-          <span className="flex items-center gap-1 rounded bg-black/70 px-2 py-0.5 text-zinc-200 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          <span className="flex items-center gap-1 rounded bg-[#09090B]/75 px-2 py-0.5 text-[#D6B48C] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
             CASE STUDY <ArrowUpRight className="h-3 w-3" />
           </span>
         </div>
@@ -468,7 +468,7 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
       {/* Card Body */}
       <div className="flex flex-1 flex-col justify-between p-6">
         <div>
-          <h3 className="font-display text-2xl font-extrabold tracking-tight text-white transition-colors group-hover:text-[#CCFF00]">
+          <h3 className="font-display text-2xl font-extrabold tracking-tight text-[#F4F1EA] transition-colors group-hover:text-[#D6B48C]">
             {project.title}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">
@@ -585,20 +585,23 @@ export function ProjectVault() {
   return (
     <section
       id="act-03"
-      className="relative border-t border-white/10 bg-[#07080A] px-5 py-24 md:px-10 md:py-32"
+      className="relative border-t border-white/[0.08] bg-[#09090B] px-5 py-24 md:px-10 md:py-32"
     >
-      <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-30" />
+      <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-25" />
 
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* Section Header + Category Filters */}
-        <div className="flex flex-col justify-between gap-8 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-8 border-b border-white/[0.08] pb-8 lg:flex-row lg:items-end">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] text-[#CCFF00]">
+            <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C]">
               <Layers className="h-3.5 w-3.5" />
               <span>ACT 03 // VELOCITY-WARPED PROJECT VAULT</span>
             </div>
-            <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-white sm:text-5xl md:text-6xl">
-              SHIPPED ARTIFACTS
+            <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#F4F1EA] sm:text-5xl md:text-6xl">
+              SHIPPED{" "}
+              <span className="font-serif italic font-normal normal-case tracking-normal text-[#D6B48C]">
+                Artifacts
+              </span>
             </h2>
             <p className="max-w-xl font-mono text-xs leading-relaxed tracking-[0.06em] text-zinc-400">
               8 PRODUCTION SYSTEMS ACROSS BROWSER AUTOMATION, MULTI-AGENT AI,
@@ -608,7 +611,7 @@ export function ProjectVault() {
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/10 bg-[#0B0D12]/80 p-1.5 backdrop-blur-md self-start lg:self-auto"
+            className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114]/85 p-1.5 backdrop-blur-md self-start lg:self-auto"
             role="group"
             aria-label="Filter projects"
           >
@@ -626,8 +629,8 @@ export function ProjectVault() {
                   }}
                   className={`rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] transition-all cursor-pointer ${
                     active
-                      ? "bg-[#CCFF00] font-bold text-[#07080A]"
-                      : "text-zinc-400 hover:text-white"
+                      ? "bg-[#F4F1EA] font-bold text-[#09090B]"
+                      : "text-zinc-400 hover:text-[#F4F1EA]"
                   }`}
                 >
                   {item}
@@ -667,10 +670,10 @@ export function ProjectVault() {
             aria-label={`${selectedProject.title} case study`}
             data-lenis-prevent
             onClick={(e) => e.stopPropagation()}
-            className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto border-l border-white/15 bg-[#090B10] shadow-2xl"
+            className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto border-l border-white/[0.08] bg-[#111114] shadow-2xl"
           >
             {/* Top Sticky Drawer Controls */}
-            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#090B10]/90 px-6 py-4 backdrop-blur-md">
+            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.08] bg-[#111114]/92 px-6 py-4 backdrop-blur-md">
               <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em]">
                 <span
                   className="h-2 w-2 rounded-full"
@@ -711,7 +714,7 @@ export function ProjectVault() {
                     audioEngine.playClickHarmonic();
                     setSelectedProject(null);
                   }}
-                  className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-zinc-200 transition-colors hover:border-[#CCFF00] hover:text-[#CCFF00] cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-zinc-200 transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C] cursor-pointer"
                 >
                   <span>CLOSE</span>
                   <X className="h-3.5 w-3.5" />
@@ -824,7 +827,7 @@ export function ProjectVault() {
                     rel="noreferrer"
                     data-cursor="OPEN"
                     onClick={() => audioEngine.playClickHarmonic()}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-white transition-colors hover:border-[#CCFF00] hover:text-[#CCFF00]"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#F4F1EA] transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C]"
                   >
                     <FolderGit2 className="h-4 w-4" />
                     <span>SOURCE REPOSITORY</span>
@@ -839,7 +842,7 @@ export function ProjectVault() {
                     rel="noreferrer"
                     data-cursor="OPEN"
                     onClick={() => audioEngine.playClickHarmonic()}
-                    className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.16em] text-[#07080A] transition-transform hover:scale-[1.02]"
+                    className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.16em] text-[#09090B] transition-transform hover:scale-[1.02]"
                     style={{ backgroundColor: selectedProject.accentColor }}
                   >
                     <ExternalLink className="h-4 w-4" />

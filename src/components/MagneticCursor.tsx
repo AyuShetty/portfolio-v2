@@ -109,14 +109,14 @@ export function MagneticCursor() {
         <div
           className={`flex items-center justify-center rounded-full transition-all duration-200 ease-out ${
             hasLabel
-              ? "h-8 min-w-[68px] bg-[#CCFF00] px-3.5 shadow-[0_0_24px_rgba(204,255,0,0.45)]"
+              ? "h-8 min-w-[68px] bg-[#F4F1EA] px-3.5 shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
               : isPressed
-                ? "h-7 w-7 border border-[#CCFF00] bg-[#CCFF00]/15"
-                : "h-9 w-9 border border-white/35 bg-white/[0.03] backdrop-blur-[1px]"
+                ? "h-7 w-7 border border-[#D6B48C] bg-[#D6B48C]/15"
+                : "h-9 w-9 border border-white/25 bg-white/[0.02] backdrop-blur-[1px]"
           }`}
         >
           {hasLabel && (
-            <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#07080A] whitespace-nowrap">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.18em] text-[#09090B] whitespace-nowrap">
               {label}
             </span>
           )}
@@ -135,7 +135,7 @@ export function MagneticCursor() {
       >
         <div
           className={`h-1.5 w-1.5 rounded-full transition-transform duration-150 ${
-            isPressed ? "scale-150 bg-[#CCFF00]" : "bg-[#CCFF00]"
+            isPressed ? "scale-150 bg-[#F4F1EA]" : "bg-[#D6B48C]"
           }`}
         />
       </div>
