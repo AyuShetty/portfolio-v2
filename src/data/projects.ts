@@ -213,6 +213,8 @@ export const PROJECTS: ProjectArtifact[] = [
     secondaryColor: "#A1A1AA",
     pattern: "chassis-wire",
     image: "/images/monochrome-study.jpeg",
+    repoUrl: "https://github.com/AyuShetty/diecast-hotwheels-market",
+    liveUrl: "https://diecast-hotwheels-market.vercel.app",
     metrics: [
       { label: "ENGINE", value: "ASP.NET CORE" },
       { label: "DATABASE", value: "SQL SERVER" },
