@@ -34,6 +34,8 @@ interface DomePlate {
   year: string;
   medium: string;
   caption: string;
+  image?: string;
+  objectPosition?: string;
   motif: ArtMotif;
   bgHex: string;
   primaryHex: string;
@@ -44,13 +46,15 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "titanium-monolith",
     index: "01",
-    title: "Liquid Titanium",
-    serifAccent: "Monolith",
-    category: "SHADER STUDY",
+    title: "Ayush Shetty",
+    serifAccent: "Atelier",
+    category: "STUDIO PORTRAIT",
     year: "2026",
-    medium: "GLSL 3D Simplex + Fresnel",
+    medium: "Obsidian & Copper Portrait",
     caption:
-      "Real-time vertex displacement study exploring liquid mercury surface tension and studio grazing highlights under cursor inertia.",
+      "Lead systems architect and full-stack product engineer operating out of Bengaluru, crafting high-precision web, AI, and Web3 instruments.",
+    image: "/images/ayush-portrait.jpeg",
+    objectPosition: "50% 20%",
     motif: "ripples",
     bgHex: "#111114",
     primaryHex: "#E4E4E7",
@@ -66,6 +70,7 @@ const DOME_PLATES: DomePlate[] = [
     medium: "Python · Playwright · CDP :9222",
     caption:
       "Autonomous browser orchestration attaching directly to live Chrome sessions, invoking React Fiber synthetic handlers across Workday and ATS portals.",
+    image: "/images/hackathon-studio.jpeg",
     motif: "strata",
     bgHex: "#121215",
     primaryHex: "#D6B48C",
@@ -76,11 +81,12 @@ const DOME_PLATES: DomePlate[] = [
     index: "03",
     title: "EIPsInsight",
     serifAccent: "Governance",
-    category: "WEB3 ANALYTICS",
+    category: "ETHGLOBAL STAGE",
     year: "2025",
     medium: "Next.js · PostgreSQL · ETH ESP",
     caption:
       "Ethereum Improvement Proposals intelligence engine normalizing live protocol state transitions, editorial velocity, and core research metrics.",
+    image: "/images/ethglobal-stage.jpg",
     motif: "orbital",
     bgHex: "#141210",
     primaryHex: "#F4F1EA",
@@ -96,6 +102,7 @@ const DOME_PLATES: DomePlate[] = [
     medium: "FastAPI · MCP SSE · SQLite WAL",
     caption:
       "Cross-agent coordination hub uniting Antigravity, Hermes, and local LLM workers with shared memory graphs and live handoff telemetry.",
+    image: "/images/sky-telemetry.png",
     motif: "constellation",
     bgHex: "#101114",
     primaryHex: "#D6B48C",
@@ -104,13 +111,15 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "alabaster-porcelain",
     index: "05",
-    title: "Porcelain",
-    serifAccent: "Iridescence",
-    category: "MATERIAL STUDY",
+    title: "Copper",
+    serifAccent: "Light Study",
+    category: "PORTRAIT STUDY",
     year: "2026",
-    medium: "Thin-Film Pearl Shader",
+    medium: "Golden Hour Framing",
     caption:
-      "Warm alabaster surface calibrated with muted champagne undertones and soft Fresnel rim diffusion for quiet architectural contrast.",
+      "Warm burnished copper highlights balanced against deep obsidian shadow tones for quiet architectural contrast.",
+    image: "/images/golden-portrait.jpeg",
+    objectPosition: "50% 20%",
     motif: "meridian",
     bgHex: "#1A1815",
     primaryHex: "#F4F1EA",
@@ -126,6 +135,7 @@ const DOME_PLATES: DomePlate[] = [
     medium: "TypeScript · Table-Aware RAG",
     caption:
       "Multi-tenant citation-first retrieval engine preserving complex PDF tables and offering deterministic local TF-IDF fallback.",
+    image: "/images/conference-hall.jpeg",
     motif: "strata",
     bgHex: "#111114",
     primaryHex: "#E4E4E7",
@@ -135,12 +145,13 @@ const DOME_PLATES: DomePlate[] = [
     id: "diecast-chassis",
     index: "07",
     title: "DieCast",
-    serifAccent: "Marketplace",
-    category: "FULL-STACK .NET",
+    serifAccent: "Precision",
+    category: "MONOCHROME",
     year: "2025",
     medium: "C# · ASP.NET Core · SQL Server",
     caption:
       "Relational collector e-commerce architecture engineered with EF Core migrations, RBAC inventory mutations, and indexed catalog search.",
+    image: "/images/monochrome-study.jpeg",
     motif: "contour",
     bgHex: "#14110E",
     primaryHex: "#C89B6E",
@@ -149,13 +160,14 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "agentip-x402",
     index: "08",
-    title: "AgenTip",
+    title: "ETHMumbai",
     serifAccent: "x402 Rail",
     category: "BASE L2 PAYMENTS",
     year: "2026",
     medium: "HTTP 402 · USDC · Prisma",
     caption:
       "Agent-native micropayment protocol on Base L2 allowing autonomous workers and humans to negotiate and settle instant USDC proofs.",
+    image: "/images/ethmumbai-team.jpg",
     motif: "orbital",
     bgHex: "#101013",
     primaryHex: "#D6B48C",
@@ -165,12 +177,13 @@ const DOME_PLATES: DomePlate[] = [
     id: "bengaluru-horizon",
     index: "09",
     title: "Bengaluru",
-    serifAccent: "Elevation",
+    serifAccent: "After Hours",
     category: "STUDIO COORDS",
     year: "2026",
     medium: "12.9716° N · 77.5946° E",
     caption:
-      "Topographic elevation contours marking the studio coordinate in Bengaluru, blending disciplined systems craft with local warmth.",
+      "Evening builder dispatches from Bengaluru, blending disciplined systems craft with local startup energy.",
+    image: "/images/bengaluru-night.jpeg",
     motif: "contour",
     bgHex: "#121110",
     primaryHex: "#F4F1EA",
@@ -186,6 +199,7 @@ const DOME_PLATES: DomePlate[] = [
     medium: "FastAPI · CBME RAG · Telegram",
     caption:
       "Textbook-grounded adaptive medical study companion with automated missed-session rescheduling and dual web-Telegram flashcard sync.",
+    image: "/images/studio-coworking.jpeg",
     motif: "ripples",
     bgHex: "#151210",
     primaryHex: "#D6B48C",
@@ -201,6 +215,7 @@ const DOME_PLATES: DomePlate[] = [
     medium: "PostgreSQL · Serverless API",
     caption:
       "Live BDA Gunjuru community work-review platform enforcing auditable state histories and strict committee permission boundaries.",
+    image: "/images/sankalpa-og.png",
     motif: "meridian",
     bgHex: "#111214",
     primaryHex: "#E4E4E7",
@@ -209,13 +224,14 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "obsidian-eclipse",
     index: "12",
-    title: "Volcanic",
-    serifAccent: "Obsidian",
-    category: "SHADER STUDY",
-    year: "2026",
-    medium: "Specular Copper Rim",
+    title: "Midnight",
+    serifAccent: "Hackathon",
+    category: "ETHGLOBAL NIGHT",
+    year: "2025",
+    medium: "Live Sprint Session",
     caption:
-      "Deep #09090B obsidian glass illuminated solely by razor-thin burnished copper edge reflections and low-frequency displacement.",
+      "Late-night hackathon sprint shipping smart contracts, frontend shaders, and live demos under tight clock pressure.",
+    image: "/images/eth-neon-night.jpeg",
     motif: "orbital",
     bgHex: "#0B0B0D",
     primaryHex: "#C89B6E",
@@ -224,13 +240,14 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "etherworld-250",
     index: "13",
-    title: "EtherWorld",
-    serifAccent: "250+ Essays",
+    title: "Devcon",
+    serifAccent: "India",
     category: "PUBLICATIONS",
     year: "2025",
-    medium: "Protocol Journalism",
+    medium: "EtherWorld · 250+ Essays",
     caption:
       "Over 250 technical explainers breaking down Ethereum improvement proposals, client diversity, and protocol upgrades for global builders.",
+    image: "/images/devcon-india.jpeg",
     motif: "strata",
     bgHex: "#131211",
     primaryHex: "#F4F1EA",
@@ -239,13 +256,14 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "rigid-body-arena",
     index: "14",
-    title: "Kinematics",
-    serifAccent: "Sandbox",
-    category: "INTERACTION",
-    year: "2026",
-    medium: "60fps AABB Impulse Engine",
+    title: "Avarch LLC",
+    serifAccent: "Showcase",
+    category: "ECOSYSTEM",
+    year: "2025",
+    medium: "ETHGlobal · Protocol Tooling",
     caption:
-      "Custom zero-dependency rigid-body physics simulation running interactive stack nodes with pointer throw vectors and zero-gravity drift.",
+      "Presenting Ethereum analytics, developer tooling, and community infrastructure alongside core contributors.",
+    image: "/images/ethglobal-booth.jpg",
     motif: "constellation",
     bgHex: "#101114",
     primaryHex: "#E4E4E7",
@@ -254,13 +272,14 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "burnished-bronze",
     index: "15",
-    title: "Burnished",
-    serifAccent: "Bronze",
-    category: "MATERIAL STUDY",
-    year: "2026",
-    medium: "Studio Gold Reflections",
+    title: "Pizza",
+    serifAccent: "Connections",
+    category: "COMMUNITY",
+    year: "2025",
+    medium: "Web3 Builders Meetup",
     caption:
-      "Lathe-turned champagne and copper reflection bands calibrated against brushed anodized dark aluminum surfaces.",
+      "Community gathering connecting engineers, founders, and protocol researchers across ecosystems.",
+    image: "/images/pizza-connections.jpeg",
     motif: "meridian",
     bgHex: "#16110C",
     primaryHex: "#D6B48C",
@@ -276,6 +295,7 @@ const DOME_PLATES: DomePlate[] = [
     medium: "Local LLMs · Container Mesh",
     caption:
       "Self-hosted inference pipelines orchestrated with deterministic tool boundaries, persistent telemetry logs, and low-latency routing.",
+    image: "/images/nova-mascot.webp",
     motif: "constellation",
     bgHex: "#0F1013",
     primaryHex: "#A1A1AA",
@@ -291,6 +311,7 @@ const DOME_PLATES: DomePlate[] = [
     medium: "Education & Outreach",
     caption:
       "Foundational learning mentorship and community coordination focused on curiosity, clarity, and enduring human impact.",
+    image: "/images/diya-ghar.jpeg",
     motif: "ripples",
     bgHex: "#141210",
     primaryHex: "#F4F1EA",
@@ -299,13 +320,14 @@ const DOME_PLATES: DomePlate[] = [
   {
     id: "atelier-edition-02",
     index: "18",
-    title: "Atelier",
-    serifAccent: "Edition 02",
-    category: "SYSTEM DESIGN",
-    year: "2026",
-    medium: "Syne × Instrument Serif",
+    title: "Blockchain",
+    serifAccent: "Collective",
+    category: "CAMPUS LEADERSHIP",
+    year: "2025",
+    medium: "NMAMIT Club Inauguration",
     caption:
-      "Architectural typography pairing condensed brutalist display capitals with italic serif grace across hairline 1px obsidian frames.",
+      "Building campus developer culture through workshops, hackathons, and hands-on Web3 engineering sessions.",
+    image: "/images/blockchain-club.jpeg",
     motif: "contour",
     bgHex: "#111114",
     primaryHex: "#D6B48C",
@@ -320,6 +342,48 @@ function PlateArtwork({
   plate: DomePlate;
   large?: boolean;
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgFailed = Boolean(plate.image && failedSrc === plate.image);
+
+  if (plate.image && !imgFailed) {
+    return (
+      <div
+        className="relative h-full w-full overflow-hidden"
+        style={{ backgroundColor: plate.bgHex }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={plate.image}
+          alt={`${plate.title} ${plate.serifAccent}`}
+          loading={large ? "eager" : "lazy"}
+          draggable={false}
+          onError={() => setFailedSrc(plate.image ?? null)}
+          style={
+            large
+              ? undefined
+              : { objectPosition: plate.objectPosition ?? "center" }
+          }
+          className={
+            large
+              ? "h-full w-full bg-[#09090B] object-contain p-3 select-none"
+              : "pointer-events-none h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 select-none"
+          }
+        />
+
+        {/* Subtle Obsidian Vignette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: large
+              ? "linear-gradient(to top, rgba(9, 9, 11, 0.72) 0%, transparent 28%, rgba(9, 9, 11, 0.45) 100%)"
+              : "linear-gradient(to top, rgba(9, 9, 11, 0.88) 0%, rgba(9, 9, 11, 0.14) 45%, rgba(9, 9, 11, 0.46) 100%)",
+          }}
+        />
+      </div>
+    );
+  }
+
   const seed = Number(plate.index) || 1;
   return (
     <div
@@ -908,7 +972,7 @@ export function DomeGallery() {
             className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl border border-white/[0.1] bg-[#111114] shadow-[0_30px_90px_rgba(0,0,0,0.85)] md:grid-cols-12"
           >
             {/* Visual Plate Canvas */}
-            <div className="relative h-72 border-b border-white/[0.08] md:col-span-6 md:h-[460px] md:border-b-0 md:border-r">
+            <div className="relative h-80 border-b border-white/[0.08] bg-[#09090B] md:col-span-6 md:h-[490px] md:border-b-0 md:border-r">
               <PlateArtwork plate={selectedPlate} large />
               <div className="pointer-events-none absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/10 bg-[#09090B]/80 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[#F4F1EA] backdrop-blur-md">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#C89B6E]" />

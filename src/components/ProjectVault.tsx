@@ -365,6 +365,93 @@ function ProceduralShaderPreview({
   );
 }
 
+interface ProjectVisualPreviewProps {
+  project: ProjectArtifact;
+  active?: boolean;
+  large?: boolean;
+}
+
+function ProjectVisualPreview({
+  project,
+  active = false,
+  large = false,
+}: ProjectVisualPreviewProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgFailed = Boolean(project.image && failedSrc === project.image);
+
+  if (!project.image || imgFailed) {
+    return (
+      <ProceduralShaderPreview
+        pattern={project.pattern}
+        accentColor={project.accentColor}
+        secondaryColor={project.secondaryColor}
+        active={active}
+        large={large}
+      />
+    );
+  }
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#0C0C0F]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={project.image}
+        alt={`${project.title} :: ${project.category}`}
+        loading={large ? "eager" : "lazy"}
+        draggable={false}
+        onError={() => setFailedSrc(project.image ?? null)}
+        style={{ objectPosition: project.imagePosition ?? "center" }}
+        className={`h-full w-full object-cover transition-transform duration-700 ease-out select-none ${
+          large ? "brightness-[0.86] contrast-[1.06]" : "brightness-[0.84] contrast-[1.06] group-hover:scale-105 group-hover:brightness-95"
+        }`}
+      />
+
+      {/* Luxury Obsidian + Copper Studio Vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: large
+            ? `linear-gradient(180deg, rgba(9, 9, 11, 0.55) 0%, rgba(9, 9, 11, 0.18) 42%, rgba(9, 9, 11, 0.94) 100%)`
+            : `linear-gradient(180deg, rgba(9, 9, 11, 0.62) 0%, rgba(9, 9, 11, 0.16) 45%, rgba(9, 9, 11, 0.92) 100%)`,
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        style={{
+          opacity: active ? 0.42 : 0.2,
+          background: `radial-gradient(circle at 75% 22%, ${project.accentColor}30 0%, transparent 62%)`,
+        }}
+      />
+
+      {/* Precision Corner Reticle Overlay */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+        preserveAspectRatio="none"
+      >
+        <line
+          x1="14"
+          y1="14"
+          x2="28"
+          y2="14"
+          stroke={project.accentColor}
+          strokeWidth="1"
+        />
+        <line
+          x1="14"
+          y1="14"
+          x2="14"
+          y2="28"
+          stroke={project.accentColor}
+          strokeWidth="1"
+        />
+      </svg>
+    </div>
+  );
+}
+
 interface ProjectCardProps {
   project: ProjectArtifact;
   onSelect: (project: ProjectArtifact) => void;
@@ -429,14 +516,9 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
         }}
       />
 
-      {/* Procedural Generative Shader Preview */}
+      {/* Project Visual Preview (Real Image with Procedural Fallback) */}
       <div className="relative h-52 w-full overflow-hidden border-b border-white/[0.08] sm:h-60">
-        <ProceduralShaderPreview
-          pattern={project.pattern}
-          accentColor={project.accentColor}
-          secondaryColor={project.secondaryColor}
-          active={hovered}
-        />
+        <ProjectVisualPreview project={project} active={hovered} />
 
         {/* Floating Index + Category Badge */}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between gap-2">
@@ -722,15 +804,9 @@ export function ProjectVault() {
               </div>
             </div>
 
-            {/* Procedural Banner */}
+            {/* Case Study Hero Banner */}
             <div className="relative h-56 w-full shrink-0 border-b border-white/10 sm:h-68">
-              <ProceduralShaderPreview
-                pattern={selectedProject.pattern}
-                accentColor={selectedProject.accentColor}
-                secondaryColor={selectedProject.secondaryColor}
-                active
-                large
-              />
+              <ProjectVisualPreview project={selectedProject} active large />
               <div className="pointer-events-none absolute inset-x-6 bottom-5 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <div className="font-mono text-[10px] tracking-[0.2em] text-zinc-300">

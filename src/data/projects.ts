@@ -32,6 +32,8 @@ export interface ProjectArtifact {
   accentColor: string;
   secondaryColor: string;
   pattern: ProjectPattern;
+  image?: string;
+  imagePosition?: string;
   repoUrl?: string;
   liveUrl?: string;
   metrics: ProjectMetric[];
@@ -66,6 +68,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#E4E4E7",
     secondaryColor: "#A1A1AA",
     pattern: "telemetry-grid",
+    image: "/images/hackathon-studio.jpeg",
     repoUrl: "https://github.com/AyuShetty/job-apply-pilot",
     metrics: [
       { label: "PLATFORMS", value: "7+ PORTALS" },
@@ -102,6 +105,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#D6B48C",
     secondaryColor: "#C89B6E",
     pattern: "agent-mesh",
+    image: "/images/sky-telemetry.png",
     repoUrl: "https://github.com/AyuShetty/local_ai_infrastructure",
     metrics: [
       { label: "AGENTS", value: "4+ LINKED" },
@@ -137,6 +141,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#F4F1EA",
     secondaryColor: "#D6B48C",
     pattern: "protocol-nodes",
+    image: "/images/ethglobal-stage.jpg",
     repoUrl: "https://github.com/AvarchLLC/EIPsInsight",
     liveUrl: "https://e-i-p-s-insight.vercel.app",
     metrics: [
@@ -172,6 +177,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#C89B6E",
     secondaryColor: "#F4F1EA",
     pattern: "neural-cards",
+    image: "/images/studio-coworking.jpeg",
     repoUrl: "https://github.com/AyuShetty/shefali-tutor",
     metrics: [
       { label: "SYLLABUS", value: "RGUHS CBME" },
@@ -206,6 +212,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#D6B48C",
     secondaryColor: "#A1A1AA",
     pattern: "chassis-wire",
+    image: "/images/monochrome-study.jpeg",
     metrics: [
       { label: "ENGINE", value: "ASP.NET CORE" },
       { label: "DATABASE", value: "SQL SERVER" },
@@ -239,6 +246,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#E4E4E7",
     secondaryColor: "#C89B6E",
     pattern: "civic-topo",
+    image: "/images/sankalpa-og.png",
     repoUrl: "https://github.com/AyuShetty/sankalpa-bda-gunjuru-work-review",
     liveUrl: "https://bda-sankalpa-gunjur.ayushetty.me",
     metrics: [
@@ -275,6 +283,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#F4F1EA",
     secondaryColor: "#A1A1AA",
     pattern: "citation-prism",
+    image: "/images/conference-hall.jpeg",
     repoUrl: "https://github.com/AyuShetty/virallens-rag",
     metrics: [
       { label: "ISOLATION", value: "MULTI-TENANT" },
@@ -310,6 +319,7 @@ export const PROJECTS: ProjectArtifact[] = [
     accentColor: "#C89B6E",
     secondaryColor: "#D6B48C",
     pattern: "x402-pulse",
+    image: "/images/ethmumbai-team.jpg",
     repoUrl: "https://github.com/AyuShetty/AgenTip",
     metrics: [
       { label: "NETWORK", value: "BASE L2" },

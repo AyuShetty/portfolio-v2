@@ -18,20 +18,34 @@ interface SkillDef {
 }
 
 const SKILLS: SkillDef[] = [
-  { id: "ts", label: "TypeScript", tier: "CORE", accent: "#E4E4E7" },
+  { id: "ts", label: "TypeScript", tier: "LANG", accent: "#E4E4E7" },
+  { id: "js", label: "JavaScript", tier: "LANG", accent: "#D6B48C" },
+  { id: "python", label: "Python", tier: "LANG", accent: "#A1A1AA" },
+  { id: "csharp", label: "C#", tier: "LANG", accent: "#C89B6E" },
+  { id: "sql", label: "SQL", tier: "LANG", accent: "#F4F1EA" },
   { id: "nextjs", label: "Next.js", tier: "WEB", accent: "#F4F1EA" },
+  { id: "react", label: "React", tier: "UI", accent: "#E4E4E7" },
+  { id: "fastapi", label: "FastAPI", tier: "API", accent: "#D6B48C" },
+  { id: "nodejs", label: "Node.js", tier: "RUNTIME", accent: "#A1A1AA" },
+  { id: "express", label: "Express", tier: "API", accent: "#E4E4E7" },
+  { id: "aspnet", label: "ASP.NET Core", tier: ".NET", accent: "#C89B6E" },
+  { id: "efcore", label: "Entity Framework", tier: "ORM", accent: "#D6B48C" },
+  { id: "tailwind", label: "Tailwind CSS", tier: "STYLE", accent: "#F4F1EA" },
   { id: "three", label: "Three.js", tier: "3D", accent: "#D6B48C" },
-  { id: "glsl", label: "GLSL", tier: "SHADER", accent: "#C89B6E" },
-  { id: "python", label: "Python", tier: "CORE", accent: "#A1A1AA" },
-  { id: "fastapi", label: "FastAPI", tier: "API", accent: "#E4E4E7" },
-  { id: "dotnet", label: "C# / .NET", tier: "SYSTEMS", accent: "#D6B48C" },
-  { id: "postgres", label: "PostgreSQL", tier: "DATA", accent: "#F4F1EA" },
-  { id: "docker", label: "Docker", tier: "INFRA", accent: "#C89B6E" },
-  { id: "playwright", label: "Playwright", tier: "CDP / QA", accent: "#E4E4E7" },
-  { id: "agents", label: "AI Agents", tier: "LLM", accent: "#D6B48C" },
-  { id: "react", label: "React", tier: "UI", accent: "#F4F1EA" },
+  { id: "webgl", label: "WebGL / GLSL", tier: "SHADER", accent: "#C89B6E" },
   { id: "gsap", label: "GSAP", tier: "MOTION", accent: "#A1A1AA" },
-  { id: "linux", label: "Linux", tier: "OS", accent: "#C89B6E" },
+  { id: "postgres", label: "PostgreSQL", tier: "DATA", accent: "#F4F1EA" },
+  { id: "sqlserver", label: "SQL Server", tier: "DATA", accent: "#D6B48C" },
+  { id: "sqlite", label: "SQLite", tier: "LOCAL DB", accent: "#E4E4E7" },
+  { id: "docker", label: "Docker", tier: "INFRA", accent: "#C89B6E" },
+  { id: "arch", label: "Arch Linux", tier: "OS", accent: "#A1A1AA" },
+  { id: "git", label: "Git", tier: "VCS", accent: "#E4E4E7" },
+  { id: "ghactions", label: "GitHub Actions", tier: "CI/CD", accent: "#D6B48C" },
+  { id: "playwright", label: "Playwright", tier: "QA / E2E", accent: "#F4F1EA" },
+  { id: "cdp", label: "CDP Automation", tier: "BROWSER", accent: "#C89B6E" },
+  { id: "rag", label: "RAG / Vector DB", tier: "RETRIEVAL", accent: "#D6B48C" },
+  { id: "localllm", label: "Local LLMs", tier: "INFERENCE", accent: "#F4F1EA" },
+  { id: "gemini", label: "Gemini API", tier: "AI SDK", accent: "#E4E4E7" },
 ];
 
 interface PhysicsBody {
@@ -71,32 +85,82 @@ export function SkillPlayground() {
   } | null>(null);
 
   const initBodies = useCallback((width: number, height: number) => {
-    const cols = width < 640 ? 2 : 5;
-    const cellW = Math.max(120, (width - 64) / cols);
-    bodiesRef.current = SKILLS.map((skill, idx) => {
+    const padX = 16;
+    const topPad = 56;
+    const bottomPad = 18;
+    const usableW = Math.max(240, width - padX * 2);
+    const usableH = Math.max(260, height - topPad - bottomPad);
+
+    // Measure actual pills first so row-packing never clips or overlaps
+    const measured = SKILLS.map((skill, idx) => {
       const el = nodeRefs.current[idx];
-      const w = el?.offsetWidth || Math.min(164, 88 + skill.label.length * 7);
-      const h = el?.offsetHeight || 48;
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      const jitterX = ((idx * 37) % 24) - 12;
-      const x = Math.min(
-        width - w / 2 - 16,
-        Math.max(w / 2 + 16, 48 + col * cellW + cellW * 0.4 + jitterX)
-      );
-      const y = Math.min(height - h / 2 - 20, 68 + row * 72);
-      return {
-        id: skill.id,
-        x,
-        y,
-        vx: ((idx % 2 === 0 ? 1 : -1) * (1.2 + (idx % 3) * 0.6)),
-        vy: (idx % 3) * 0.5 - 0.5,
-        angle: ((idx % 5) - 2) * 3,
-        va: ((idx % 3) - 1) * 0.15,
-        w,
-        h,
-      };
+      const w =
+        el && el.offsetWidth > 0
+          ? el.offsetWidth
+          : Math.min(188, 74 + skill.label.length * 6.8 + skill.tier.length * 4.5);
+      const h = el && el.offsetHeight > 0 ? el.offsetHeight : 38;
+      return { skill, idx, w, h };
     });
+
+    const rows: Array<Array<(typeof measured)[number]>> = [];
+    let currentRow: Array<(typeof measured)[number]> = [];
+    let currentRowW = 0;
+    const gapX = width < 640 ? 8 : 14;
+
+    for (const item of measured) {
+      const needed = currentRow.length === 0 ? item.w : currentRowW + gapX + item.w;
+      if (currentRow.length > 0 && needed > usableW) {
+        rows.push(currentRow);
+        currentRow = [item];
+        currentRowW = item.w;
+      } else {
+        currentRow.push(item);
+        currentRowW = needed;
+      }
+    }
+    if (currentRow.length > 0) rows.push(currentRow);
+
+    const rowCount = Math.max(1, rows.length);
+    const rowStep = Math.max(42, Math.min(82, usableH / rowCount));
+    const placed: PhysicsBody[] = new Array(SKILLS.length);
+
+    rows.forEach((rowItems, rIdx) => {
+      const totalRowW =
+        rowItems.reduce((acc, it) => acc + it.w, 0) +
+        Math.max(0, rowItems.length - 1) * gapX;
+      let cursorX = padX + Math.max(0, (usableW - totalRowW) * 0.5);
+      const baseY = Math.min(
+        height - bottomPad - 22,
+        topPad + rIdx * rowStep + 22
+      );
+
+      rowItems.forEach((item, cIdx) => {
+        const jitterY = ((item.idx * 17) % 10) - 5;
+        const x = Math.min(
+          width - item.w * 0.5 - 12,
+          Math.max(item.w * 0.5 + 12, cursorX + item.w * 0.5)
+        );
+        const y = Math.min(
+          height - item.h * 0.5 - 12,
+          Math.max(topPad + item.h * 0.5, baseY + jitterY)
+        );
+        cursorX += item.w + gapX;
+
+        placed[item.idx] = {
+          id: item.skill.id,
+          x,
+          y,
+          vx: (item.idx % 2 === 0 ? 1 : -1) * (1.1 + ((item.idx + cIdx) % 3) * 0.55),
+          vy: ((item.idx % 3) - 1) * 0.55,
+          angle: ((item.idx % 5) - 2) * 2.4,
+          va: ((item.idx % 3) - 1) * 0.14,
+          w: item.w,
+          h: item.h,
+        };
+      });
+    });
+
+    bodiesRef.current = placed;
   }, []);
 
   useEffect(() => {
@@ -178,12 +242,17 @@ export function SkillPlayground() {
 
         // Clamp rotation gently
         if (!isZeroG) {
-          b.angle *= 0.985;
+          b.angle *= 0.96;
+          if (b.angle > 22) b.angle = 22;
+          if (b.angle < -22) b.angle = -22;
         }
 
-        const hw = b.w * 0.5;
-        const hh = b.h * 0.5;
-        const pad = 10;
+        const rad = (b.angle * Math.PI) / 180;
+        const cosA = Math.abs(Math.cos(rad));
+        const sinA = Math.abs(Math.sin(rad));
+        const hw = (b.w * cosA + b.h * sinA) * 0.5;
+        const hh = (b.w * sinA + b.h * cosA) * 0.5;
+        const pad = 12;
 
         // Horizontal walls
         if (b.x - hw < pad) {
@@ -212,16 +281,16 @@ export function SkillPlayground() {
         }
       }
 
-      // Pairwise AABB-impulse separation so pills stack and collide cleanly
-      for (let pass = 0; pass < 2; pass++) {
+      // Pairwise AABB-impulse separation (4 passes) so 28 pills stack and collide with zero overlap
+      for (let pass = 0; pass < 4; pass++) {
         for (let i = 0; i < bodies.length; i++) {
           for (let j = i + 1; j < bodies.length; j++) {
             const a = bodies[i];
             const b = bodies[j];
             const dx = b.x - a.x;
             const dy = b.y - a.y;
-            const overlapX = a.w * 0.5 + b.w * 0.5 + 4 - Math.abs(dx);
-            const overlapY = a.h * 0.5 + b.h * 0.5 + 4 - Math.abs(dy);
+            const overlapX = a.w * 0.5 + b.w * 0.5 + 5 - Math.abs(dx);
+            const overlapY = a.h * 0.5 + b.h * 0.5 + 5 - Math.abs(dy);
 
             if (overlapX > 0 && overlapY > 0) {
               const aDragged = drag?.index === i;
@@ -241,11 +310,11 @@ export function SkillPlayground() {
                   const rvx = b.vx - a.vx;
                   const velAlongNormal = rvx * nx;
                   if (velAlongNormal < 0) {
-                    const jImpulse = -1.72 * velAlongNormal * 0.5;
+                    const jImpulse = -1.68 * velAlongNormal * 0.5;
                     a.vx -= jImpulse * nx;
                     b.vx += jImpulse * nx;
-                    a.va -= jImpulse * 0.12;
-                    b.va += jImpulse * 0.12;
+                    a.va -= jImpulse * 0.1;
+                    b.va += jImpulse * 0.1;
                   }
                 }
               } else {
@@ -262,7 +331,7 @@ export function SkillPlayground() {
                   const rvy = b.vy - a.vy;
                   const velAlongNormal = rvy * ny;
                   if (velAlongNormal < 0) {
-                    const jImpulse = -1.64 * velAlongNormal * 0.5;
+                    const jImpulse = -1.6 * velAlongNormal * 0.5;
                     a.vy -= jImpulse * ny;
                     b.vy += jImpulse * ny;
                     a.va += (a.vx - b.vx) * 0.02;
@@ -272,6 +341,21 @@ export function SkillPlayground() {
               }
             }
           }
+        }
+
+        // Re-clamp inside arena bounds after separation using rotated extents
+        const pad = 12;
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          const rad = (b.angle * Math.PI) / 180;
+          const cosA = Math.abs(Math.cos(rad));
+          const sinA = Math.abs(Math.sin(rad));
+          const hw = (b.w * cosA + b.h * sinA) * 0.5;
+          const hh = (b.w * sinA + b.h * cosA) * 0.5;
+          if (b.x - hw < pad) b.x = pad + hw;
+          if (b.x + hw > width - pad) b.x = width - pad - hw;
+          if (b.y - hh < pad) b.y = pad + hh;
+          if (b.y + hh > height - pad) b.y = height - pad - hh;
         }
       }
 
@@ -407,7 +491,7 @@ export function SkillPlayground() {
       const force = 17 + (idx % 4) * 2.5;
       b.vx += (dx / dist) * force;
       b.vy += (dy / dist) * force - 6;
-      b.va += ((idx % 2 === 0 ? 1 : -1) * 5.5);
+      b.va += ((idx % 2 === 0 ? 1 : -1) * 2.2);
     });
   };
 
@@ -487,7 +571,7 @@ export function SkillPlayground() {
         {/* Bounded Physics Sandbox Arena */}
         <div
           ref={arenaRef}
-          className="relative h-[460px] w-full overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114]/90 shadow-[inset_0_0_60px_rgba(0,0,0,0.75)] select-none sm:h-[500px]"
+          className="relative h-[520px] w-full overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114]/90 shadow-[inset_0_0_60px_rgba(0,0,0,0.75)] select-none sm:h-[580px]"
         >
           {/* Ambient Telemetry Reticle */}
           <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-35" />
@@ -537,16 +621,16 @@ export function SkillPlayground() {
                 touchAction: "none",
                 borderColor: `${skill.accent}38`,
               }}
-              className="absolute left-0 top-0 flex items-center gap-2.5 rounded-full border bg-[#09090B]/95 px-4 py-2.5 shadow-[0_10px_25px_rgba(0,0,0,0.55)] backdrop-blur-md transition-shadow hover:shadow-[0_0_24px_rgba(214,180,140,0.16)] will-change-transform cursor-grab active:cursor-grabbing"
+              className="absolute left-0 top-0 flex items-center gap-2 rounded-full border bg-[#09090B]/95 px-3 py-1.5 shadow-[0_10px_25px_rgba(0,0,0,0.55)] backdrop-blur-md transition-shadow hover:shadow-[0_0_24px_rgba(214,180,140,0.16)] will-change-transform cursor-grab active:cursor-grabbing sm:px-3.5 sm:py-2"
             >
               <span
-                className="h-2 w-2 rounded-full shrink-0"
+                className="h-1.5 w-1.5 rounded-full shrink-0 sm:h-2 sm:w-2"
                 style={{ backgroundColor: skill.accent }}
               />
-              <span className="font-display text-sm font-bold tracking-tight text-[#F4F1EA] whitespace-nowrap sm:text-base">
+              <span className="font-display text-xs font-bold tracking-tight text-[#F4F1EA] whitespace-nowrap sm:text-sm">
                 {skill.label}
               </span>
-              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[9px] tracking-[0.14em] text-zinc-400">
+              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[8.5px] tracking-[0.12em] text-zinc-400">
                 {skill.tier}
               </span>
             </div>
