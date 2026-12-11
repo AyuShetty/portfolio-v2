@@ -6,6 +6,7 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
+import { FilmGrain } from "@/components/FilmGrain";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -72,10 +73,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#09090B] text-[#F4F1EA] font-sans antialiased selection:bg-[#D6B48C] selection:text-[#09090B] overflow-x-hidden">
         {children}
-        <div
-          aria-hidden="true"
-          className="film-grain fixed inset-0 z-[65]"
-        />
+        <FilmGrain />
       </body>
     </html>
   );

@@ -66,20 +66,15 @@ function ProceduralShaderPreview({
     const [r1, g1, b1] = hexToRgb(accentColor);
     const [r2, g2, b2] = hexToRgb(secondaryColor);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        visibleRef.current = entries[0]?.isIntersecting ?? false;
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(canvas);
-
     let rafId = 0;
     let t = Math.random() * 10;
 
     const draw = () => {
+      if (!visibleRef.current && !active) {
+        rafId = 0;
+        return;
+      }
       rafId = window.requestAnimationFrame(draw);
-      if (!visibleRef.current && !active) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth;
@@ -319,10 +314,27 @@ function ProceduralShaderPreview({
       ctx.restore();
     };
 
-    rafId = window.requestAnimationFrame(draw);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const nextVisible = entries[0]?.isIntersecting ?? false;
+        visibleRef.current = nextVisible;
+        if ((nextVisible || active) && !rafId) {
+          rafId = window.requestAnimationFrame(draw);
+        } else if (!nextVisible && !active && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
+    if (active) {
+      rafId = window.requestAnimationFrame(draw);
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
   }, [pattern, accentColor, secondaryColor, active, large]);
@@ -505,6 +517,7 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
         boxShadow: hovered
           ? "0 24px 56px rgba(0, 0, 0, 0.68), 0 0 32px rgba(200, 155, 110, 0.12)"
           : "0 10px 30px rgba(0,0,0,0.35)",
+        willChange: hovered ? "transform" : "auto",
       }}
     >
       {/* Subtle Champagne Architectural Edge Highlight on Hover */}
@@ -522,14 +535,14 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
 
         {/* Floating Index + Category Badge */}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-          <span className="rounded-full border border-white/10 bg-[#09090B]/80 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.2em] text-[#F4F1EA] backdrop-blur-md">
+          <span className="rounded-full border border-white/10 bg-[#09090B]/92 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.2em] text-[#F4F1EA]">
             ARTIFACT // {project.index}
           </span>
           <span
-            className="rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] backdrop-blur-md"
+            className="rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em]"
             style={{
               borderColor: `${project.accentColor}45`,
-              backgroundColor: "rgba(9, 9, 11, 0.8)",
+              backgroundColor: "rgba(9, 9, 11, 0.92)",
               color: project.accentColor,
             }}
           >
@@ -538,7 +551,7 @@ function ProjectCard({ project, onSelect }: ProjectCardProps) {
         </div>
 
         <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-zinc-300">
-          <span className="rounded bg-[#09090B]/75 px-2 py-0.5 backdrop-blur-sm">
+          <span className="rounded bg-[#09090B]/90 px-2 py-0.5">
             {project.category}
           </span>
           <span className="flex items-center gap-1 rounded bg-[#09090B]/75 px-2 py-0.5 text-[#D6B48C] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
@@ -606,37 +619,56 @@ export function ProjectVault() {
     return PROJECTS.filter((p) => p.categoryGroup === filter);
   }, [filter]);
 
-  // Smooth scroll-velocity skew applied directly via DOM transform
+  // Smooth scroll-velocity skew applied directly via DOM transform; idles when settled
   useEffect(() => {
     let lastY = window.scrollY;
     let currentSkew = 0;
     let targetSkew = 0;
     let rafId = 0;
 
-    const onScroll = () => {
-      const nextY = window.scrollY;
-      const delta = nextY - lastY;
-      lastY = nextY;
-      targetSkew = Math.max(-4.5, Math.min(4.5, delta * 0.08));
-    };
-
     const tick = () => {
       targetSkew *= 0.88;
       currentSkew += (targetSkew - currentSkew) * 0.14;
-      if (Math.abs(currentSkew) < 0.01) currentSkew = 0;
+
+      const settled =
+        Math.abs(targetSkew) < 0.005 && Math.abs(currentSkew) < 0.01;
+
+      if (settled) {
+        currentSkew = 0;
+        targetSkew = 0;
+        if (gridRef.current) {
+          gridRef.current.style.transform = "skewY(0deg)";
+          gridRef.current.style.willChange = "auto";
+        }
+        rafId = 0;
+        return;
+      }
 
       if (gridRef.current) {
+        gridRef.current.style.willChange = "transform";
         gridRef.current.style.transform = `skewY(${currentSkew.toFixed(3)}deg)`;
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const onScroll = () => {
+      const nextY = window.scrollY;
+      const delta = nextY - lastY;
+      lastY = nextY;
+      targetSkew = Math.max(-4.5, Math.min(4.5, delta * 0.08));
+      if (!rafId && Math.abs(targetSkew) > 0.005) {
+        if (gridRef.current) {
+          gridRef.current.style.willChange = "transform";
+        }
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -693,7 +725,7 @@ export function ProjectVault() {
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114]/85 p-1.5 backdrop-blur-md self-start lg:self-auto"
+            className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114]/95 p-1.5 self-start lg:self-auto"
             role="group"
             aria-label="Filter projects"
           >
@@ -725,7 +757,7 @@ export function ProjectVault() {
         {/* Velocity-Skewed Project Grid */}
         <div
           ref={gridRef}
-          className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 will-change-transform"
+          className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2"
         >
           {filteredProjects.map((project) => (
             <ProjectCard

@@ -197,21 +197,32 @@ export function SkillPlayground() {
     resizeObserver.observe(arena);
 
     let rafId = 0;
+    let isVisible = true;
+
+    const syncDimensions = () => {
+      bodiesRef.current.forEach((b, idx) => {
+        const el = nodeRefs.current[idx];
+        if (el && el.offsetWidth > 0) {
+          b.w = el.offsetWidth;
+          b.h = el.offsetHeight;
+        }
+      });
+    };
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(syncDimensions).catch(() => {});
+    }
 
     const step = () => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
+
       const { width, height } = arenaSizeRef.current;
       const bodies = bodiesRef.current;
       const drag = dragRef.current;
       const isZeroG = zeroGRef.current;
-
-      // Sync DOM dimensions once rendered
-      for (let i = 0; i < bodies.length; i++) {
-        const el = nodeRefs.current[i];
-        if (el && el.offsetWidth > 0) {
-          bodies[i].w = el.offsetWidth;
-          bodies[i].h = el.offsetHeight;
-        }
-      }
 
       // Integrate velocities and wall collisions
       for (let i = 0; i < bodies.length; i++) {
@@ -374,10 +385,34 @@ export function SkillPlayground() {
       rafId = window.requestAnimationFrame(step);
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (!isVisible) {
+            isVisible = true;
+            if (!rafId) {
+              rafId = window.requestAnimationFrame(step);
+            }
+          }
+        } else {
+          isVisible = false;
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(arena);
+
     rafId = window.requestAnimationFrame(step);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
     };
   }, [initBodies]);
@@ -620,8 +655,10 @@ export function SkillPlayground() {
               style={{
                 touchAction: "none",
                 borderColor: `${skill.accent}38`,
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
               }}
-              className="absolute left-0 top-0 flex items-center gap-2 rounded-full border bg-[#09090B]/95 px-3 py-1.5 shadow-[0_10px_25px_rgba(0,0,0,0.55)] backdrop-blur-md transition-shadow hover:shadow-[0_0_24px_rgba(214,180,140,0.16)] will-change-transform cursor-grab active:cursor-grabbing sm:px-3.5 sm:py-2"
+              className="absolute left-0 top-0 flex items-center gap-2 rounded-full border bg-[#09090B] px-3 py-1.5 will-change-transform cursor-grab active:cursor-grabbing sm:px-3.5 sm:py-2"
             >
               <span
                 className="h-1.5 w-1.5 rounded-full shrink-0 sm:h-2 sm:w-2"

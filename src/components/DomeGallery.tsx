@@ -638,11 +638,20 @@ export function DomeGallery() {
     return () => ro.disconnect();
   }, []);
 
-  // 60fps inertial momentum + gentle idle drift loop
+  // 60fps inertial momentum + gentle idle drift loop (paused when offscreen)
   useEffect(() => {
+    const stageEl = viewportRef.current;
+    if (!stageEl) return;
+
     let rafId = 0;
+    let isVisible = true;
 
     const tick = () => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
+
       const drag = dragStateRef.current;
       const rot = rotationRef.current;
       const vel = velocityRef.current;
@@ -672,8 +681,34 @@ export function DomeGallery() {
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (!isVisible) {
+            isVisible = true;
+            if (!rafId) {
+              rafId = window.requestAnimationFrame(tick);
+            }
+          }
+        } else {
+          isVisible = false;
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(stageEl);
+
     rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Window-level pointer move / up listeners for seamless dragging across tiles
@@ -833,6 +868,7 @@ export function DomeGallery() {
           className="relative mt-10 flex h-[540px] w-full items-center justify-center overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0B0B0E] select-none sm:h-[620px] md:h-[680px]"
           style={{
             perspective: "1450px",
+            WebkitPerspective: "1450px",
             touchAction: "none",
           }}
         >
@@ -868,6 +904,8 @@ export function DomeGallery() {
             className="relative h-0 w-0"
             style={{
               transformStyle: "preserve-3d",
+              WebkitTransformStyle: "preserve-3d",
+              willChange: "transform",
               transform: "rotateX(-10deg) rotateY(18deg)",
             }}
           >
@@ -888,10 +926,13 @@ export function DomeGallery() {
                     )}deg) rotateX(${coord.latDeg.toFixed(
                       2
                     )}deg) translateZ(${radius}px)`,
+                    transformStyle: "preserve-3d",
+                    WebkitTransformStyle: "preserve-3d",
                     backfaceVisibility: "hidden",
                     WebkitBackfaceVisibility: "hidden",
+                    willChange: "transform",
                   }}
-                  className="group absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#111114] text-left shadow-[0_18px_40px_rgba(0,0,0,0.65)] transition-[border-color,box-shadow] duration-300 hover:border-[#D6B48C]/70 hover:shadow-[0_20px_50px_rgba(200,155,110,0.18)] cursor-pointer"
+                  className="group absolute left-0 top-0 flex flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#111114] text-left transition-colors duration-300 hover:border-[#D6B48C]/75 cursor-pointer"
                 >
                   <div className="relative flex-1 w-full overflow-hidden">
                     <PlateArtwork plate={plate} />

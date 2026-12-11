@@ -250,6 +250,16 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
     const container = containerRef.current;
     if (!container) return;
 
+    const ua = navigator.userAgent;
+    const isSafari =
+      /Safari/i.test(ua) &&
+      !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
+    const isMobile =
+      window.matchMedia?.("(pointer: coarse)").matches ||
+      window.innerWidth < 768;
+    const isSafariOrMobile = isSafari || isMobile;
+    const maxDpr = isSafariOrMobile ? 1.25 : 1.75;
+
     const initial = SHADER_THEMES[themeRef.current] ?? SHADER_THEMES.titanium;
     const width = Math.max(1, container.clientWidth);
     const height = Math.max(1, container.clientHeight);
@@ -269,7 +279,7 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height, false);
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
@@ -298,7 +308,10 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
       },
     };
 
-    const sculptureGeo = new THREE.IcosahedronGeometry(1.32, 64);
+    const sculptureGeo = new THREE.IcosahedronGeometry(
+      1.32,
+      isSafariOrMobile ? 20 : 28
+    );
     const sculptureMat = new THREE.ShaderMaterial({
       uniforms,
       vertexShader: VERTEX_SHADER,
@@ -318,7 +331,7 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
     ringMesh.rotation.set(Math.PI * 0.38, 0, 0);
     scene.add(ringMesh);
 
-    const particleCount = 520;
+    const particleCount = isSafariOrMobile ? 220 : 420;
     const particleGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
     const scales = new Float32Array(particleCount);
@@ -375,7 +388,7 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
       const nextH = Math.max(1, container.clientHeight);
       camera.aspect = nextW / nextH;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       renderer.setSize(nextW, nextH, false);
       viewportWidth = 2 * Math.tan(fovRad / 2) * 4.6 * camera.aspect;
     };
@@ -402,16 +415,21 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
 
     let rafId = 0;
+    let isVisible = true;
     let lastAppliedTheme: ShaderThemeId = themeRef.current;
-    const startTime = performance.now();
-    let prevTime = startTime;
+    let prevTime = performance.now();
+    let elapsedTime = 0;
 
     const animate = (now: number) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       rafId = window.requestAnimationFrame(animate);
 
       const dt = Math.min((now - prevTime) * 0.001, 0.05);
       prevTime = now;
-      const elapsedTime = (now - startTime) * 0.001;
+      elapsedTime += dt;
 
       const activeTheme = themeRef.current;
       const themeCfg = SHADER_THEMES[activeTheme];
@@ -502,10 +520,36 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
       renderer.render(scene, camera);
     };
 
+    const heroTarget = document.getElementById("act-01") ?? container;
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (!isVisible) {
+            isVisible = true;
+            prevTime = performance.now();
+            if (!rafId) {
+              rafId = window.requestAnimationFrame(animate);
+            }
+          }
+        } else {
+          isVisible = false;
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+      },
+      { threshold: 0.01 }
+    );
+    visibilityObserver.observe(heroTarget);
+
     rafId = window.requestAnimationFrame(animate);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", handlePointerMove);
       resizeObserver.disconnect();
       sculptureGeo.dispose();

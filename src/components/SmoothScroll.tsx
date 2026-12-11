@@ -20,10 +20,36 @@ interface SmoothScrollProps {
 
 export function SmoothScroll({ children }: SmoothScrollProps) {
   useEffect(() => {
+    const isTouch =
+      window.matchMedia?.("(pointer: coarse)").matches ||
+      (window.matchMedia?.("(hover: none)").matches &&
+        ("ontouchstart" in window || navigator.maxTouchPoints > 0));
+
+    if (isTouch) {
+      const onNativeScrollTo = (e: Event) => {
+        const detail = (e as CustomEvent<{ target?: string }>).detail;
+        if (!detail?.target) return;
+        const el = document.querySelector(detail.target);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+
+      window.addEventListener("ayu:scroll-to", onNativeScrollTo);
+      return () => {
+        window.removeEventListener("ayu:scroll-to", onNativeScrollTo);
+      };
+    }
+
+    const ua = navigator.userAgent;
+    const isSafari =
+      /Safari/i.test(ua) &&
+      !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
+
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: isSafari ? 0.14 : 0.085,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: isSafari ? 1.0 : 0.95,
     });
 
     lenis.on("scroll", ScrollTrigger.update);
