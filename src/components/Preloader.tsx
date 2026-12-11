@@ -23,37 +23,44 @@ export function Preloader({ onComplete }: PreloaderProps) {
   );
   const completedRef = useRef(false);
   const autoTimerRef = useRef<number | null>(null);
-
-  const triggerReveal = useCallback(
-    (withSound: boolean) => {
-      if (completedRef.current) return;
-      completedRef.current = true;
-
-      if (autoTimerRef.current !== null) {
-        window.clearTimeout(autoTimerRef.current);
-      }
-
-      if (withSound) {
-        audioEngine.enable();
-      } else {
-        audioEngine.playClickHarmonic();
-      }
-
-      setPhase("revealing");
-      window.setTimeout(() => {
-        setPhase("done");
-        onComplete();
-      }, 780);
-    },
-    [onComplete]
-  );
+  const revealTimerRef = useRef<number | null>(null);
+  const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const triggerReveal = useCallback((withSound: boolean) => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+
+    if (autoTimerRef.current !== null) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+
+    if (withSound) {
+      audioEngine.enable();
+    } else {
+      audioEngine.playClickHarmonic();
+    }
+
+    setPhase("revealing");
+    revealTimerRef.current = window.setTimeout(() => {
+      setPhase("done");
+      onCompleteRef.current();
+    }, 780);
+  }, []);
+
+  useEffect(() => {
+    if (completedRef.current) return;
+
     let rafId = 0;
     const start = performance.now();
     const duration = 1350;
 
     const tick = (now: number) => {
+      if (completedRef.current) return;
       const elapsed = now - start;
       const t = Math.min(1, elapsed / duration);
       // Fast-out telemetry easing curve
@@ -77,6 +84,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
       window.cancelAnimationFrame(rafId);
       if (autoTimerRef.current !== null) {
         window.clearTimeout(autoTimerRef.current);
+      }
+      if (revealTimerRef.current !== null) {
+        window.clearTimeout(revealTimerRef.current);
       }
     };
   }, [triggerReveal]);

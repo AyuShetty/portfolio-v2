@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { SHADER_THEMES, type ShaderThemeId } from "@/lib/themes";
 
@@ -228,23 +227,54 @@ interface PointerTracker {
   smoothVel: number;
 }
 
-function LiquidSculpture({
-  theme,
-  pointerRef,
-}: {
-  theme: ShaderThemeId;
-  pointerRef: React.MutableRefObject<PointerTracker>;
-}) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const ringRef = useRef<THREE.Mesh>(null);
-  const materialRef = useRef<THREE.ShaderMaterial>(null);
-  const { viewport } = useThree();
+export function HeroCanvas({ theme }: HeroCanvasProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const themeRef = useRef<ShaderThemeId>(theme);
+  const pointerRef = useRef<PointerTracker>({
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    smoothX: 0,
+    smoothY: 0,
+    smoothVel: 0,
+  });
 
-  const themeCfg = SHADER_THEMES[theme];
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
-  const uniforms = useMemo(() => {
-    const initial = SHADER_THEMES.chrome;
-    return {
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const initial = SHADER_THEMES[themeRef.current] ?? SHADER_THEMES.chrome;
+    const width = Math.max(1, container.clientWidth);
+    const height = Math.max(1, container.clientHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    camera.position.set(0, 0, 4.6);
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
+    container.appendChild(renderer.domElement);
+
+    const uniforms = {
       uTime: { value: 0 },
       uSpeed: { value: initial.speed },
       uDisplacement: { value: initial.displacementScale },
@@ -254,141 +284,42 @@ function LiquidSculpture({
       uAccentColor: { value: new THREE.Color(initial.accentHex) },
       uSecondaryColor: { value: new THREE.Color(initial.secondaryHex) },
       uRimColor: { value: new THREE.Color(initial.rimHex) },
-      uIridescence: { value: 0.72 },
+      uIridescence: {
+        value:
+          themeRef.current === "chrome"
+            ? 0.82
+            : themeRef.current === "solar"
+              ? 0.35
+              : 0.25,
+      },
     };
-  }, []);
 
-  const targetColors = useMemo(
-    () => ({
-      base: new THREE.Color(),
-      accent: new THREE.Color(),
-      secondary: new THREE.Color(),
-      rim: new THREE.Color(),
-    }),
-    []
-  );
+    const sculptureGeo = new THREE.IcosahedronGeometry(1.32, 64);
+    const sculptureMat = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: FRAGMENT_SHADER,
+      wireframe: initial.wireframe,
+    });
+    const sculptureMesh = new THREE.Mesh(sculptureGeo, sculptureMat);
+    scene.add(sculptureMesh);
 
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const p = pointerRef.current;
+    const ringGeo = new THREE.TorusGeometry(2.08, 0.0045, 16, 180);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: initial.accentHex,
+      transparent: true,
+      opacity: 0.28,
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.set(Math.PI * 0.38, 0, 0);
+    scene.add(ringMesh);
 
-    // Smooth pointer coordinates & decay velocity
-    p.smoothX = THREE.MathUtils.lerp(p.smoothX, p.x, 1 - Math.exp(-8 * dt));
-    p.smoothY = THREE.MathUtils.lerp(p.smoothY, p.y, 1 - Math.exp(-8 * dt));
-    const speedMag = Math.min(1.5, Math.hypot(p.vx, p.vy) * 18);
-    p.smoothVel = THREE.MathUtils.lerp(p.smoothVel, speedMag, 1 - Math.exp(-6 * dt));
-    p.vx *= 0.86;
-    p.vy *= 0.86;
+    const particleCount = 520;
+    const particleGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const scales = new Float32Array(particleCount);
 
-    const mat = materialRef.current;
-    if (mat) {
-      const u = mat.uniforms;
-      u.uTime.value = state.clock.elapsedTime;
-      (u.uMouse.value as THREE.Vector2).set(p.smoothX, p.smoothY);
-      u.uVelocity.value = p.smoothVel;
-
-      // Smoothly interpolate theme parameters
-      u.uSpeed.value = THREE.MathUtils.lerp(
-        u.uSpeed.value as number,
-        themeCfg.speed,
-        1 - Math.exp(-4 * dt)
-      );
-      u.uDisplacement.value = THREE.MathUtils.lerp(
-        u.uDisplacement.value as number,
-        themeCfg.displacementScale,
-        1 - Math.exp(-4 * dt)
-      );
-
-      const targetIrid =
-        theme === "chrome" ? 0.82 : theme === "solar" ? 0.35 : 0.25;
-      u.uIridescence.value = THREE.MathUtils.lerp(
-        u.uIridescence.value as number,
-        targetIrid,
-        1 - Math.exp(-4 * dt)
-      );
-
-      targetColors.base.set(themeCfg.baseHex);
-      targetColors.accent.set(themeCfg.accentHex);
-      targetColors.secondary.set(themeCfg.secondaryHex);
-      targetColors.rim.set(themeCfg.rimHex);
-
-      const colorLerp = 1 - Math.exp(-5 * dt);
-      (u.uBaseColor.value as THREE.Color).lerp(targetColors.base, colorLerp);
-      (u.uAccentColor.value as THREE.Color).lerp(targetColors.accent, colorLerp);
-      (u.uSecondaryColor.value as THREE.Color).lerp(
-        targetColors.secondary,
-        colorLerp
-      );
-      (u.uRimColor.value as THREE.Color).lerp(targetColors.rim, colorLerp);
-    }
-
-    if (meshRef.current) {
-      const responsiveScale = viewport.width < 5 ? 0.78 : 1.0;
-      meshRef.current.scale.setScalar(responsiveScale);
-      meshRef.current.rotation.y += dt * 0.16;
-      meshRef.current.rotation.x = THREE.MathUtils.lerp(
-        meshRef.current.rotation.x,
-        -p.smoothY * 0.35,
-        1 - Math.exp(-4 * dt)
-      );
-      meshRef.current.rotation.z = THREE.MathUtils.lerp(
-        meshRef.current.rotation.z,
-        p.smoothX * 0.22,
-        1 - Math.exp(-4 * dt)
-      );
-    }
-
-    if (ringRef.current) {
-      ringRef.current.rotation.z -= dt * 0.12;
-      ringRef.current.rotation.x = Math.PI * 0.38 + p.smoothY * 0.18;
-      ringRef.current.rotation.y = p.smoothX * 0.25;
-    }
-  });
-
-  return (
-    <group>
-      <mesh ref={meshRef}>
-        <icosahedronGeometry args={[1.32, 64]} />
-        <shaderMaterial
-          ref={materialRef}
-          uniforms={uniforms}
-          vertexShader={VERTEX_SHADER}
-          fragmentShader={FRAGMENT_SHADER}
-          wireframe={themeCfg.wireframe}
-        />
-      </mesh>
-
-      {/* Precision telemetry orbital ring */}
-      <mesh ref={ringRef} rotation={[Math.PI * 0.38, 0, 0]}>
-        <torusGeometry args={[2.08, 0.0045, 16, 180]} />
-        <meshBasicMaterial
-          color={themeCfg.accentHex}
-          transparent
-          opacity={0.28}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-function AmbientParticles({
-  theme,
-  pointerRef,
-}: {
-  theme: ShaderThemeId;
-  pointerRef: React.MutableRefObject<PointerTracker>;
-}) {
-  const pointsRef = useRef<THREE.Points>(null);
-  const count = 520;
-  const themeCfg = SHADER_THEMES[theme];
-
-  const geometry = useMemo(() => {
-    const geo = new THREE.BufferGeometry();
-    const positions = new Float32Array(count * 3);
-    const scales = new Float32Array(count);
-
-    // Deterministic pseudo-random distribution for clean hydration/render
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < particleCount; i++) {
       const s1 = Math.sin(i * 12.9898) * 43758.5453;
       const s2 = Math.sin(i * 78.233 + 1.3) * 24634.6345;
       const s3 = Math.sin(i * 39.425 + 2.7) * 19534.2341;
@@ -407,57 +338,47 @@ function AmbientParticles({
       scales[i] = 0.4 + r1 * 0.8;
     }
 
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute("aScale", new THREE.BufferAttribute(scales, 1));
-    return geo;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      geometry.dispose();
-    };
-  }, [geometry]);
-
-  useFrame((state, delta) => {
-    if (!pointsRef.current) return;
-    const p = pointerRef.current;
-    const dt = Math.min(delta, 0.05);
-
-    pointsRef.current.rotation.y = state.clock.elapsedTime * 0.025 + p.smoothX * 0.14;
-    pointsRef.current.rotation.x = THREE.MathUtils.lerp(
-      pointsRef.current.rotation.x,
-      -p.smoothY * 0.1,
-      1 - Math.exp(-3 * dt)
+    particleGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
     );
-  });
+    particleGeo.setAttribute("aScale", new THREE.BufferAttribute(scales, 1));
 
-  return (
-    <points ref={pointsRef} geometry={geometry}>
-      <pointsMaterial
-        color={themeCfg.accentHex}
-        size={0.022}
-        sizeAttenuation
-        transparent
-        opacity={0.58}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
-  );
-}
+    const particleMat = new THREE.PointsMaterial({
+      color: initial.accentHex,
+      size: 0.022,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.58,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const pointsMesh = new THREE.Points(particleGeo, particleMat);
+    scene.add(pointsMesh);
 
-export function HeroCanvas({ theme }: HeroCanvasProps) {
-  const pointerRef = useRef<PointerTracker>({
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-    smoothX: 0,
-    smoothY: 0,
-    smoothVel: 0,
-  });
+    const targetColors = {
+      base: new THREE.Color(),
+      accent: new THREE.Color(),
+      secondary: new THREE.Color(),
+      rim: new THREE.Color(),
+    };
 
-  useEffect(() => {
+    const fovRad = THREE.MathUtils.degToRad(42);
+    let viewportWidth = 2 * Math.tan(fovRad / 2) * 4.6 * (width / height);
+
+    const handleResize = () => {
+      const nextW = Math.max(1, container.clientWidth);
+      const nextH = Math.max(1, container.clientHeight);
+      camera.aspect = nextW / nextH;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(nextW, nextH, false);
+      viewportWidth = 2 * Math.tan(fovRad / 2) * 4.6 * camera.aspect;
+    };
+
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
+
     let lastX = 0;
     let lastY = 0;
 
@@ -475,29 +396,127 @@ export function HeroCanvas({ theme }: HeroCanvasProps) {
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
+    let rafId = 0;
+    let lastAppliedTheme: ShaderThemeId = themeRef.current;
+    const startTime = performance.now();
+    let prevTime = startTime;
+
+    const animate = (now: number) => {
+      rafId = window.requestAnimationFrame(animate);
+
+      const dt = Math.min((now - prevTime) * 0.001, 0.05);
+      prevTime = now;
+      const elapsedTime = (now - startTime) * 0.001;
+
+      const activeTheme = themeRef.current;
+      const themeCfg = SHADER_THEMES[activeTheme];
+      if (activeTheme !== lastAppliedTheme) {
+        lastAppliedTheme = activeTheme;
+        sculptureMat.wireframe = themeCfg.wireframe;
+        ringMat.color.set(themeCfg.accentHex);
+        particleMat.color.set(themeCfg.accentHex);
+      }
+
+      const p = pointerRef.current;
+      p.smoothX = THREE.MathUtils.lerp(p.smoothX, p.x, 1 - Math.exp(-8 * dt));
+      p.smoothY = THREE.MathUtils.lerp(p.smoothY, p.y, 1 - Math.exp(-8 * dt));
+      const speedMag = Math.min(1.5, Math.hypot(p.vx, p.vy) * 18);
+      p.smoothVel = THREE.MathUtils.lerp(
+        p.smoothVel,
+        speedMag,
+        1 - Math.exp(-6 * dt)
+      );
+      p.vx *= 0.86;
+      p.vy *= 0.86;
+
+      uniforms.uTime.value = elapsedTime;
+      uniforms.uMouse.value.set(p.smoothX, p.smoothY);
+      uniforms.uVelocity.value = p.smoothVel;
+
+      uniforms.uSpeed.value = THREE.MathUtils.lerp(
+        uniforms.uSpeed.value,
+        themeCfg.speed,
+        1 - Math.exp(-4 * dt)
+      );
+      uniforms.uDisplacement.value = THREE.MathUtils.lerp(
+        uniforms.uDisplacement.value,
+        themeCfg.displacementScale,
+        1 - Math.exp(-4 * dt)
+      );
+
+      const targetIrid =
+        activeTheme === "chrome" ? 0.82 : activeTheme === "solar" ? 0.35 : 0.25;
+      uniforms.uIridescence.value = THREE.MathUtils.lerp(
+        uniforms.uIridescence.value,
+        targetIrid,
+        1 - Math.exp(-4 * dt)
+      );
+
+      targetColors.base.set(themeCfg.baseHex);
+      targetColors.accent.set(themeCfg.accentHex);
+      targetColors.secondary.set(themeCfg.secondaryHex);
+      targetColors.rim.set(themeCfg.rimHex);
+
+      const colorLerp = 1 - Math.exp(-5 * dt);
+      uniforms.uBaseColor.value.lerp(targetColors.base, colorLerp);
+      uniforms.uAccentColor.value.lerp(targetColors.accent, colorLerp);
+      uniforms.uSecondaryColor.value.lerp(targetColors.secondary, colorLerp);
+      uniforms.uRimColor.value.lerp(targetColors.rim, colorLerp);
+
+      const responsiveScale = viewportWidth < 5 ? 0.78 : 1.0;
+      sculptureMesh.scale.setScalar(responsiveScale);
+      sculptureMesh.rotation.y += dt * 0.16;
+      sculptureMesh.rotation.x = THREE.MathUtils.lerp(
+        sculptureMesh.rotation.x,
+        -p.smoothY * 0.35,
+        1 - Math.exp(-4 * dt)
+      );
+      sculptureMesh.rotation.z = THREE.MathUtils.lerp(
+        sculptureMesh.rotation.z,
+        p.smoothX * 0.22,
+        1 - Math.exp(-4 * dt)
+      );
+
+      ringMesh.rotation.z -= dt * 0.12;
+      ringMesh.rotation.x = Math.PI * 0.38 + p.smoothY * 0.18;
+      ringMesh.rotation.y = p.smoothX * 0.25;
+
+      pointsMesh.rotation.y = elapsedTime * 0.025 + p.smoothX * 0.14;
+      pointsMesh.rotation.x = THREE.MathUtils.lerp(
+        pointsMesh.rotation.x,
+        -p.smoothY * 0.1,
+        1 - Math.exp(-3 * dt)
+      );
+
+      renderer.render(scene, camera);
+    };
+
+    rafId = window.requestAnimationFrame(animate);
+
     return () => {
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", handlePointerMove);
+      resizeObserver.disconnect();
+      sculptureGeo.dispose();
+      sculptureMat.dispose();
+      ringGeo.dispose();
+      ringMat.dispose();
+      particleGeo.dispose();
+      particleMat.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
     };
   }, []);
 
   return (
     <div
+      ref={containerRef}
       className="absolute inset-0 z-0"
       data-cursor="WARP"
       aria-label="Interactive 3D liquid chrome WebGL sculpture"
-    >
-      <Canvas
-        dpr={[1, 2]}
-        camera={{ position: [0, 0, 4.6], fov: 42 }}
-        gl={{
-          antialias: true,
-          alpha: true,
-          powerPreference: "high-performance",
-        }}
-      >
-        <LiquidSculpture theme={theme} pointerRef={pointerRef} />
-        <AmbientParticles theme={theme} pointerRef={pointerRef} />
-      </Canvas>
-    </div>
+    />
   );
 }

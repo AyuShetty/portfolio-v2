@@ -14,6 +14,7 @@ export function MagneticCursor() {
   const targetPos = useRef({ x: -100, y: -100 });
   const currentPos = useRef({ x: -100, y: -100 });
   const activeLabelRef = useRef<string | null>(null);
+  const visibleRef = useRef(false);
 
   useEffect(() => {
     const coarse =
@@ -29,7 +30,10 @@ export function MagneticCursor() {
     const handleMouseMove = (e: MouseEvent) => {
       targetPos.current.x = e.clientX;
       targetPos.current.y = e.clientY;
-      if (!visible) setVisible(true);
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
+      }
 
       const target = e.target as HTMLElement | null;
       const cursorEl = target?.closest<HTMLElement>("[data-cursor]");
@@ -45,6 +49,7 @@ export function MagneticCursor() {
     };
 
     const handleMouseLeave = () => {
+      visibleRef.current = false;
       setVisible(false);
       activeLabelRef.current = null;
       setLabel(null);
@@ -83,7 +88,7 @@ export function MagneticCursor() {
       window.removeEventListener("mouseup", handleMouseUp);
       window.cancelAnimationFrame(rafId);
     };
-  }, [visible]);
+  }, []);
 
   if (isTouch) return null;
 

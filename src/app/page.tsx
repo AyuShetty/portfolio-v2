@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ArrowDown, ArrowUpRight, Terminal } from "lucide-react";
 import { Preloader } from "@/components/Preloader";
@@ -19,6 +19,10 @@ export default function HomePage() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [shaderTheme, setShaderTheme] = useState<ShaderThemeId>("chrome");
   const heroContainerRef = useRef<HTMLDivElement>(null);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true);
+  }, []);
 
   useEffect(() => {
     if (!preloaderDone || !heroContainerRef.current) return;
@@ -44,7 +48,7 @@ export default function HomePage() {
 
   return (
     <SmoothScroll>
-      <Preloader onComplete={() => setPreloaderDone(true)} />
+      {!preloaderDone && <Preloader onComplete={handlePreloaderComplete} />}
       <MagneticCursor />
       <TelemetryHud
         activeTheme={shaderTheme}
