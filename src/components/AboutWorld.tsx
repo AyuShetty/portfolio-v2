@@ -30,7 +30,7 @@ import { audioEngine } from "@/lib/audio";
  * Flip to `true` once `public/video/about-planet.webm` and `public/video/about-planet.mp4`
  * are placed in `public/video/`. Kept `false` right now to avoid 404 network requests.
  */
-const ENABLE_ABOUT_VIDEO = false;
+const ENABLE_ABOUT_VIDEO = true;
 
 type HotspotId = "music" | "curiosity" | "speed" | "presence";
 
@@ -816,6 +816,21 @@ export function AboutWorld({ standalone = true }: AboutWorldProps) {
     if (ENABLE_ABOUT_VIDEO) {
       return (
         <video
+          ref={(el) => {
+            if (!el) return;
+            el.defaultMuted = true;
+            el.muted = true;
+            if (el.paused && el.offsetParent !== null) {
+              void el.play().catch(() => {});
+            }
+          }}
+          onCanPlay={(e) => {
+            const el = e.currentTarget;
+            el.muted = true;
+            if (el.paused && el.offsetParent !== null) {
+              void el.play().catch(() => {});
+            }
+          }}
           autoPlay
           loop
           muted
