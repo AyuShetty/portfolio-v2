@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
-import { AboutWorld } from "@/components/AboutWorld";
+import { AboutSpiralWorld } from "@/components/AboutSpiralWorld";
 import { MagneticCursor } from "@/components/MagneticCursor";
-import { SmoothScroll } from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
   title: "About Ayush Shetty // Beyond the Code",
   description:
-    "The human world of Ayush N Shetty: analog synths, DieCast motorsport culture, stargazing, photography, COPE NMAMIT, Diya Ghar, and global community.",
+    "Beyond the code, life in motion: 34 spiraling fragments across photography, COPE NMAMIT, Diya Ghar, Shiphouse Bali, DieCast 1:64, analog synths, and Bengaluru nights.",
 };
 
 export default function AboutPage() {
   return (
-    <SmoothScroll>
+    <>
       <MagneticCursor />
-      <main className="min-h-screen bg-[#09090B] text-[#F4F1EA]">
-        <AboutWorld standalone />
+      <main className="min-h-screen overflow-hidden bg-[#06070A] text-[#F4F1EA]">
+        <AboutSpiralWorld />
       </main>
-    </SmoothScroll>
+    </>
   );
 }
