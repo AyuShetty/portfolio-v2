@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import {
   Volume2,
@@ -12,10 +12,17 @@ import {
   Check,
   ArrowUpRight,
   Globe,
+  Mail,
+  FileDown,
+  Send,
+  Sun,
+  Moon,
+  X,
 } from "lucide-react";
 import {
   SHADER_THEMES,
   SHADER_THEME_ORDER,
+  type AmbientTone,
   type ShaderThemeId,
 } from "@/lib/themes";
 import { audioEngine } from "@/lib/audio";
@@ -24,6 +31,8 @@ import { scrollToSection } from "@/components/SmoothScroll";
 interface TelemetryHudProps {
   activeTheme: ShaderThemeId;
   onThemeChange: (theme: ShaderThemeId) => void;
+  ambientTone?: AmbientTone;
+  onAmbientToneToggle?: () => void;
 }
 
 const ACT_ROUTES = [
@@ -52,11 +61,15 @@ function getBengaluruTime(): string {
 export function TelemetryHud({
   activeTheme,
   onThemeChange,
+  ambientTone = "night",
+  onAmbientToneToggle,
 }: TelemetryHudProps) {
   const [istTime, setIstTime] = useState<string>("--:--:--");
   const [muted, setMuted] = useState<boolean>(true);
   const [cmdOpen, setCmdOpen] = useState<boolean>(false);
+  const [pingOpen, setPingOpen] = useState<boolean>(false);
   const [emailCopied, setEmailCopied] = useState<boolean>(false);
+  const pingBtnRef = useRef<HTMLButtonElement>(null);
 
   // Sync sound state from audioEngine
   useEffect(() => {
@@ -74,20 +87,37 @@ export function TelemetryHud({
     };
   }, []);
 
-  // Cmd+K / Ctrl+K shortcut listener
+  // Cmd+K / Ctrl+K and Esc shortcut listener
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         audioEngine.playClickHarmonic();
+        setPingOpen(false);
         setCmdOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setCmdOpen(false);
+        setPingOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const handlePingMove = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const el = pingBtnRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width * 0.5)) * 0.25;
+    const dy = (e.clientY - (rect.top + rect.height * 0.5)) * 0.25;
+    el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+  };
+
+  const handlePingLeave = () => {
+    if (pingBtnRef.current) {
+      pingBtnRef.current.style.transform = "translate3d(0px, 0px, 0)";
+    }
+  };
 
   const currentTheme = SHADER_THEMES[activeTheme];
 
@@ -148,8 +178,31 @@ export function TelemetryHud({
           </Link>
         </div>
 
-        {/* Calm Material Mode + Sound + Cmd+K */}
-        <div className="pointer-events-auto flex items-center gap-2">
+        {/* Calm Material Mode + Ambient Tone + Sound + PING + Cmd+K */}
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          {/* IST Ambient Tone Toggle (DAY / NIGHT) */}
+          {onAmbientToneToggle && (
+            <button
+              type="button"
+              data-cursor="AMBIENT"
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              onClick={() => {
+                audioEngine.playClickHarmonic();
+                onAmbientToneToggle();
+              }}
+              title={`IST Ambient Tone: ${ambientTone.toUpperCase()} (click to toggle)`}
+              aria-label={`Toggle ambient tone (currently ${ambientTone})`}
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-3 py-2 font-mono text-[10px] tracking-[0.14em] text-zinc-300 backdrop-blur-md transition-colors hover:border-[#D6B48C]/50 hover:text-[#F4F1EA] cursor-pointer"
+            >
+              {ambientTone === "day" ? (
+                <Sun className="h-3 w-3 text-[#D6B48C]" />
+              ) : (
+                <Moon className="h-3 w-3 text-zinc-400" />
+              )}
+              <span>{ambientTone === "day" ? "DAY" : "NIGHT"}</span>
+            </button>
+          )}
+
           {/* Material Mode Switcher */}
           <div
             className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-[#09090B]/75 p-1 backdrop-blur-md"
@@ -204,12 +257,33 @@ export function TelemetryHud({
             </span>
           </button>
 
+          {/* Magnetic PING Quick-Connect Button */}
+          <button
+            ref={pingBtnRef}
+            type="button"
+            data-cursor="PING"
+            onMouseMove={handlePingMove}
+            onMouseLeave={handlePingLeave}
+            onMouseEnter={() => audioEngine.playHoverTick()}
+            onClick={() => {
+              audioEngine.playClickHarmonic();
+              setCmdOpen(false);
+              setPingOpen((prev) => !prev);
+            }}
+            aria-label="Open Quick-Connect Modal"
+            className="flex items-center gap-1.5 rounded-full border border-[#D6B48C]/45 bg-[#D6B48C]/15 px-3.5 py-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F4F1EA] backdrop-blur-md transition-[transform,border-color,background-color] duration-200 ease-out hover:border-[#D6B48C] hover:bg-[#D6B48C]/25 cursor-pointer will-change-transform"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D6B48C] animate-pulse" />
+            <span>PING</span>
+          </button>
+
           {/* Cmd+K Trigger */}
           <button
             type="button"
             data-cursor="INDEX"
             onClick={() => {
               audioEngine.playClickHarmonic();
+              setPingOpen(false);
               setCmdOpen((prev) => !prev);
             }}
             className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-3 py-2 font-mono text-[10px] tracking-[0.14em] text-zinc-300 backdrop-blur-md transition-colors hover:border-[#D6B48C]/50 hover:text-[#F4F1EA] cursor-pointer"
@@ -219,6 +293,148 @@ export function TelemetryHud({
           </button>
         </div>
       </header>
+
+      {/* Quick-Connect Modal (PING) */}
+      {pingOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick-Connect Modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/82 px-4 py-8 backdrop-blur-md"
+          onClick={() => {
+            audioEngine.playClickHarmonic();
+            setPingOpen(false);
+          }}
+        >
+          <div
+            data-lenis-prevent
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border border-[#D6B48C]/35 bg-[#111114] p-6 shadow-[0_28px_80px_rgba(0,0,0,0.85)]"
+          >
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+              <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] text-[#D6B48C]">
+                <Send className="h-3.5 w-3.5" />
+                <span>DIRECT COMMS // QUICK-CONNECT</span>
+              </div>
+              <button
+                type="button"
+                data-cursor="CLOSE"
+                onClick={() => {
+                  audioEngine.playClickHarmonic();
+                  setPingOpen(false);
+                }}
+                aria-label="Close Quick-Connect Modal"
+                className="flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-zinc-400 hover:border-[#D6B48C] hover:text-[#F4F1EA] cursor-pointer"
+              >
+                <span>ESC</span>
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-1.5">
+              <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#F4F1EA]">
+                AYUSH N{" "}
+                <span className="font-serif italic font-normal normal-case tracking-normal text-[#D6B48C]">
+                  Shetty
+                </span>
+              </h2>
+              <p className="font-mono text-[11px] tracking-[0.1em] text-zinc-400">
+                BENGALURU, IN ({istTime} IST) // AVAILABLE FOR FULL-TIME ROLES
+              </p>
+            </div>
+
+            {/* Primary Email Actions */}
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                data-cursor="COPY"
+                onMouseEnter={() => audioEngine.playHoverTick()}
+                onClick={handleCopyEmail}
+                className="flex items-center justify-center gap-2 rounded-2xl bg-[#F4F1EA] px-4 py-3 font-mono text-[11px] font-bold tracking-[0.14em] text-[#09090B] transition-colors hover:bg-[#D6B48C] cursor-pointer"
+              >
+                {emailCopied ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                <span>{emailCopied ? "COPIED EMAIL" : "COPY EMAIL"}</span>
+              </button>
+
+              <a
+                href="mailto:ayush.avarch@gmail.com"
+                data-cursor="MAIL"
+                onMouseEnter={() => audioEngine.playHoverTick()}
+                onClick={() => audioEngine.playClickHarmonic()}
+                className="flex items-center justify-center gap-2 rounded-2xl border border-[#D6B48C]/45 bg-[#D6B48C]/12 px-4 py-3 font-mono text-[11px] font-semibold tracking-[0.14em] text-[#F4F1EA] transition-colors hover:border-[#D6B48C] hover:bg-[#D6B48C]/20"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#D6B48C]" />
+                <span>OPEN MAILTO</span>
+              </a>
+            </div>
+
+            <div className="mt-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2 text-center font-mono text-[11px] tracking-[0.12em] text-zinc-300 select-all">
+              ayush.avarch@gmail.com
+            </div>
+
+            {/* Social & Resume Links */}
+            <div className="mt-5 space-y-2">
+              <div className="grid grid-cols-3 gap-2">
+                <a
+                  href="https://github.com/AyuShetty"
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="OPEN"
+                  onMouseEnter={() => audioEngine.playHoverTick()}
+                  onClick={() => audioEngine.playClickHarmonic()}
+                  className="flex items-center justify-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 font-mono text-[10px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#D6B48C]/60 hover:text-[#D6B48C]"
+                >
+                  <span>GITHUB</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://linkedin.com/in/ayushetty"
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="OPEN"
+                  onMouseEnter={() => audioEngine.playHoverTick()}
+                  onClick={() => audioEngine.playClickHarmonic()}
+                  className="flex items-center justify-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 font-mono text-[10px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#D6B48C]/60 hover:text-[#D6B48C]"
+                >
+                  <span>LINKEDIN</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://x.com/AyuShettyEth"
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="OPEN"
+                  onMouseEnter={() => audioEngine.playHoverTick()}
+                  onClick={() => audioEngine.playClickHarmonic()}
+                  className="flex items-center justify-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 font-mono text-[10px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#D6B48C]/60 hover:text-[#D6B48C]"
+                >
+                  <span>X</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
+
+              <a
+                href="/Ayush-N-Shetty-Resume.pdf"
+                download="Ayush-N-Shetty-Resume.pdf"
+                data-cursor="RESUME"
+                onMouseEnter={() => audioEngine.playHoverTick()}
+                onClick={() => audioEngine.playClickHarmonic()}
+                className="flex w-full items-center justify-between rounded-2xl border border-[#C89B6E]/40 bg-[#C89B6E]/10 px-4 py-3 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#F4F1EA] transition-colors hover:border-[#D6B48C] hover:bg-[#D6B48C]/20"
+              >
+                <span className="flex items-center gap-2">
+                  <FileDown className="h-4 w-4 text-[#D6B48C]" />
+                  <span>DOWNLOAD RESUME PDF</span>
+                </span>
+                <span className="text-[10px] text-[#D6B48C]">PDF</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Architectural Command Console (Cmd+K) */}
       {cmdOpen && (

@@ -17,21 +17,44 @@ const MASTER_GAIN_LEVEL = 0.22;
 class TelemetryAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private scrollFilter: BiquadFilterNode | null = null;
   private musicBus: GainNode | null = null;
   private sfxBus: GainNode | null = null;
   private muted: boolean = true;
   private listeners: Set<SoundListener> = new Set();
   private lastTickTime: number = 0;
+  private scrollDepth: number = 0;
 
   private activeLayer: ActiveMusicLayer | null = null;
   private activeVinylMood: VinylMood | null = null;
   private crackleBuffer: AudioBuffer | null = null;
   private pinkNoiseBuffer: AudioBuffer | null = null;
 
+  private computeScrollCutoff(normalized: number): number {
+    const n = Math.max(0, Math.min(1, normalized));
+    if (n <= 0.5) {
+      const t = n / 0.5;
+      const smooth = t * t * (3 - 2 * t);
+      return 650 + (2600 - 650) * smooth;
+    }
+    const t = (n - 0.5) / 0.5;
+    const smooth = t * t * (3 - 2 * t);
+    return 2600 + (900 - 2600) * smooth;
+  }
+
+  public setScrollDepth(normalized: number): void {
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(normalized) ? normalized : 0));
+    this.scrollDepth = clamped;
+    if (this.ctx && this.scrollFilter && this.ctx.state !== "closed") {
+      const cutoff = this.computeScrollCutoff(clamped);
+      this.scrollFilter.frequency.setTargetAtTime(cutoff, this.ctx.currentTime, 0.08);
+    }
+  }
+
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
 
-    if (!this.ctx) {
+    if (!this.ctx || this.ctx.state === "closed") {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext })
@@ -47,9 +70,18 @@ class TelemetryAudioEngine {
       );
       this.masterGain.connect(this.ctx.destination);
 
+      this.scrollFilter = this.ctx.createBiquadFilter();
+      this.scrollFilter.type = "lowpass";
+      this.scrollFilter.frequency.setValueAtTime(
+        this.computeScrollCutoff(this.scrollDepth),
+        this.ctx.currentTime
+      );
+      this.scrollFilter.Q.setValueAtTime(0.7, this.ctx.currentTime);
+      this.scrollFilter.connect(this.masterGain);
+
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.setValueAtTime(1, this.ctx.currentTime);
-      this.musicBus.connect(this.masterGain);
+      this.musicBus.connect(this.scrollFilter);
 
       this.sfxBus = this.ctx.createGain();
       this.sfxBus.gain.setValueAtTime(1, this.ctx.currentTime);
@@ -393,6 +425,7 @@ class TelemetryAudioEngine {
   public startAmbientSoundtrack(): void {
     const ctx = this.ensureContext();
     if (!ctx || this.muted) return;
+    if (this.activeLayer?.kind === "ambient") return;
 
     const layer = this.createMusicLayer("ambient");
     if (!layer) return;
@@ -954,4 +987,10 @@ class TelemetryAudioEngine {
   }
 }
 
-export const audioEngine = new TelemetryAudioEngine();
+const globalScope = globalThis as typeof globalThis & {
+  __ayuAudioEngine?: TelemetryAudioEngine;
+};
+
+export const audioEngine: TelemetryAudioEngine =
+  globalScope.__ayuAudioEngine ??
+  (globalScope.__ayuAudioEngine = new TelemetryAudioEngine());

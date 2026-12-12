@@ -36,6 +36,11 @@ export interface ProjectArtifact {
   imagePosition?: string;
   repoUrl?: string;
   liveUrl?: string;
+  telemetryProof: {
+    roleOwnership: string;
+    systemArchitecture: string;
+    measuredImpact: string;
+  };
   metrics: ProjectMetric[];
 }
 
@@ -70,6 +75,11 @@ export const PROJECTS: ProjectArtifact[] = [
     pattern: "telemetry-grid",
     image: "/images/hackathon-studio.jpeg",
     repoUrl: "https://github.com/AyuShetty/job-apply-pilot",
+    telemetryProof: {
+      roleOwnership: "Sole Architect // CDP & Multi-Agent Engine",
+      systemArchitecture: "Python + Playwright CDP (9222) + React Fiber DOM + FastAPI",
+      measuredImpact: "7+ Live ATS Portals // Tracker-Verified Submissions",
+    },
     metrics: [
       { label: "PLATFORMS", value: "7+ PORTALS" },
       { label: "TRANSPORT", value: "CDP NATIVE" },
@@ -107,6 +117,11 @@ export const PROJECTS: ProjectArtifact[] = [
     pattern: "agent-mesh",
     image: "/images/sky-telemetry.png",
     repoUrl: "https://github.com/AyuShetty/local_ai_infrastructure",
+    telemetryProof: {
+      roleOwnership: "Creator // Local Control Plane & Telemetry UI",
+      systemArchitecture: "FastAPI + MCP SSE (8001) + SQLite WAL + Next.js Hub",
+      measuredImpact: "4+ Agents Linked // Sub-10ms Local Handoff Bus",
+    },
     metrics: [
       { label: "AGENTS", value: "4+ LINKED" },
       { label: "PROTOCOL", value: "MCP / SSE" },
@@ -144,6 +159,11 @@ export const PROJECTS: ProjectArtifact[] = [
     image: "/images/ethglobal-stage.jpg",
     repoUrl: "https://github.com/AvarchLLC/EIPsInsight",
     liveUrl: "https://e-i-p-s-insight.vercel.app",
+    telemetryProof: {
+      roleOwnership: "Product Engineering Intern // Avarch LLC",
+      systemArchitecture: "Next.js + TypeScript + PostgreSQL + Governance APIs",
+      measuredImpact: "ETH ESP Grant Backed // Live Protocol EIP Analytics",
+    },
     metrics: [
       { label: "GRANT", value: "ETH ESP" },
       { label: "DATA", value: "LIVE EIPS" },
@@ -179,6 +199,11 @@ export const PROJECTS: ProjectArtifact[] = [
     pattern: "neural-cards",
     image: "/images/studio-coworking.jpeg",
     repoUrl: "https://github.com/AyuShetty/shefali-tutor",
+    telemetryProof: {
+      roleOwnership: "Solo Systems Builder // Curriculum AI Core",
+      systemArchitecture: "FastAPI + Gemini Textbook RAG + PostgreSQL + Telegram",
+      measuredImpact: "RGUHS CBME Syllabus // Auto-Rebalanced Recall Loop",
+    },
     metrics: [
       { label: "SYLLABUS", value: "RGUHS CBME" },
       { label: "CHANNELS", value: "WEB + TG" },
@@ -215,6 +240,11 @@ export const PROJECTS: ProjectArtifact[] = [
     image: "/images/monochrome-study.jpeg",
     repoUrl: "https://github.com/AyuShetty/diecast-hotwheels-market",
     liveUrl: "https://diecast-hotwheels-market.vercel.app",
+    telemetryProof: {
+      roleOwnership: "End-to-End Engineer // Schema, Auth & UI",
+      systemArchitecture: "C# + ASP.NET Core MVC + Entity Framework + SQL Server",
+      measuredImpact: "Indexed SKU Search // Transactional RBAC Checkout",
+    },
     metrics: [
       { label: "ENGINE", value: "ASP.NET CORE" },
       { label: "DATABASE", value: "SQL SERVER" },
@@ -251,6 +281,11 @@ export const PROJECTS: ProjectArtifact[] = [
     image: "/images/sankalpa-og.png",
     repoUrl: "https://github.com/AyuShetty/sankalpa-bda-gunjuru-work-review",
     liveUrl: "https://bda-sankalpa-gunjur.ayushetty.me",
+    telemetryProof: {
+      roleOwnership: "Lead Engineer // Civic Workflow & RBAC",
+      systemArchitecture: "JavaScript + Vercel Serverless + PostgreSQL + RBAC",
+      measuredImpact: "Live Production Portal // Auditable Order History",
+    },
     metrics: [
       { label: "ACCESS", value: "STRICT RBAC" },
       { label: "STORAGE", value: "POSTGRESQL" },
@@ -287,6 +322,11 @@ export const PROJECTS: ProjectArtifact[] = [
     pattern: "citation-prism",
     image: "/images/conference-hall.jpeg",
     repoUrl: "https://github.com/AyuShetty/virallens-rag",
+    telemetryProof: {
+      roleOwnership: "Systems Architect // Ingestion & Retrieval Core",
+      systemArchitecture: "TypeScript + Next.js + Express + SQLite + TF-IDF",
+      measuredImpact: "Zero-Config Offline Fallback // Exact Span Citations",
+    },
     metrics: [
       { label: "ISOLATION", value: "MULTI-TENANT" },
       { label: "FALLBACK", value: "LOCAL TF-IDF" },
@@ -323,6 +363,11 @@ export const PROJECTS: ProjectArtifact[] = [
     pattern: "x402-pulse",
     image: "/images/ethmumbai-team.jpg",
     repoUrl: "https://github.com/AyuShetty/AgenTip",
+    telemetryProof: {
+      roleOwnership: "Protocol Engineer // x402 Rail & Dual SDKs",
+      systemArchitecture: "TS/Python SDKs + HTTP 402 Middleware + Base L2 + Prisma",
+      measuredImpact: "Sub-Cent Base L2 Settlement // Machine-Signed USDC",
+    },
     metrics: [
       { label: "NETWORK", value: "BASE L2" },
       { label: "STANDARD", value: "HTTP x402" },

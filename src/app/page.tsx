@@ -13,16 +13,49 @@ import { ProjectVault } from "@/components/ProjectVault";
 import { DomeGallery } from "@/components/DomeGallery";
 import { SkillPlayground } from "@/components/SkillPlayground";
 import { ContactPitWall } from "@/components/ContactPitWall";
-import { SHADER_THEMES, type ShaderThemeId } from "@/lib/themes";
+import {
+  getIstAmbientTone,
+  SHADER_THEMES,
+  type AmbientTone,
+  type ShaderThemeId,
+} from "@/lib/themes";
 import { audioEngine } from "@/lib/audio";
 
 export default function HomePage() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [shaderTheme, setShaderTheme] = useState<ShaderThemeId>("titanium");
+  const [ambientTone, setAmbientTone] = useState<AmbientTone>("night");
   const heroContainerRef = useRef<HTMLDivElement>(null);
 
   const handlePreloaderComplete = useCallback(() => {
     setPreloaderDone(true);
+  }, []);
+
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      setAmbientTone(getIstAmbientTone());
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  // Throttled passive scroll listener modulating Web Audio low-pass filter
+  useEffect(() => {
+    let rafPending = false;
+    const updateDepth = () => {
+      rafPending = false;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const normalized = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      audioEngine.setScrollDepth(normalized);
+    };
+    const onScroll = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(updateDepth);
+    };
+    updateDepth();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -46,6 +79,20 @@ export default function HomePage() {
   }, [preloaderDone]);
 
   const themeCfg = SHADER_THEMES[shaderTheme];
+  const isAlabaster = shaderTheme === "alabaster";
+  const isDay = ambientTone === "day";
+  const pageBg = isAlabaster
+    ? themeCfg.canvasBgHex
+    : isDay && shaderTheme === "titanium"
+      ? "#0D0D10"
+      : isDay && shaderTheme === "obsidian"
+        ? "#0E0D0C"
+        : themeCfg.canvasBgHex;
+  const vignetteEdge = isAlabaster
+    ? "rgba(18, 17, 16, 0.72)"
+    : isDay
+      ? "rgba(13, 13, 16, 0.72)"
+      : "rgba(9, 9, 11, 0.72)";
 
   return (
     <SmoothScroll>
@@ -54,22 +101,39 @@ export default function HomePage() {
       <TelemetryHud
         activeTheme={shaderTheme}
         onThemeChange={setShaderTheme}
+        ambientTone={ambientTone}
+        onAmbientToneToggle={() =>
+          setAmbientTone((prev) => (prev === "day" ? "night" : "day"))
+        }
       />
 
-      <main className="relative bg-[#09090B] text-[#F4F1EA]">
+      <main
+        data-ambient-tone={ambientTone}
+        data-shader-theme={shaderTheme}
+        className="relative text-[#F4F1EA] transition-colors duration-700"
+        style={{ backgroundColor: pageBg }}
+      >
         {/* ACT 01 // THE LIQUID TITANIUM HERO STAGE */}
         <section
           id="act-01"
           ref={heroContainerRef}
           className="relative flex h-screen min-h-[680px] w-full flex-col justify-between overflow-hidden px-5 pb-7 pt-24 md:px-10 md:pb-10 md:pt-28"
         >
-          {/* Ambient Architectural Grid & Radial Vignette */}
+          {/* Ambient Architectural Grid, Theme Glow & Radial Vignette */}
           <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-45" />
           <div
-            className="pointer-events-none absolute inset-0"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-700"
             style={{
-              background:
-                "radial-gradient(circle at 50% 48%, transparent 18%, rgba(9, 9, 11, 0.72) 72%, #09090B 100%)",
+              background: isDay && !isAlabaster
+                ? "radial-gradient(ellipse 72% 56% at 50% 42%, rgba(214, 180, 140, 0.065) 0%, transparent 74%)"
+                : themeCfg.ambientGlow,
+            }}
+          />
+          <div
+            className="pointer-events-none absolute inset-0 transition-colors duration-700"
+            style={{
+              background: `radial-gradient(circle at 50% 48%, transparent 18%, ${vignetteEdge} 72%, ${pageBg} 100%)`,
             }}
           />
 
@@ -121,6 +185,10 @@ export default function HomePage() {
                 Shetty
               </span>
             </h1>
+
+            <p className="hero-reveal mt-4 max-w-2xl font-serif italic text-lg leading-snug text-[#F4F1EA]/90 sm:text-xl md:mt-5 md:text-2xl">
+              Engineering zero-latency AI systems, resilient infrastructure, and tactile web architecture.
+            </p>
           </div>
 
           {/* Bottom Bar & Scroll Indicator */}

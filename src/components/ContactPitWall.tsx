@@ -87,7 +87,11 @@ export function ContactPitWall() {
   const dismissedRef = useRef(false);
   const navigatedRef = useRef(false);
   const rafRef = useRef<number | null>(null);
-  const startTimeRef = useRef<number | null>(null);
+  const lastFrameTimeRef = useRef<number | null>(null);
+  const progressRef = useRef<number>(0);
+  const boostQueueRef = useRef<number>(0);
+  const lastImpulseTimeRef = useRef<number>(0);
+  const touchLastYRef = useRef<number | null>(null);
 
   // Live Bengaluru IST clock
   useEffect(() => {
@@ -169,7 +173,9 @@ export function ContactPitWall() {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
-    startTimeRef.current = null;
+    lastFrameTimeRef.current = null;
+    progressRef.current = 0;
+    boostQueueRef.current = 0;
     setPortalProgress(0);
   }, []);
 
@@ -213,11 +219,25 @@ export function ContactPitWall() {
         return;
       }
 
-      if (startTimeRef.current === null) {
-        startTimeRef.current = now;
+      if (lastFrameTimeRef.current === null) {
+        lastFrameTimeRef.current = now;
       }
-      const elapsed = now - startTimeRef.current;
-      const pct = Math.min(100, (elapsed / AUTO_ADVANCE_MS) * 100);
+      const dtMs = Math.min(80, Math.max(0, now - lastFrameTimeRef.current));
+      lastFrameTimeRef.current = now;
+
+      const baseIncrement = (dtMs / AUTO_ADVANCE_MS) * 100;
+      const boostStep =
+        boostQueueRef.current > 0.05
+          ? boostQueueRef.current * Math.min(1, (dtMs / 1000) * 14)
+          : boostQueueRef.current;
+
+      boostQueueRef.current = Math.max(0, boostQueueRef.current - boostStep);
+      progressRef.current = Math.min(
+        100,
+        progressRef.current + baseIncrement + boostStep
+      );
+
+      const pct = progressRef.current;
       setPortalProgress(pct);
 
       if (pct >= 100) {
@@ -235,7 +255,7 @@ export function ContactPitWall() {
           dismissedRef.current = false;
           setPortalDismissed(false);
         }
-        if (rafRef.current !== null || startTimeRef.current !== null) {
+        if (rafRef.current !== null || progressRef.current > 0) {
           resetAutoAdvance();
         }
         return;
@@ -246,8 +266,52 @@ export function ContactPitWall() {
         !navigatedRef.current &&
         rafRef.current === null
       ) {
-        startTimeRef.current = performance.now();
+        lastFrameTimeRef.current = performance.now();
         rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const pushScrollPressure = (deltaMagnitude: number) => {
+      if (
+        !isIntersectingRef.current ||
+        !isScrollAtBottom() ||
+        dismissedRef.current ||
+        navigatedRef.current
+      ) {
+        return;
+      }
+      const now = performance.now();
+      if (now - lastImpulseTimeRef.current < 55) return;
+      lastImpulseTimeRef.current = now;
+
+      const impulse = Math.min(18, Math.max(12, 12 + deltaMagnitude * 0.04));
+      boostQueueRef.current = Math.min(100, boostQueueRef.current + impulse);
+
+      if (rafRef.current === null) {
+        lastFrameTimeRef.current = now;
+        rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY > 4) {
+        pushScrollPressure(e.deltaY);
+      } else if (e.deltaY < -8 && progressRef.current > 0 && !isScrollAtBottom()) {
+        resetAutoAdvance();
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchLastYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0]?.clientY;
+      if (y === undefined || touchLastYRef.current === null) return;
+      const dy = touchLastYRef.current - y; // positive = finger moving up = scrolling down
+      if (dy > 10) {
+        touchLastYRef.current = y;
+        pushScrollPressure(dy);
       }
     };
 
@@ -265,11 +329,17 @@ export function ContactPitWall() {
     observer.observe(el);
     window.addEventListener("scroll", evaluate, { passive: true });
     window.addEventListener("resize", evaluate, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
 
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", evaluate);
       window.removeEventListener("resize", evaluate);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       resetAutoAdvance();
     };
   }, [navigateToAbout, resetAutoAdvance]);

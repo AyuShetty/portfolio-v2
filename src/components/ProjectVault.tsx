@@ -627,11 +627,11 @@ export function ProjectVault() {
     let rafId = 0;
 
     const tick = () => {
-      targetSkew *= 0.88;
-      currentSkew += (targetSkew - currentSkew) * 0.14;
+      targetSkew *= 0.8;
+      currentSkew += (targetSkew - currentSkew) * 0.22;
 
       const settled =
-        Math.abs(targetSkew) < 0.005 && Math.abs(currentSkew) < 0.01;
+        Math.abs(targetSkew) < 0.004 && Math.abs(currentSkew) < 0.006;
 
       if (settled) {
         currentSkew = 0;
@@ -655,8 +655,8 @@ export function ProjectVault() {
       const nextY = window.scrollY;
       const delta = nextY - lastY;
       lastY = nextY;
-      targetSkew = Math.max(-4.5, Math.min(4.5, delta * 0.08));
-      if (!rafId && Math.abs(targetSkew) > 0.005) {
+      targetSkew = Math.max(-3.2, Math.min(3.2, delta * 0.055));
+      if (!rafId && Math.abs(targetSkew) > 0.004) {
         if (gridRef.current) {
           gridRef.current.style.willChange = "transform";
         }
@@ -833,6 +833,37 @@ export function ProjectVault() {
                   <span>CLOSE</span>
                   <X className="h-3.5 w-3.5" />
                 </button>
+              </div>
+            </div>
+
+            {/* 3-Column JetBrains Mono Telemetry Proof Strip */}
+            <div
+              data-telemetry-proof="true"
+              className="grid grid-cols-1 gap-3 border-b border-white/[0.08] bg-[#0B0B0E] px-6 py-4 font-mono sm:grid-cols-3"
+            >
+              <div className="space-y-1">
+                <div className="text-[9px] tracking-[0.2em] text-zinc-500">
+                  ROLE &amp; OWNERSHIP
+                </div>
+                <div className="text-[11px] font-semibold leading-snug tracking-[0.06em] text-[#F4F1EA]">
+                  {selectedProject.telemetryProof.roleOwnership}
+                </div>
+              </div>
+              <div className="space-y-1 sm:border-l sm:border-white/[0.08] sm:pl-4">
+                <div className="text-[9px] tracking-[0.2em] text-zinc-500">
+                  SYSTEM ARCHITECTURE
+                </div>
+                <div className="text-[11px] font-semibold leading-snug tracking-[0.06em] text-[#D6B48C]">
+                  {selectedProject.telemetryProof.systemArchitecture}
+                </div>
+              </div>
+              <div className="space-y-1 sm:border-l sm:border-white/[0.08] sm:pl-4">
+                <div className="text-[9px] tracking-[0.2em] text-zinc-500">
+                  MEASURED IMPACT / LATENCY
+                </div>
+                <div className="text-[11px] font-semibold leading-snug tracking-[0.06em] text-[#E4E4E7]">
+                  {selectedProject.telemetryProof.measuredImpact}
+                </div>
               </div>
             </div>
 

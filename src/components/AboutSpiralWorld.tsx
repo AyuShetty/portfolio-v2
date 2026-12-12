@@ -29,7 +29,7 @@ import { audioEngine } from "@/lib/audio";
 type FrameKind = "portrait" | "landscape" | "tall" | "polaroid";
 type CardTone = "obsidian" | "copper" | "ivory";
 export type LensCategory = "COMMUNITY" | "STAGES" | "PASSIONS";
-export type SpotlightLens = "ALL" | LensCategory;
+export type SpotlightLens = "FEATURED" | "ALL" | LensCategory;
 
 interface BaseVortexItem {
   id: string;
@@ -973,6 +973,34 @@ const VORTEX_ITEMS: VortexItem[] = [
   },
 ];
 
+const FEATURED_ITEM_IDS = new Set<string>([
+  // 8 strongest real photos
+  "ayush-atelier-portrait",
+  "ethmumbai-hackathon-floor",
+  "ibw25-side-event",
+  "devcon-india-dispatch",
+  "golden-hour-study",
+  "convocation-morning-nitte",
+  "cope-exhibition-room",
+  "family-convocation-nitte",
+  // 6 key achievement & life cards
+  "card-cope-nmamit",
+  "card-diya-ghar",
+  "card-india-web3-stages",
+  "card-diecast",
+  "card-music-vinyls",
+  "card-bengaluru",
+]);
+
+const FEATURED_INDICES = new Map<string, number>();
+let featuredCursor = 0;
+for (const item of VORTEX_ITEMS) {
+  if (FEATURED_ITEM_IDS.has(item.id)) {
+    FEATURED_INDICES.set(item.id, featuredCursor++);
+  }
+}
+const FEATURED_COUNT = FEATURED_INDICES.size; // 14
+
 const TOTAL_ITEMS = VORTEX_ITEMS.length; // 47
 const PHOTO_COUNT = VORTEX_ITEMS.filter((i) => i.kind === "photo").length; // 37
 const CHAPTER_COUNT = TOTAL_ITEMS - PHOTO_COUNT; // 10
@@ -988,7 +1016,8 @@ const POETIC_CENTER_LINES = [
 ] as const;
 
 const LENS_OPTIONS: { id: SpotlightLens; label: string }[] = [
-  { id: "ALL", label: "ALL" },
+  { id: "FEATURED", label: `FEATURED (${FEATURED_COUNT})` },
+  { id: "ALL", label: `ALL (${TOTAL_ITEMS})` },
   { id: "COMMUNITY", label: "COMMUNITY" },
   { id: "STAGES", label: "STAGES" },
   { id: "PASSIONS", label: "PASSIONS" },
@@ -1075,15 +1104,21 @@ function computeVortexPoint(
   phase: number,
   spin: number,
   geom: VortexGeometry,
-  scatterBell: number = 0
+  scatterBell: number = 0,
+  slotOverride?: { slotIndex: number; slotTotal: number }
 ) {
   const profile = ORGANIC_PROFILES[idx];
-  const baseT = idx / TOTAL_ITEMS + profile.tJitter;
+  const baseT = slotOverride
+    ? slotOverride.slotIndex / Math.max(1, slotOverride.slotTotal) +
+      profile.tJitter * 0.5
+    : idx / TOTAL_ITEMS + profile.tJitter;
   const t = (((baseT - phase) % 1) + 1) % 1;
-  const baseY = (t - 0.5) * geom.loopHeight;
+  const effectiveLoopH = slotOverride ? geom.loopHeight * 0.72 : geom.loopHeight;
+  const effectiveTurns = slotOverride ? 2.15 : SPIRAL_TURNS;
+  const baseY = (t - 0.5) * effectiveLoopH;
 
   const theta =
-    t * SPIRAL_TURNS * Math.PI * 2 +
+    t * effectiveTurns * Math.PI * 2 +
     spin +
     profile.ringPhaseShift +
     profile.thetaJitter;
@@ -1143,7 +1178,7 @@ export function AboutSpiralWorld() {
   const [isPaused, setIsPaused] = useState(false);
   const [isReversed, setIsReversed] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState<1 | 2>(1);
-  const [activeLens, setActiveLens] = useState<SpotlightLens>("ALL");
+  const [activeLens, setActiveLens] = useState<SpotlightLens>("FEATURED");
   const [isScattering, setIsScattering] = useState(false);
   const [poeticIndex, setPoeticIndex] = useState(0);
 
@@ -1151,8 +1186,10 @@ export function AboutSpiralWorld() {
   const reversedRef = useRef(false);
   const speedRef = useRef<1 | 2>(1);
   const selectedRef = useRef<VortexItem | null>(null);
-  const activeLensRef = useRef<SpotlightLens>("ALL");
-  const lensFactorsRef = useRef<number[]>(VORTEX_ITEMS.map(() => 1));
+  const activeLensRef = useRef<SpotlightLens>("FEATURED");
+  const lensFactorsRef = useRef<number[]>(
+    VORTEX_ITEMS.map((item) => (FEATURED_ITEM_IDS.has(item.id) ? 1 : 0))
+  );
   const hoveringItemRef = useRef(false);
   const hoverFactorRef = useRef(1);
 
@@ -1196,6 +1233,11 @@ export function AboutSpiralWorld() {
   useEffect(() => {
     activeLensRef.current = activeLens;
   }, [activeLens]);
+
+  // Open audio scroll low-pass filter on /about entry
+  useEffect(() => {
+    audioEngine.setScrollDepth(0.45);
+  }, []);
 
   // Rotate centerpiece poetic line gently every 4.5s
   useEffect(() => {
@@ -1457,15 +1499,46 @@ export function AboutSpiralWorld() {
         if (!el) continue;
 
         const item = VORTEX_ITEMS[i];
-        const matchesLens =
-          currentLens === "ALL" || item.lenses.includes(currentLens);
-        const targetLensFactor = matchesLens ? 1 : 0.14;
+        const isFeaturedMode = currentLens === "FEATURED";
+        const isFeaturedItem = FEATURED_ITEM_IDS.has(item.id);
+        const matchesLens = isFeaturedMode
+          ? isFeaturedItem
+          : currentLens === "ALL" || item.lenses.includes(currentLens);
+        const targetLensFactor = matchesLens
+          ? 1
+          : isFeaturedMode
+            ? 0
+            : 0.14;
         const nextLensFactor =
           lensFactorsRef.current[i] +
           (targetLensFactor - lensFactorsRef.current[i]) * lensLerp;
         lensFactorsRef.current[i] = nextLensFactor;
 
-        const pt = computeVortexPoint(i, phase, spin, geom, scatterBell);
+        if (isFeaturedMode && !isFeaturedItem && nextLensFactor < 0.015) {
+          el.style.opacity = "0";
+          el.style.visibility = "hidden";
+          el.style.pointerEvents = "none";
+          continue;
+        }
+
+        el.style.visibility = "visible";
+
+        const slotOverride =
+          isFeaturedMode && isFeaturedItem
+            ? {
+                slotIndex: FEATURED_INDICES.get(item.id) ?? 0,
+                slotTotal: FEATURED_COUNT,
+              }
+            : undefined;
+
+        const pt = computeVortexPoint(
+          i,
+          phase,
+          spin,
+          geom,
+          scatterBell,
+          slotOverride
+        );
         const finalOpacity = pt.opacity * nextLensFactor;
 
         el.style.transform = `translate3d(${pt.x.toFixed(2)}px, ${pt.y.toFixed(
@@ -1477,7 +1550,7 @@ export function AboutSpiralWorld() {
         )})`;
         el.style.opacity = finalOpacity.toFixed(3);
         el.style.zIndex = String(pt.zIndex);
-        if (currentLens !== "ALL" && !matchesLens) {
+        if (!isFeaturedMode && currentLens !== "ALL" && !matchesLens) {
           el.style.filter = `grayscale(${((1 - nextLensFactor) * 0.9).toFixed(2)})`;
         } else {
           el.style.filter = "";
@@ -1575,24 +1648,27 @@ export function AboutSpiralWorld() {
   useEffect(() => {
     if (!selectedItem) return;
 
+    const pool =
+      activeLens === "FEATURED"
+        ? VORTEX_ITEMS.filter((it) => FEATURED_ITEM_IDS.has(it.id))
+        : VORTEX_ITEMS;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         audioEngine.playClickHarmonic();
         setSelectedItem(null);
       } else if (e.key === "ArrowRight") {
-        const idx = VORTEX_ITEMS.findIndex((p) => p.id === selectedItem.id);
-        setSelectedItem(VORTEX_ITEMS[(idx + 1) % TOTAL_ITEMS]);
+        const idx = pool.findIndex((p) => p.id === selectedItem.id);
+        setSelectedItem(pool[(idx + 1) % pool.length]);
       } else if (e.key === "ArrowLeft") {
-        const idx = VORTEX_ITEMS.findIndex((p) => p.id === selectedItem.id);
-        setSelectedItem(
-          VORTEX_ITEMS[(idx - 1 + TOTAL_ITEMS) % TOTAL_ITEMS]
-        );
+        const idx = pool.findIndex((p) => p.id === selectedItem.id);
+        setSelectedItem(pool[(idx - 1 + pool.length) % pool.length]);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedItem]);
+  }, [selectedItem, activeLens]);
 
   const triggerScatterBurst = useCallback(() => {
     audioEngine.playClickHarmonic();
@@ -1668,11 +1744,15 @@ export function AboutSpiralWorld() {
     (dir: -1 | 1) => {
       if (!selectedItem) return;
       audioEngine.playClickHarmonic();
-      const idx = VORTEX_ITEMS.findIndex((p) => p.id === selectedItem.id);
-      const nextIdx = (idx + dir + TOTAL_ITEMS) % TOTAL_ITEMS;
-      setSelectedItem(VORTEX_ITEMS[nextIdx]);
+      const pool =
+        activeLens === "FEATURED"
+          ? VORTEX_ITEMS.filter((it) => FEATURED_ITEM_IDS.has(it.id))
+          : VORTEX_ITEMS;
+      const idx = pool.findIndex((p) => p.id === selectedItem.id);
+      const nextIdx = (idx + dir + pool.length) % pool.length;
+      setSelectedItem(pool[nextIdx]);
     },
-    [selectedItem]
+    [selectedItem, activeLens]
   );
 
   const handleScrollDown = () => {
@@ -1759,8 +1839,9 @@ export function AboutSpiralWorld() {
             ARCHIVE
           </h1>
           <p className="mt-0.5 hidden font-mono text-[9.5px] tracking-[0.18em] text-zinc-400 sm:block">
-            {TOTAL_ITEMS} FRAGMENTS · {PHOTO_COUNT} MOMENTS · {CHAPTER_COUNT}{" "}
-            CHAPTERS
+            {activeLens === "FEATURED"
+              ? `${FEATURED_COUNT} CURATED FRAGMENTS · 8 MOMENTS · 6 CHAPTERS`
+              : `${TOTAL_ITEMS} FRAGMENTS · ${PHOTO_COUNT} MOMENTS · ${CHAPTER_COUNT} CHAPTERS`}
           </p>
         </div>
       </header>
@@ -1803,7 +1884,21 @@ export function AboutSpiralWorld() {
         </div>
 
         {VORTEX_ITEMS.map((item, idx) => {
-          const initial = computeVortexPoint(idx, 0.14, 0.42, geometry, 0);
+          const isFeaturedItem = FEATURED_ITEM_IDS.has(item.id);
+          const slotOverride = isFeaturedItem
+            ? {
+                slotIndex: FEATURED_INDICES.get(item.id) ?? 0,
+                slotTotal: FEATURED_COUNT,
+              }
+            : undefined;
+          const initial = computeVortexPoint(
+            idx,
+            0.14,
+            0.42,
+            geometry,
+            0,
+            slotOverride
+          );
           const dims = geometry.frames[item.frame];
 
           return (
@@ -1814,6 +1909,7 @@ export function AboutSpiralWorld() {
               }}
               type="button"
               data-cursor="OPEN"
+              data-featured={isFeaturedItem ? "true" : "false"}
               aria-label={`Open ${item.title} ${item.serifAccent}`}
               onPointerEnter={() => {
                 hoveringItemRef.current = true;
@@ -1837,13 +1933,15 @@ export function AboutSpiralWorld() {
                 )}deg) rotateZ(${initial.tiltZ.toFixed(
                   2
                 )}deg) scale(${initial.depthScale.toFixed(4)})`,
-                opacity: initial.opacity,
+                opacity: isFeaturedItem ? initial.opacity : 0,
+                visibility: isFeaturedItem ? "visible" : "hidden",
                 zIndex: initial.zIndex,
                 transformStyle: "preserve-3d",
                 WebkitTransformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
                 WebkitBackfaceVisibility: "hidden",
                 willChange: "transform, opacity",
+                pointerEvents: isFeaturedItem ? "auto" : "none",
               }}
               className="group absolute left-0 top-0 text-left cursor-pointer focus:outline-none"
             >

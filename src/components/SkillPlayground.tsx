@@ -7,45 +7,109 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Atom, Orbit, RotateCcw, Sparkles, Zap } from "lucide-react";
+import { Atom, Network, Orbit, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { audioEngine } from "@/lib/audio";
+
+export type SkillDomain =
+  | "SYSTEMS & LINUX"
+  | "AI & WEB3"
+  | "FRONTEND & GLSL"
+  | "SECURITY & QA";
 
 interface SkillDef {
   id: string;
   label: string;
   tier: string;
   accent: string;
+  domain: SkillDomain;
 }
 
+const DOMAIN_CONFIG: Record<
+  SkillDomain,
+  {
+    nx: number;
+    ny: number;
+    labelTopPct: string;
+    labelLeftPct: string;
+    tetherStroke: string;
+    hubStroke: string;
+    accentHex: string;
+  }
+> = {
+  "SYSTEMS & LINUX": {
+    nx: 0.25,
+    ny: 0.31,
+    labelTopPct: "12%",
+    labelLeftPct: "25%",
+    tetherStroke: "rgba(200, 155, 110, 0.22)",
+    hubStroke: "rgba(200, 155, 110, 0.42)",
+    accentHex: "#C89B6E",
+  },
+  "AI & WEB3": {
+    nx: 0.75,
+    ny: 0.31,
+    labelTopPct: "12%",
+    labelLeftPct: "75%",
+    tetherStroke: "rgba(228, 228, 231, 0.12)",
+    hubStroke: "rgba(228, 228, 231, 0.35)",
+    accentHex: "#E4E4E7",
+  },
+  "FRONTEND & GLSL": {
+    nx: 0.25,
+    ny: 0.75,
+    labelTopPct: "55%",
+    labelLeftPct: "25%",
+    tetherStroke: "rgba(200, 155, 110, 0.22)",
+    hubStroke: "rgba(214, 180, 140, 0.42)",
+    accentHex: "#D6B48C",
+  },
+  "SECURITY & QA": {
+    nx: 0.75,
+    ny: 0.75,
+    labelTopPct: "55%",
+    labelLeftPct: "75%",
+    tetherStroke: "rgba(228, 228, 231, 0.12)",
+    hubStroke: "rgba(228, 228, 231, 0.35)",
+    accentHex: "#A1A1AA",
+  },
+};
+
+const DOMAIN_ORDER: SkillDomain[] = [
+  "SYSTEMS & LINUX",
+  "AI & WEB3",
+  "FRONTEND & GLSL",
+  "SECURITY & QA",
+];
+
 const SKILLS: SkillDef[] = [
-  { id: "ts", label: "TypeScript", tier: "LANG", accent: "#E4E4E7" },
-  { id: "js", label: "JavaScript", tier: "LANG", accent: "#D6B48C" },
-  { id: "python", label: "Python", tier: "LANG", accent: "#A1A1AA" },
-  { id: "csharp", label: "C#", tier: "LANG", accent: "#C89B6E" },
-  { id: "sql", label: "SQL", tier: "LANG", accent: "#F4F1EA" },
-  { id: "nextjs", label: "Next.js", tier: "WEB", accent: "#F4F1EA" },
-  { id: "react", label: "React", tier: "UI", accent: "#E4E4E7" },
-  { id: "fastapi", label: "FastAPI", tier: "API", accent: "#D6B48C" },
-  { id: "nodejs", label: "Node.js", tier: "RUNTIME", accent: "#A1A1AA" },
-  { id: "express", label: "Express", tier: "API", accent: "#E4E4E7" },
-  { id: "aspnet", label: "ASP.NET Core", tier: ".NET", accent: "#C89B6E" },
-  { id: "efcore", label: "Entity Framework", tier: "ORM", accent: "#D6B48C" },
-  { id: "tailwind", label: "Tailwind CSS", tier: "STYLE", accent: "#F4F1EA" },
-  { id: "three", label: "Three.js", tier: "3D", accent: "#D6B48C" },
-  { id: "webgl", label: "WebGL / GLSL", tier: "SHADER", accent: "#C89B6E" },
-  { id: "gsap", label: "GSAP", tier: "MOTION", accent: "#A1A1AA" },
-  { id: "postgres", label: "PostgreSQL", tier: "DATA", accent: "#F4F1EA" },
-  { id: "sqlserver", label: "SQL Server", tier: "DATA", accent: "#D6B48C" },
-  { id: "sqlite", label: "SQLite", tier: "LOCAL DB", accent: "#E4E4E7" },
-  { id: "docker", label: "Docker", tier: "INFRA", accent: "#C89B6E" },
-  { id: "arch", label: "Arch Linux", tier: "OS", accent: "#A1A1AA" },
-  { id: "git", label: "Git", tier: "VCS", accent: "#E4E4E7" },
-  { id: "ghactions", label: "GitHub Actions", tier: "CI/CD", accent: "#D6B48C" },
-  { id: "playwright", label: "Playwright", tier: "QA / E2E", accent: "#F4F1EA" },
-  { id: "cdp", label: "CDP Automation", tier: "BROWSER", accent: "#C89B6E" },
-  { id: "rag", label: "RAG / Vector DB", tier: "RETRIEVAL", accent: "#D6B48C" },
-  { id: "localllm", label: "Local LLMs", tier: "INFERENCE", accent: "#F4F1EA" },
-  { id: "gemini", label: "Gemini API", tier: "AI SDK", accent: "#E4E4E7" },
+  { id: "ts", label: "TypeScript", tier: "LANG", accent: "#E4E4E7", domain: "FRONTEND & GLSL" },
+  { id: "js", label: "JavaScript", tier: "LANG", accent: "#D6B48C", domain: "FRONTEND & GLSL" },
+  { id: "python", label: "Python", tier: "LANG", accent: "#A1A1AA", domain: "AI & WEB3" },
+  { id: "csharp", label: "C#", tier: "LANG", accent: "#C89B6E", domain: "SYSTEMS & LINUX" },
+  { id: "sql", label: "SQL", tier: "LANG", accent: "#F4F1EA", domain: "SYSTEMS & LINUX" },
+  { id: "nextjs", label: "Next.js", tier: "WEB", accent: "#F4F1EA", domain: "FRONTEND & GLSL" },
+  { id: "react", label: "React", tier: "UI", accent: "#E4E4E7", domain: "FRONTEND & GLSL" },
+  { id: "fastapi", label: "FastAPI", tier: "API", accent: "#D6B48C", domain: "AI & WEB3" },
+  { id: "nodejs", label: "Node.js", tier: "RUNTIME", accent: "#A1A1AA", domain: "SYSTEMS & LINUX" },
+  { id: "express", label: "Express", tier: "API", accent: "#E4E4E7", domain: "SYSTEMS & LINUX" },
+  { id: "aspnet", label: "ASP.NET Core", tier: ".NET", accent: "#C89B6E", domain: "SYSTEMS & LINUX" },
+  { id: "efcore", label: "Entity Framework", tier: "ORM", accent: "#D6B48C", domain: "SYSTEMS & LINUX" },
+  { id: "tailwind", label: "Tailwind CSS", tier: "STYLE", accent: "#F4F1EA", domain: "FRONTEND & GLSL" },
+  { id: "three", label: "Three.js", tier: "3D", accent: "#D6B48C", domain: "FRONTEND & GLSL" },
+  { id: "webgl", label: "WebGL / GLSL", tier: "SHADER", accent: "#C89B6E", domain: "FRONTEND & GLSL" },
+  { id: "gsap", label: "GSAP", tier: "MOTION", accent: "#A1A1AA", domain: "FRONTEND & GLSL" },
+  { id: "postgres", label: "PostgreSQL", tier: "DATA", accent: "#F4F1EA", domain: "SYSTEMS & LINUX" },
+  { id: "sqlserver", label: "SQL Server", tier: "DATA", accent: "#D6B48C", domain: "SYSTEMS & LINUX" },
+  { id: "sqlite", label: "SQLite", tier: "LOCAL DB", accent: "#E4E4E7", domain: "SECURITY & QA" },
+  { id: "docker", label: "Docker", tier: "INFRA", accent: "#C89B6E", domain: "SYSTEMS & LINUX" },
+  { id: "arch", label: "Arch Linux", tier: "OS", accent: "#A1A1AA", domain: "SYSTEMS & LINUX" },
+  { id: "git", label: "Git", tier: "VCS", accent: "#E4E4E7", domain: "SECURITY & QA" },
+  { id: "ghactions", label: "GitHub Actions", tier: "CI/CD", accent: "#D6B48C", domain: "SECURITY & QA" },
+  { id: "playwright", label: "Playwright", tier: "QA / E2E", accent: "#F4F1EA", domain: "SECURITY & QA" },
+  { id: "cdp", label: "CDP Automation", tier: "BROWSER", accent: "#C89B6E", domain: "SECURITY & QA" },
+  { id: "rag", label: "RAG / Vector DB", tier: "RETRIEVAL", accent: "#D6B48C", domain: "AI & WEB3" },
+  { id: "localllm", label: "Local LLMs", tier: "INFERENCE", accent: "#F4F1EA", domain: "AI & WEB3" },
+  { id: "gemini", label: "Gemini API", tier: "AI SDK", accent: "#E4E4E7", domain: "AI & WEB3" },
 ];
 
 interface PhysicsBody {
@@ -62,12 +126,16 @@ interface PhysicsBody {
 
 export function SkillPlayground() {
   const arenaRef = useRef<HTMLDivElement>(null);
+  const tetherCanvasRef = useRef<HTMLCanvasElement>(null);
   const nodeRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bodiesRef = useRef<PhysicsBody[]>([]);
   const arenaSizeRef = useRef({ width: 960, height: 480 });
 
   const [zeroG, setZeroG] = useState(false);
   const zeroGRef = useRef(false);
+
+  const [clusterMode, setClusterMode] = useState(false);
+  const clusterModeRef = useRef(false);
 
   const [activeSkill, setActiveSkill] = useState<string | null>(null);
   const [shockwaveKey, setShockwaveKey] = useState(0);
@@ -167,6 +235,21 @@ export function SkillPlayground() {
     zeroGRef.current = zeroG;
   }, [zeroG]);
 
+  useEffect(() => {
+    clusterModeRef.current = clusterMode;
+    if (!clusterMode && tetherCanvasRef.current) {
+      const ctx = tetherCanvasRef.current.getContext("2d");
+      if (ctx) {
+        ctx.clearRect(
+          0,
+          0,
+          tetherCanvasRef.current.width,
+          tetherCanvasRef.current.height
+        );
+      }
+    }
+  }, [clusterMode]);
+
   // Measure arena + initialize + run 60fps rigid-body loop
   useEffect(() => {
     const arena = arenaRef.current;
@@ -174,10 +257,20 @@ export function SkillPlayground() {
 
     const updateSize = () => {
       const rect = arena.getBoundingClientRect();
-      arenaSizeRef.current = {
-        width: Math.max(300, rect.width),
-        height: Math.max(380, rect.height),
-      };
+      const width = Math.max(300, rect.width);
+      const height = Math.max(380, rect.height);
+      arenaSizeRef.current = { width, height };
+
+      const canvas = tetherCanvasRef.current;
+      if (canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
     };
 
     updateSize();
@@ -223,6 +316,7 @@ export function SkillPlayground() {
       const bodies = bodiesRef.current;
       const drag = dragRef.current;
       const isZeroG = zeroGRef.current;
+      const isCluster = clusterModeRef.current;
 
       // Integrate velocities and wall collisions
       for (let i = 0; i < bodies.length; i++) {
@@ -231,7 +325,17 @@ export function SkillPlayground() {
           continue;
         }
 
-        if (isZeroG) {
+        if (isCluster) {
+          const anchor = DOMAIN_CONFIG[SKILLS[i].domain];
+          const ax = anchor.nx * width;
+          const ay = anchor.ny * height;
+          b.vx += (ax - b.x) * 0.017;
+          b.vy += (ay - b.y) * 0.017;
+          b.vx *= 0.86;
+          b.vy *= 0.86;
+          b.va *= 0.88;
+          b.angle *= 0.9;
+        } else if (isZeroG) {
           // Gentle orbital micro-drift
           b.vx *= 0.996;
           b.vy *= 0.996;
@@ -382,6 +486,54 @@ export function SkillPlayground() {
         )}px, 0) rotate(${b.angle.toFixed(2)}deg)`;
       }
 
+      // Draw lightweight domain tether lines when CLUSTER mode is active
+      const tetherCanvas = tetherCanvasRef.current;
+      if (tetherCanvas && isCluster) {
+        const tCtx = tetherCanvas.getContext("2d");
+        if (tCtx) {
+          tCtx.clearRect(0, 0, width, height);
+
+          // Faint quadrant dividers
+          tCtx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+          tCtx.lineWidth = 1;
+          tCtx.beginPath();
+          tCtx.moveTo(width * 0.5, 42);
+          tCtx.lineTo(width * 0.5, height - 16);
+          tCtx.moveTo(16, height * 0.52);
+          tCtx.lineTo(width - 16, height * 0.52);
+          tCtx.stroke();
+
+          // Tether lines from each pill to its domain cluster hub
+          tCtx.lineWidth = 1;
+          for (let i = 0; i < bodies.length; i++) {
+            const b = bodies[i];
+            const cfg = DOMAIN_CONFIG[SKILLS[i].domain];
+            const hx = cfg.nx * width;
+            const hy = cfg.ny * height;
+            tCtx.beginPath();
+            tCtx.moveTo(hx, hy);
+            tCtx.lineTo(b.x, b.y);
+            tCtx.strokeStyle = cfg.tetherStroke;
+            tCtx.stroke();
+          }
+
+          // Domain hub anchor nodes
+          for (let d = 0; d < DOMAIN_ORDER.length; d++) {
+            const cfg = DOMAIN_CONFIG[DOMAIN_ORDER[d]];
+            const hx = cfg.nx * width;
+            const hy = cfg.ny * height;
+            tCtx.beginPath();
+            tCtx.arc(hx, hy, 4, 0, Math.PI * 2);
+            tCtx.fillStyle = cfg.hubStroke;
+            tCtx.fill();
+            tCtx.beginPath();
+            tCtx.arc(hx, hy, 10, 0, Math.PI * 2);
+            tCtx.strokeStyle = cfg.tetherStroke;
+            tCtx.stroke();
+          }
+        }
+      }
+
       rafId = window.requestAnimationFrame(step);
     };
 
@@ -497,6 +649,19 @@ export function SkillPlayground() {
     setActiveSkill(null);
   };
 
+  const handleToggleCluster = () => {
+    audioEngine.playClickHarmonic();
+    setClusterMode((prev) => {
+      const next = !prev;
+      if (next) {
+        bodiesRef.current.forEach((b, idx) => {
+          b.vy -= 2.5 + (idx % 3) * 0.8;
+        });
+      }
+      return next;
+    });
+  };
+
   const handleToggleGravity = () => {
     audioEngine.playClickHarmonic();
     setZeroG((prev) => {
@@ -565,6 +730,22 @@ export function SkillPlayground() {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              data-cursor="CLUSTER"
+              aria-pressed={clusterMode}
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              onClick={handleToggleCluster}
+              className={`flex items-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[11px] font-bold tracking-[0.16em] transition-all cursor-pointer ${
+                clusterMode
+                  ? "border-[#C89B6E]/80 bg-[#C89B6E]/18 text-[#F4F1EA] shadow-[0_0_24px_rgba(200,155,110,0.22)]"
+                  : "border-white/[0.1] bg-white/[0.03] text-zinc-200 hover:border-[#D6B48C]/50 hover:text-[#D6B48C]"
+              }`}
+            >
+              <Network className="h-3.5 w-3.5 text-[#D6B48C]" />
+              <span>{clusterMode ? "CLUSTER // ON" : "CLUSTER"}</span>
+            </button>
+
+            <button
+              type="button"
               data-cursor="MODE"
               onMouseEnter={() => audioEngine.playHoverTick()}
               onClick={handleToggleGravity}
@@ -619,6 +800,39 @@ export function SkillPlayground() {
             }}
           />
 
+          {/* Lightweight Cluster Tether Canvas */}
+          <canvas
+            ref={tetherCanvasRef}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-300 ${
+              clusterMode ? "opacity-100" : "opacity-0"
+            }`}
+          />
+
+          {/* 2x2 Quadrant Domain Labels (shown in CLUSTER mode) */}
+          {clusterMode &&
+            DOMAIN_ORDER.map((domain) => {
+              const cfg = DOMAIN_CONFIG[domain];
+              return (
+                <div
+                  key={domain}
+                  aria-hidden="true"
+                  data-cluster-label={domain}
+                  className="pointer-events-none absolute -translate-x-1/2 rounded-full border border-white/[0.08] bg-[#09090B]/85 px-3 py-1 font-mono text-[9.5px] font-semibold tracking-[0.2em] text-zinc-300"
+                  style={{
+                    top: cfg.labelTopPct,
+                    left: cfg.labelLeftPct,
+                  }}
+                >
+                  <span
+                    className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full align-middle"
+                    style={{ backgroundColor: cfg.accentHex }}
+                  />
+                  {domain}
+                </div>
+              );
+            })}
+
           {/* Visual Shockwave Pulse Ring */}
           {shockwaveKey > 0 && (
             <div
@@ -633,7 +847,13 @@ export function SkillPlayground() {
             <Sparkles className="h-3 w-3 text-[#C89B6E]" />
             <span>NODES :: {SKILLS.length}</span>
             <span>{"//"}</span>
-            <span>{zeroG ? "MODE: ZERO-G ORBIT" : "MODE: TERRESTRIAL 1G"}</span>
+            <span>
+              {clusterMode
+                ? "MODE: 4-DOMAIN CLUSTER"
+                : zeroG
+                  ? "MODE: ZERO-G ORBIT"
+                  : "MODE: TERRESTRIAL 1G"}
+            </span>
           </div>
 
           <div className="pointer-events-none absolute right-5 top-4 font-mono text-[10px] tracking-[0.18em] text-zinc-400">
