@@ -84,3 +84,66 @@ body {
   -webkit-text-stroke: 1px rgba(244, 241, 234, 0.36);
   color: transparent;
 }
+
+/* Liquid Titanium Aperture & telemetry keyframes (GPU transform/opacity only) */
+@keyframes astrolabe-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes astrolabe-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes horizon-scan {
+  0% {
+    transform: translateY(-38vh);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(38vh);
+    opacity: 0;
+  }
+}
+
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-astrolabe-cw {
+  animation: astrolabe-cw 34s linear infinite;
+}
+
+.animate-astrolabe-ccw {
+  animation: astrolabe-ccw 24s linear infinite;
+}
+
+.animate-horizon-scan {
+  animation: horizon-scan 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.animate-eq-bar {
+  animation: eq-bar 1.1s ease-in-out infinite;
+  transform-origin: bottom;
+}
