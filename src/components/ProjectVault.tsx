@@ -7,6 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,6 +26,8 @@ import {
   type ProjectPattern,
 } from "@/data/projects";
 import { audioEngine } from "@/lib/audio";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const FILTERS: Array<"ALL" | ProjectCategoryGroup> = [
   "ALL",
@@ -331,6 +335,7 @@ export function ProjectVault() {
   const [tunnelRadius, setTunnelRadius] = useState(285);
 
   const sectionRef = useRef<HTMLElement>(null);
+  const pinViewportRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const lookPivotRef = useRef<HTMLDivElement>(null);
   const corridorPivotRef = useRef<HTMLDivElement>(null);
@@ -352,6 +357,10 @@ export function ProjectVault() {
   // Refs synced inside effects/handlers for zero-re-render 60fps RAF physics
   const filteredRef = useRef(filteredProjects);
   const targetIdxRef = useRef(safeActiveIdx);
+  const scrollProgressRef = useRef(0);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
+  const isScrollDrivenRef = useRef(false);
+  const lastScrollBayRef = useRef(safeActiveIdx);
   const isVisibleRef = useRef(false);
   const isHoveringStageRef = useRef(false);
   const startRafRef = useRef<(() => void) | null>(null);
@@ -435,9 +444,13 @@ export function ProjectVault() {
       lastTime = now;
 
       const cam = cameraRef.current;
-      const idx = targetIdxRef.current;
-      const goalZ = idx * STEP_Z + cam.dragZ;
-      const goalRoll = -idx * 90 + cam.dragRoll;
+      const list = filteredRef.current;
+      const maxIdx = Math.max(0, list.length - 1);
+      const continuousIdx = isScrollDrivenRef.current
+        ? scrollProgressRef.current * maxIdx
+        : targetIdxRef.current;
+      const goalZ = continuousIdx * STEP_Z + cam.dragZ;
+      const goalRoll = -continuousIdx * 90 + cam.dragRoll;
 
       const motionAlpha = 1 - Math.exp(-8.5 * dt);
       const lookAlpha = 1 - Math.exp(-10 * dt);
@@ -476,8 +489,9 @@ export function ProjectVault() {
       }
 
       // Depth-based atmospheric visibility & culling (apply opacity ONLY to leaf nodes so preserve-3d never flattens!)
-      const list = filteredRef.current;
-      const activeIndex = targetIdxRef.current;
+      const activeIndex = isScrollDrivenRef.current
+        ? Math.min(maxIdx, Math.max(0, Math.round(continuousIdx)))
+        : targetIdxRef.current;
       for (let i = 0; i < list.length; i++) {
         const id = list[i].id;
         const mount = mountRefs.current[id];
@@ -547,11 +561,95 @@ export function ProjectVault() {
     };
   }, []);
 
+  // Continuous GSAP ScrollTrigger Pin & Scrub (Desktop >= 768px)
+  useEffect(() => {
+    const viewport = pinViewportRef.current;
+    if (!viewport) return;
+
+    const len = filteredProjects.length;
+    const maxIdx = Math.max(0, len - 1);
+    const scrollDistance = Math.max(1, len - 1) * STEP_Z;
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 768px)", () => {
+      isScrollDrivenRef.current = true;
+      let isInitialized = false;
+
+      const st = ScrollTrigger.create({
+        trigger: viewport,
+        start: "top top",
+        end: () => `+=${scrollDistance}`,
+        pin: true,
+        scrub: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          scrollTriggerRef.current = self;
+          scrollProgressRef.current = self.progress;
+          if (self.isActive) {
+            isVisibleRef.current = true;
+            startRafRef.current?.();
+          }
+
+          const nextBay = Math.min(
+            maxIdx,
+            Math.max(0, Math.round(self.progress * maxIdx))
+          );
+          if (nextBay !== lastScrollBayRef.current) {
+            lastScrollBayRef.current = nextBay;
+            targetIdxRef.current = nextBay;
+            if (isInitialized && self.isActive) {
+              audioEngine.playModeSwitchSweep();
+            }
+            setActiveIdx(nextBay);
+          }
+        },
+      });
+
+      scrollTriggerRef.current = st;
+      scrollProgressRef.current = st.progress;
+      const initBay = Math.min(
+        maxIdx,
+        Math.max(0, Math.round(st.progress * maxIdx))
+      );
+      lastScrollBayRef.current = initBay;
+      targetIdxRef.current = initBay;
+      isInitialized = true;
+      startRafRef.current?.();
+
+      return () => {
+        isScrollDrivenRef.current = false;
+        scrollTriggerRef.current = null;
+      };
+    });
+
+    ScrollTrigger.refresh();
+
+    return () => {
+      mm.revert();
+      isScrollDrivenRef.current = false;
+      scrollTriggerRef.current = null;
+    };
+  }, [filteredProjects.length, filter]);
+
   const rollToIndex = useCallback(
     (nextIndex: number) => {
       const len = filteredProjects.length;
       if (len === 0) return;
       const wrapped = ((nextIndex % len) + len) % len;
+      const st = scrollTriggerRef.current;
+
+      if (st && len > 1) {
+        const targetScroll =
+          st.start + (wrapped / (len - 1)) * (st.end - st.start);
+        if (wrapped === safeActiveIdx) {
+          audioEngine.playClickHarmonic();
+        }
+        window.scrollTo({ top: targetScroll, behavior: "smooth" });
+        return;
+      }
+
       if (wrapped !== safeActiveIdx) {
         audioEngine.playModeSwitchSweep();
       } else {
@@ -573,6 +671,15 @@ export function ProjectVault() {
     (nextFilter: "ALL" | ProjectCategoryGroup) => {
       if (nextFilter === filter) return;
       audioEngine.playClickHarmonic();
+      const st = scrollTriggerRef.current;
+      if (st && st.isActive) {
+        window.scrollTo({ top: st.start, behavior: "auto" });
+      }
+      scrollProgressRef.current = 0;
+      lastScrollBayRef.current = 0;
+      targetIdxRef.current = 0;
+      cameraRef.current.z = 0;
+      cameraRef.current.rollZ = 0;
       setFilter(nextFilter);
       setActiveIdx(0);
     },
@@ -712,7 +819,15 @@ export function ProjectVault() {
 
       const inFiltered = filteredProjects.findIndex((p) => p.id === nextProj.id);
       if (inFiltered !== -1) {
-        setActiveIdx(inFiltered);
+        const st = scrollTriggerRef.current;
+        if (st && filteredProjects.length > 1) {
+          const targetScroll =
+            st.start +
+            (inFiltered / (filteredProjects.length - 1)) * (st.end - st.start);
+          window.scrollTo({ top: targetScroll, behavior: "smooth" });
+        } else {
+          setActiveIdx(inFiltered);
+        }
       }
     },
     [selectedProject, filteredProjects]
@@ -731,7 +846,7 @@ export function ProjectVault() {
 
   const ribCount = Math.ceil((Math.max(filteredProjects.length, 4) * STEP_Z + 840) / 280);
   const slabWidth = Math.min(476, Math.round(R * 1.62));
-  const slabHeight = Math.min(312, Math.round(R * 1.12));
+  const slabHeight = Math.min(312, Math.max(255, Math.round(R * 1.14)));
   const slabCenterY = Math.round(R * 0.13);
   const plinthHeight = Math.max(24, R - (slabCenterY + slabHeight / 2));
 
@@ -739,152 +854,154 @@ export function ProjectVault() {
     <section
       ref={sectionRef}
       id="act-03"
-      className="relative overflow-x-clip border-t border-white/[0.08] bg-[#09090B] px-5 py-24 md:px-10 md:py-32"
+      className="relative overflow-x-clip border-t border-white/[0.08] bg-[#09090B]"
     >
-      <div className="relative z-10 mx-auto max-w-7xl">
-        {/* Section Header + Corridor Orientation HUD & Category Filters */}
-        <div className="flex flex-col justify-between gap-8 border-b border-white/[0.08] pb-8 xl:flex-row xl:items-end">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C]">
-              <Compass className="h-3.5 w-3.5" />
-              <span>ACT 03 // THE INCEPTION CORRIDOR</span>
+      <div
+        ref={pinViewportRef}
+        className="relative flex w-full flex-col justify-between px-5 py-20 md:h-screen md:px-10 md:pb-6 md:pt-24"
+      >
+        <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col justify-between">
+          {/* Section Header + Corridor Orientation HUD & Category Filters */}
+          <div className="flex shrink-0 flex-col justify-between gap-4 border-b border-white/[0.08] pb-4 xl:flex-row xl:items-end">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C]">
+                <Compass className="h-3.5 w-3.5" />
+                <span>ACT 03 // THE INCEPTION CORRIDOR</span>
+              </div>
+              <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#F4F1EA] sm:text-5xl md:text-5xl">
+                SHIPPED{" "}
+                <span className="font-serif italic font-normal normal-case tracking-normal text-[#D6B48C]">
+                  Artifacts
+                </span>
+              </h2>
+              <p className="max-w-xl font-mono text-xs leading-relaxed tracking-[0.06em] text-zinc-400">
+                {filteredProjects.length} PRODUCTION SYSTEMS MOUNTED ALONG A
+                NON-EUCLIDEAN 3D CORRIDOR. SCROLL OR ROLL GRAVITY 90° PER BAY
+                TO SWING WALLS AND CEILINGS INTO THE FLOOR.
+              </p>
             </div>
-            <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#F4F1EA] sm:text-5xl md:text-6xl">
-              SHIPPED{" "}
-              <span className="font-serif italic font-normal normal-case tracking-normal text-[#D6B48C]">
-                Artifacts
-              </span>
-            </h2>
-            <p className="max-w-xl font-mono text-xs leading-relaxed tracking-[0.06em] text-zinc-400">
-              {filteredProjects.length} PRODUCTION SYSTEMS MOUNTED ALONG A
-              NON-EUCLIDEAN 3D CORRIDOR. ROLL GRAVITY 90° PER BAY TO SWING WALLS
-              AND CEILINGS INTO THE FLOOR.
-            </p>
-          </div>
 
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
-            {/* Corridor Orientation Telemetry Pill */}
-            <div className="flex flex-wrap items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114] px-3.5 py-1.5">
-              <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#D6B48C]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C89B6E]" />
-                <span>{activeSurface}</span>
-              </span>
-              <span className="text-zinc-700">|</span>
-              <span
-                ref={telemetryReadoutRef}
-                data-corridor-telemetry="true"
-                className="font-mono text-[10px] tracking-[0.14em] text-zinc-400 tabular-nums"
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
+              {/* Corridor Orientation Telemetry Pill */}
+              <div className="flex flex-wrap items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114] px-3.5 py-1.5">
+                <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#D6B48C]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C89B6E]" />
+                  <span>{activeSurface}</span>
+                </span>
+                <span className="text-zinc-700">|</span>
+                <span
+                  ref={telemetryReadoutRef}
+                  data-corridor-telemetry="true"
+                  className="font-mono text-[10px] tracking-[0.14em] text-zinc-400 tabular-nums"
+                >
+                  ROLL:0° // Z:0PX
+                </span>
+              </div>
+
+              {/* Category Filters */}
+              <div
+                className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114] p-1.5"
+                role="group"
+                aria-label="Filter projects"
               >
-                ROLL:{-safeActiveIdx * 90}° // Z:{safeActiveIdx * STEP_Z}PX
+                {FILTERS.map((item) => {
+                  const active = item === filter;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      data-cursor="FILTER"
+                      onMouseEnter={() => audioEngine.playHoverTick()}
+                      onClick={() => handleFilterChange(item)}
+                      className={`rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] transition-all cursor-pointer ${
+                        active
+                          ? "bg-[#F4F1EA] font-bold text-[#09090B]"
+                          : "text-zinc-400 hover:text-[#F4F1EA]"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* 3D Non-Euclidean Rotating Architectural Corridor Viewport */}
+          <div
+            ref={stageRef}
+            tabIndex={0}
+            aria-label="Inception Corridor 3D Project Vault"
+            onPointerEnter={() => {
+              isHoveringStageRef.current = true;
+            }}
+            onPointerDown={handleStagePointerDown}
+            onPointerMove={handleStagePointerMove}
+            onPointerUp={finishStageDrag}
+            onPointerCancel={finishStageDrag}
+            onPointerLeave={handleStagePointerLeave}
+            style={{
+              perspective: "1100px",
+              WebkitPerspective: "1100px",
+              perspectiveOrigin: "50% 50%",
+              touchAction: "pan-y",
+            }}
+            className="relative mt-6 h-[500px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#09090B] select-none focus:outline-none focus-visible:border-[#C89B6E]/60 sm:h-[560px] md:mt-4 md:h-auto md:min-h-[380px] md:flex-1"
+          >
+            {/* Ambient Tunnel Depth Vignette (outside preserve-3d, zero backdrop-blur) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 50%, transparent 32%, rgba(9, 9, 11, 0.58) 78%, rgba(9, 9, 11, 0.94) 100%)",
+              }}
+            />
+
+            {/* Top Calibration HUD Overlay */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-4 z-20 flex items-center justify-between font-mono text-[9px] tracking-[0.22em] text-zinc-500"
+            >
+              <span>
+                INCEPTION CORRIDOR // BAY {activeProject?.index ?? "01"} OF{" "}
+                {String(filteredProjects.length).padStart(2, "0")}
+              </span>
+              <span className="hidden sm:inline text-[#C89B6E]/80">
+                SCROLL, DRAG OR ARROWS TO ROLL 90°
               </span>
             </div>
 
-            {/* Category Filters */}
+            {/* 3D Look-Around Pivot (centered at viewer focus) */}
             <div
-              className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114] p-1.5"
-              role="group"
-              aria-label="Filter projects"
-            >
-              {FILTERS.map((item) => {
-                const active = item === filter;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    data-cursor="FILTER"
-                    onMouseEnter={() => audioEngine.playHoverTick()}
-                    onClick={() => handleFilterChange(item)}
-                    className={`rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] transition-all cursor-pointer ${
-                      active
-                        ? "bg-[#F4F1EA] font-bold text-[#09090B]"
-                        : "text-zinc-400 hover:text-[#F4F1EA]"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* 3D Non-Euclidean Rotating Architectural Corridor Viewport */}
-        <div
-          ref={stageRef}
-          tabIndex={0}
-          aria-label="Inception Corridor 3D Project Vault"
-          onPointerEnter={() => {
-            isHoveringStageRef.current = true;
-          }}
-          onPointerDown={handleStagePointerDown}
-          onPointerMove={handleStagePointerMove}
-          onPointerUp={finishStageDrag}
-          onPointerCancel={finishStageDrag}
-          onPointerLeave={handleStagePointerLeave}
-          style={{
-            perspective: "1100px",
-            WebkitPerspective: "1100px",
-            perspectiveOrigin: "50% 50%",
-            touchAction: "pan-y",
-          }}
-          className="relative mt-8 h-[540px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#09090B] select-none focus:outline-none focus-visible:border-[#C89B6E]/60 sm:h-[600px] md:h-[640px]"
-        >
-          {/* Ambient Tunnel Depth Vignette (outside preserve-3d, zero backdrop-blur) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 50%, transparent 32%, rgba(9, 9, 11, 0.58) 78%, rgba(9, 9, 11, 0.94) 100%)",
-            }}
-          />
-
-          {/* Top Calibration HUD Overlay */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-4 z-20 flex items-center justify-between font-mono text-[9px] tracking-[0.22em] text-zinc-500"
-          >
-            <span>
-              INCEPTION CORRIDOR // BAY {activeProject?.index ?? "01"} OF{" "}
-              {String(filteredProjects.length).padStart(2, "0")}
-            </span>
-            <span className="hidden sm:inline text-[#C89B6E]/80">
-              DRAG OR ARROWS TO ROLL 90°
-            </span>
-          </div>
-
-          {/* 3D Look-Around Pivot (centered at viewer focus) */}
-          <div
-            ref={lookPivotRef}
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: 0,
-              height: 0,
-              transformStyle: "preserve-3d",
-              WebkitTransformStyle: "preserve-3d",
-              willChange: "transform",
-            }}
-          >
-            {/* 3D Corridor Gravity-Roll & Camera-Flight Pivot */}
-            <div
-              ref={corridorPivotRef}
-              data-corridor-pivot="true"
+              ref={lookPivotRef}
               style={{
                 position: "absolute",
-                left: 0,
-                top: 0,
+                left: "50%",
+                top: "50%",
                 width: 0,
                 height: 0,
                 transformStyle: "preserve-3d",
                 WebkitTransformStyle: "preserve-3d",
                 willChange: "transform",
-                transform: `rotateZ(${-safeActiveIdx * 90}deg) translate3d(0px, 0px, ${
-                  safeActiveIdx * STEP_Z
-                }px)`,
               }}
             >
+              {/* 3D Corridor Gravity-Roll & Camera-Flight Pivot */}
+              <div
+                ref={corridorPivotRef}
+                data-corridor-pivot="true"
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: 0,
+                  width: 0,
+                  height: 0,
+                  transformStyle: "preserve-3d",
+                  WebkitTransformStyle: "preserve-3d",
+                  willChange: "transform",
+                  transform: "rotateZ(0deg) translate3d(0px, 0px, 0px)",
+                }}
+              >
               {/* 4 Structural Tunnel Surfaces: Floor (0°), Right Wall (90°), Ceiling (180°), Left Wall (270°) */}
               {WALL_ANGLES.map((wallDeg, wallIdx) => (
                 <div
@@ -1170,7 +1287,7 @@ export function ProjectVault() {
         {/* Intuitive Corridor Controls: PREV / Direct Project Rail (01–08) / NEXT */}
         <div
           data-corridor-control="true"
-          className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#111114] px-4 py-3.5 sm:flex-row sm:px-5"
+          className="mt-5 flex shrink-0 flex-col items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#111114] px-4 py-3 sm:flex-row sm:px-5 md:mt-4"
         >
           <button
             type="button"
@@ -1233,6 +1350,7 @@ export function ProjectVault() {
             <span>NEXT</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
+        </div>
         </div>
       </div>
 
