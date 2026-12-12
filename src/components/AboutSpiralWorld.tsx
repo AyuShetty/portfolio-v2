@@ -1016,7 +1016,6 @@ const POETIC_CENTER_LINES = [
 ] as const;
 
 const LENS_OPTIONS: { id: SpotlightLens; label: string }[] = [
-  { id: "FEATURED", label: `FEATURED (${FEATURED_COUNT})` },
   { id: "ALL", label: `ALL (${TOTAL_ITEMS})` },
   { id: "COMMUNITY", label: "COMMUNITY" },
   { id: "STAGES", label: "STAGES" },
@@ -1178,7 +1177,7 @@ export function AboutSpiralWorld() {
   const [isPaused, setIsPaused] = useState(false);
   const [isReversed, setIsReversed] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState<1 | 2>(1);
-  const [activeLens, setActiveLens] = useState<SpotlightLens>("FEATURED");
+  const [activeLens, setActiveLens] = useState<SpotlightLens>("ALL");
   const [isScattering, setIsScattering] = useState(false);
   const [poeticIndex, setPoeticIndex] = useState(0);
 
@@ -1186,10 +1185,8 @@ export function AboutSpiralWorld() {
   const reversedRef = useRef(false);
   const speedRef = useRef<1 | 2>(1);
   const selectedRef = useRef<VortexItem | null>(null);
-  const activeLensRef = useRef<SpotlightLens>("FEATURED");
-  const lensFactorsRef = useRef<number[]>(
-    VORTEX_ITEMS.map((item) => (FEATURED_ITEM_IDS.has(item.id) ? 1 : 0))
-  );
+  const activeLensRef = useRef<SpotlightLens>("ALL");
+  const lensFactorsRef = useRef<number[]>(VORTEX_ITEMS.map(() => 1));
   const hoveringItemRef = useRef(false);
   const hoverFactorRef = useRef(1);
 
@@ -1884,20 +1881,12 @@ export function AboutSpiralWorld() {
         </div>
 
         {VORTEX_ITEMS.map((item, idx) => {
-          const isFeaturedItem = FEATURED_ITEM_IDS.has(item.id);
-          const slotOverride = isFeaturedItem
-            ? {
-                slotIndex: FEATURED_INDICES.get(item.id) ?? 0,
-                slotTotal: FEATURED_COUNT,
-              }
-            : undefined;
           const initial = computeVortexPoint(
             idx,
             0.14,
             0.42,
             geometry,
-            0,
-            slotOverride
+            0
           );
           const dims = geometry.frames[item.frame];
 
@@ -1909,7 +1898,6 @@ export function AboutSpiralWorld() {
               }}
               type="button"
               data-cursor="OPEN"
-              data-featured={isFeaturedItem ? "true" : "false"}
               aria-label={`Open ${item.title} ${item.serifAccent}`}
               onPointerEnter={() => {
                 hoveringItemRef.current = true;
@@ -1933,15 +1921,15 @@ export function AboutSpiralWorld() {
                 )}deg) rotateZ(${initial.tiltZ.toFixed(
                   2
                 )}deg) scale(${initial.depthScale.toFixed(4)})`,
-                opacity: isFeaturedItem ? initial.opacity : 0,
-                visibility: isFeaturedItem ? "visible" : "hidden",
+                opacity: initial.opacity,
+                visibility: "visible",
                 zIndex: initial.zIndex,
                 transformStyle: "preserve-3d",
                 WebkitTransformStyle: "preserve-3d",
                 backfaceVisibility: "hidden",
                 WebkitBackfaceVisibility: "hidden",
                 willChange: "transform, opacity",
-                pointerEvents: isFeaturedItem ? "auto" : "none",
+                pointerEvents: "auto",
               }}
               className="group absolute left-0 top-0 text-left cursor-pointer focus:outline-none"
             >
