@@ -31,8 +31,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "ENGINEERING ZERO-LATENCY DIGITAL INSTRUMENTS.",
     summary:
       "Obsessed with tactile 60fps interfaces where WebGL2 shaders, physics, and Web Audio respond within a single frame. Every surface behaves like a precision motorsport cockpit rather than a static document.",
-    accentHex: "#E4E4E7",
-    glowRgba: "rgba(228, 228, 231, 0.08)",
+    accentHex: "#CCFF00",
+    glowRgba: "rgba(204, 255, 0, 0.14)",
     coords: "12.9716° N // 77.5946° E // 60FPS LOCK",
     telemetryTag: "GLSL SIMPLEX + LENIS + GSAP",
     signals: [
@@ -59,8 +59,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "AGENTS THAT EXECUTE, VERIFY, AND HAND OFF WORK.",
     summary:
       "Building local-first multi-agent systems that operate real browsers over CDP, share persistent SQLite memory graphs, and collaborate across Model Context Protocol buses without losing state.",
-    accentHex: "#D6B48C",
-    glowRgba: "rgba(214, 180, 140, 0.09)",
+    accentHex: "#38BDF8",
+    glowRgba: "rgba(56, 189, 248, 0.15)",
     coords: "CDP :9222 // MCP SSE :8001 // WAL SYNC",
     telemetryTag: "LOCAL LLMS + CDP + MISSION CONTROL",
     signals: [
@@ -87,8 +87,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "SHIPPED PRODUCTION ARCHITECTURE FROM SCHEMA TO EDGE.",
     summary:
       "Full-time product engineering experience shipping React, Next.js, C# ASP.NET Core, and PostgreSQL platforms under real user load. Strict schemas, clean RBAC boundaries, and zero-fluff API contracts.",
-    accentHex: "#C89B6E",
-    glowRgba: "rgba(200, 155, 110, 0.09)",
+    accentHex: "#F59E0B",
+    glowRgba: "rgba(245, 158, 11, 0.15)",
     coords: "NEXT 16 // ASP.NET CORE // POSTGRESQL",
     telemetryTag: "AVARCH LLC + DIECAST + SANKALPA",
     signals: [
@@ -115,8 +115,8 @@ const CHAPTERS: ObsessionChapter[] = [
     heading: "OPEN PROTOCOLS, TECHNICAL WRITING, AND MENTORSHIP.",
     summary:
       "Technology only counts when people can understand and wield it. From publishing 250+ protocol deep-dives at EtherWorld to mentoring children with Diya Ghar and organizing Web3 builder sprints.",
-    accentHex: "#F4F1EA",
-    glowRgba: "rgba(244, 241, 234, 0.08)",
+    accentHex: "#FB7185",
+    glowRgba: "rgba(251, 113, 133, 0.15)",
     coords: "250+ ARTICLES // ETH.ED // DIYA GHAR",
     telemetryTag: "ETHERWORLD + METAQUBE + MENTORSHIP",
     signals: [
