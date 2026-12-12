@@ -1,18 +1,21 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowUp,
   ArrowUpRight,
   Check,
   Copy,
   FileText,
+  Globe,
   Radio,
 } from "lucide-react";
 import { audioEngine } from "@/lib/audio";
@@ -70,11 +73,21 @@ function MagneticButtonWrap({ children, className = "" }: MagneticItemProps) {
 const MARQUEE_PHRASE = "LET'S BUILD SOMETHING UNREAL";
 
 export function ContactPitWall() {
+  const router = useRouter();
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const marqueeContainerRef = useRef<HTMLDivElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
 
   const [copied, setCopied] = useState(false);
   const [istTime, setIstTime] = useState("--:--:--");
+  const [portalProgress, setPortalProgress] = useState(0);
+  const [portalDismissed, setPortalDismissed] = useState(false);
+
+  const isIntersectingRef = useRef(false);
+  const dismissedRef = useRef(false);
+  const navigatedRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+  const startTimeRef = useRef<number | null>(null);
 
   // Live Bengaluru IST clock
   useEffect(() => {
@@ -150,6 +163,116 @@ export function ContactPitWall() {
       window.location.href = "mailto:ayush.avarch@gmail.com";
     }
   };
+
+  const resetAutoAdvance = useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    startTimeRef.current = null;
+    setPortalProgress(0);
+  }, []);
+
+  const navigateToAbout = useCallback(() => {
+    if (navigatedRef.current) return;
+    navigatedRef.current = true;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    audioEngine.playModeSwitchSweep();
+    router.push("/about");
+  }, [router]);
+
+  const handleStay = () => {
+    audioEngine.playClickHarmonic();
+    dismissedRef.current = true;
+    setPortalDismissed(true);
+    resetAutoAdvance();
+  };
+
+  useEffect(() => {
+    const el = portalRef.current;
+    if (!el) return;
+
+    const AUTO_ADVANCE_MS = 3500;
+
+    const isScrollAtBottom = () => {
+      const doc = document.documentElement;
+      return window.scrollY + window.innerHeight >= doc.scrollHeight - 72;
+    };
+
+    const tick = (now: number) => {
+      if (
+        !isIntersectingRef.current ||
+        !isScrollAtBottom() ||
+        dismissedRef.current ||
+        navigatedRef.current
+      ) {
+        resetAutoAdvance();
+        return;
+      }
+
+      if (startTimeRef.current === null) {
+        startTimeRef.current = now;
+      }
+      const elapsed = now - startTimeRef.current;
+      const pct = Math.min(100, (elapsed / AUTO_ADVANCE_MS) * 100);
+      setPortalProgress(pct);
+
+      if (pct >= 100) {
+        navigateToAbout();
+        return;
+      }
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    const evaluate = () => {
+      const atBottom = isIntersectingRef.current && isScrollAtBottom();
+
+      if (!atBottom) {
+        if (dismissedRef.current) {
+          dismissedRef.current = false;
+          setPortalDismissed(false);
+        }
+        if (rafRef.current !== null || startTimeRef.current !== null) {
+          resetAutoAdvance();
+        }
+        return;
+      }
+
+      if (
+        !dismissedRef.current &&
+        !navigatedRef.current &&
+        rafRef.current === null
+      ) {
+        startTimeRef.current = performance.now();
+        rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isIntersectingRef.current =
+          entry.isIntersecting && entry.intersectionRatio >= 0.75;
+        evaluate();
+      },
+      { threshold: [0, 0.25, 0.5, 0.75, 1] }
+    );
+
+    observer.observe(el);
+    window.addEventListener("scroll", evaluate, { passive: true });
+    window.addEventListener("resize", evaluate, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", evaluate);
+      window.removeEventListener("resize", evaluate);
+      resetAutoAdvance();
+    };
+  }, [navigateToAbout, resetAutoAdvance]);
 
   return (
     <footer
@@ -345,6 +468,72 @@ export function ContactPitWall() {
             <span>BACK TO TOP</span>
             <ArrowUp className="h-3 w-3" />
           </button>
+        </div>
+
+        {/* Lusion-Style Bottom Auto-Advance Portal Bar */}
+        <div
+          ref={portalRef}
+          data-portal-bar="about"
+          className="relative mt-10 overflow-hidden rounded-2xl border border-[#D6B48C]/30 bg-[#0B0D14]/90 backdrop-blur-md transition-colors hover:border-[#D6B48C]/60"
+        >
+          {/* Subtle copper ambient progress wash */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-[#C89B6E]/15 via-[#D6B48C]/10 to-transparent transition-none"
+            style={{ width: `${portalProgress}%` }}
+          />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5">
+            <button
+              type="button"
+              data-cursor="ENTER /about"
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              onClick={navigateToAbout}
+              className="group flex flex-1 items-center justify-between gap-4 text-left cursor-pointer focus:outline-none"
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.22em] text-[#D6B48C]">
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>NEXT CHAPTER // BEYOND THE CODE → /about</span>
+                </div>
+                <div className="font-serif italic text-lg text-[#F4F1EA] sm:text-xl">
+                  Enter the 3D Life Spiral, Vinyl &amp; Field Archive
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.18em]">
+                <span className="hidden sm:inline text-zinc-400 tabular-nums">
+                  {portalDismissed
+                    ? "AUTO-ADVANCE PAUSED"
+                    : portalProgress > 0
+                    ? `ADVANCING ${Math.round(portalProgress)}%`
+                    : "CLICK OR HOLD AT BOTTOM"}
+                </span>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D6B48C]/40 bg-[#D6B48C]/10 text-[#D6B48C] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-[#D6B48C] group-hover:text-[#09090B]">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              data-cursor="STAY"
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              onClick={handleStay}
+              className="shrink-0 rounded-full border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] text-zinc-300 transition-colors hover:border-[#D6B48C]/60 hover:text-[#F4F1EA] cursor-pointer"
+            >
+              STAY
+            </button>
+          </div>
+
+          {/* 3.5s Copper Progress Hairline */}
+          <div className="relative h-[2px] w-full bg-white/[0.06]">
+            <div
+              data-portal-progress={Math.round(portalProgress)}
+              className="h-full bg-gradient-to-r from-[#C89B6E] via-[#D6B48C] to-[#F4F1EA]"
+              style={{ width: `${portalProgress}%` }}
+            />
+          </div>
         </div>
       </div>
     </footer>

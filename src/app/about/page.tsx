@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AboutPreloader } from "@/components/AboutPreloader";
 import { AboutSpiralWorld } from "@/components/AboutSpiralWorld";
 import { AboutEditorial } from "@/components/AboutEditorial";
 import { MagneticCursor } from "@/components/MagneticCursor";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <SmoothScroll>
+      <AboutPreloader />
       <MagneticCursor />
       <main className="min-h-screen overflow-x-hidden bg-[#06070A] text-[#F4F1EA]">
         <AboutSpiralWorld />

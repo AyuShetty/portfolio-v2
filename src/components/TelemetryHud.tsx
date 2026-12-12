@@ -98,7 +98,7 @@ export function TelemetryHud({
   };
 
   const handleToggleSound = () => {
-    audioEngine.toggle();
+    audioEngine.toggleMute();
   };
 
   const handleJumpAct = (target: string) => {
@@ -197,7 +197,7 @@ export function TelemetryHud({
             {muted ? (
               <VolumeX className="h-3.5 w-3.5 text-zinc-500" />
             ) : (
-              <Volume2 className="h-3.5 w-3.5 text-[#D6B48C]" />
+              <Volume2 className="h-3.5 w-3.5 text-[#D6B48C] animate-pulse" />
             )}
             <span className="hidden sm:inline">
               {muted ? "MUTED" : "SOUND"}

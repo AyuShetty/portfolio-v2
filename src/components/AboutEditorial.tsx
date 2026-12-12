@@ -19,10 +19,10 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { audioEngine } from "@/lib/audio";
+import { audioEngine, type VinylMood } from "@/lib/audio";
 
 interface VinylTrack {
-  id: string;
+  id: VinylMood;
   title: string;
   vibe: string;
   bpm: string;
@@ -48,9 +48,9 @@ const VINYL_TRACKS: VinylTrack[] = [
     accent: "#C89B6E",
   },
   {
-    id: "acoustic",
+    id: "rain",
     title: "Acoustic Rain",
-    vibe: "Coastal Monsoon & Fingerpicked Nylon",
+    vibe: "Coastal Monsoon & Fingerpicked Harp",
     bpm: "72 BPM",
     duration: "03:56",
     accent: "#E4D3BA",
@@ -135,41 +135,31 @@ function getBengaluruIst(): string {
 
 function playSubtleNeedleClick() {
   audioEngine.playClickHarmonic();
-  if (typeof window === "undefined") return;
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(1180, t);
-    osc.frequency.exponentialRampToValueAtTime(240, t + 0.032);
-    gain.gain.setValueAtTime(0.05, t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.04);
-    window.setTimeout(() => {
-      void ctx.close();
-    }, 120);
-  } catch {
-    // Ignore audio context restrictions
-  }
+  audioEngine.playNeedleClick();
 }
 
 export function AboutEditorial() {
-  const [isSpinning, setIsSpinning] = useState(true);
+  const [isSpinning, setIsSpinning] = useState(false);
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
   const [activeDiecast, setActiveDiecast] = useState(0);
   const [istTime, setIstTime] = useState("--:--:--");
   const [lightboxPhoto, setLightboxPhoto] = useState<LightboxPhoto | null>(null);
   const clockInitializedRef = useRef(false);
+
+  useEffect(() => {
+    const unsubscribe = audioEngine.subscribe((isMuted) => {
+      if (isMuted) {
+        setIsSpinning(false);
+      }
+    });
+    return () => {
+      unsubscribe();
+      audioEngine.stopVinylTrack();
+      if (!audioEngine.isMuted()) {
+        audioEngine.startAmbientSoundtrack();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const updateClock = () => setIstTime(getBengaluruIst());
@@ -194,14 +184,23 @@ export function AboutEditorial() {
   const currentDiecast = DIECAST_FOCUSES[activeDiecast];
 
   const handleToggleVinyl = () => {
-    playSubtleNeedleClick();
-    setIsSpinning((prev) => !prev);
+    if (isSpinning) {
+      audioEngine.playClickHarmonic();
+      audioEngine.stopVinylTrack();
+      setIsSpinning(false);
+    } else {
+      audioEngine.startVinylTrack(currentTrack.id);
+      playSubtleNeedleClick();
+      setIsSpinning(true);
+    }
   };
 
   const handleSelectTrack = (idx: number) => {
-    playSubtleNeedleClick();
+    const nextTrack = VINYL_TRACKS[idx];
     setActiveTrackIndex(idx);
     setIsSpinning(true);
+    audioEngine.startVinylTrack(nextTrack.id);
+    playSubtleNeedleClick();
   };
 
   return (
