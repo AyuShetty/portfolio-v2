@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Volume2,
   VolumeX,
@@ -10,6 +11,7 @@ import {
   Copy,
   Check,
   ArrowUpRight,
+  Globe,
 } from "lucide-react";
 import {
   SHADER_THEMES,
@@ -26,6 +28,7 @@ interface TelemetryHudProps {
 
 const ACT_ROUTES = [
   { id: "#act-01", code: "01", label: "LIQUID TITANIUM HERO" },
+  { id: "#about", code: "AB", label: "ABOUT AYUSH // WORLD" },
   { id: "#act-02", code: "02", label: "CRAFT & OBSESSION" },
   { id: "#act-03", code: "03", label: "PROJECT VAULT" },
   { id: "#act-04", code: "04", label: "3D DOME GALLERY" },
@@ -119,19 +122,31 @@ export function TelemetryHud({
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-4 py-4 md:px-8 md:py-6">
-        {/* Minimal Identity & Live Bengaluru IST */}
-        <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-4 py-2 backdrop-blur-md">
-          <span
-            className="h-1.5 w-1.5 rounded-full transition-colors duration-300"
-            style={{ backgroundColor: currentTheme.accentHex }}
-          />
-          <span className="font-serif italic text-sm tracking-normal text-[#F4F1EA]">
-            Ayush Shetty
-          </span>
-          <span className="hidden sm:inline text-zinc-700">·</span>
-          <span className="hidden sm:inline font-mono text-[10px] tracking-[0.16em] text-zinc-400 tabular-nums">
-            {istTime} IST
-          </span>
+        {/* Minimal Identity, Live Bengaluru IST & About Route */}
+        <div className="pointer-events-auto flex items-center gap-2">
+          <div className="flex items-center gap-3 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-4 py-2 backdrop-blur-md">
+            <span
+              className="h-1.5 w-1.5 rounded-full transition-colors duration-300"
+              style={{ backgroundColor: currentTheme.accentHex }}
+            />
+            <span className="font-serif italic text-sm tracking-normal text-[#F4F1EA]">
+              Ayush Shetty
+            </span>
+            <span className="hidden sm:inline text-zinc-700">·</span>
+            <span className="hidden sm:inline font-mono text-[10px] tracking-[0.16em] text-zinc-400 tabular-nums">
+              {istTime} IST
+            </span>
+          </div>
+
+          <Link
+            href="/about"
+            data-cursor="ABOUT"
+            onClick={() => audioEngine.playClickHarmonic()}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-3.5 py-2 font-mono text-[10px] tracking-[0.16em] text-zinc-300 backdrop-blur-md transition-colors hover:border-[#D6B48C]/50 hover:text-[#D6B48C]"
+          >
+            <Globe className="h-3 w-3 text-[#C89B6E]" />
+            <span>ABOUT</span>
+          </Link>
         </div>
 
         {/* Calm Material Mode + Sound + Cmd+K */}
@@ -253,6 +268,21 @@ export function TelemetryHud({
                     <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500" />
                   </button>
                 ))}
+                <Link
+                  href="/about"
+                  onMouseEnter={() => audioEngine.playHoverTick()}
+                  onClick={() => {
+                    audioEngine.playClickHarmonic();
+                    setCmdOpen(false);
+                  }}
+                  className="flex items-center justify-between rounded-xl border border-[#C89B6E]/35 bg-[#C89B6E]/10 px-3 py-2 font-mono text-[11px] tracking-[0.12em] text-[#F4F1EA] transition-colors hover:border-[#D6B48C] hover:bg-[#C89B6E]/20"
+                >
+                  <span className="flex items-center gap-2">
+                    <Globe className="h-3.5 w-3.5 text-[#D6B48C]" />
+                    <span>OPEN /about WORLD</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#D6B48C]" />
+                </Link>
               </div>
             </div>
 
