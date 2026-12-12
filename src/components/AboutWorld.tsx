@@ -198,7 +198,7 @@ const HOBBIES: HobbyCard[] = [
     title: "Travel &",
     serifAccent: "New Perspectives",
     description:
-      "Moving between coastal Karnataka roots, Bengaluru nights, Mumbai crowds, and island stages like Bali. Every city brings new rhythms, shared meals, and lasting friendships.",
+      "Moving between coastal Karnataka roots, Bengaluru nights, and Mumbai conference halls. Every city brings new rhythms, shared meals, and lasting friendships.",
     details: [
       "Grounded by Karkala and Udupi roots while thriving in fast-moving cities",
       "Collecting conversations over filter coffee, street food, and coastal sunsets",
@@ -265,14 +265,7 @@ const COMMUNITY_ACHIEVEMENTS: CommunityAchievement[] = [
       "Learned firsthand that patience and presence matter far more than grand gestures",
     ],
     tags: ["Child Mentorship", "Education Access", "Community Care", "Bengaluru"],
-    photos: [
-      {
-        src: "/images/diya-ghar.jpeg",
-        alt: "Ayush Shetty volunteering and mentoring children at Diya Ghar in Bengaluru",
-        caption: "Mentoring and learning sessions with children at Diya Ghar",
-        objectPosition: "50% 25%",
-      },
-    ],
+    photos: [],
     icon: "sparkles",
   },
   {
@@ -312,28 +305,28 @@ const COMMUNITY_ACHIEVEMENTS: CommunityAchievement[] = [
     index: "04",
     eyebrow: "CROSS-BORDER GATHERINGS & PEOPLE",
     role: "Community & Operations",
-    organization: "Global",
+    organization: "Community",
     serifAccent: "Connections",
-    location: "Mumbai · Bengaluru · Bali",
+    location: "Mumbai · Bengaluru · Nitte",
     summary:
-      "Connecting people across cities, community meetups, and international stages like Shiphouse Bali. Turning strangers at crowded venues into lifelong collaborators and friends.",
+      "Connecting people across cities, campus collectives, and conferences like ETHMumbai, IBW25, and Devcon India. Turning strangers at crowded venues into lifelong collaborators and friends.",
     highlights: [
-      "Supported operations, partnerships, and hospitality for international gatherings including Shiphouse Bali",
+      "Connected with builders across ETHMumbai, India Blockchain Week (IBW25), and Devcon India",
       "Brought people together across Mumbai, Bengaluru, and coastal Karnataka through shared dinners and events",
       "Thrive in high-energy rooms where diverse cultures, ideas, and stories collide",
     ],
-    tags: ["Shiphouse Bali", "ETHMumbai", "City Meetups", "Partnerships"],
+    tags: ["ETHMumbai", "IBW25", "Devcon India", "City Meetups"],
     photos: [
       {
         src: "/images/ethmumbai-team.jpg",
-        alt: "Ayush Shetty with friends and community team at ETHMumbai",
-        caption: "Team energy and shared milestones in Mumbai",
+        alt: "Ayush Shetty with friends and builders at IBW25 in Bengaluru",
+        caption: "Catching up with builders at IBW25 side events in Bengaluru",
         objectPosition: "50% 35%",
       },
       {
         src: "/images/pizza-connections.jpeg",
-        alt: "Community dinner and pizza meetup with friends and peers",
-        caption: "Late-evening conversations and pizza nights across cities",
+        alt: "Ayush Shetty with friends on a night out in Bengaluru",
+        caption: "Loud music and good company on a night out in Bengaluru",
         objectPosition: "50% 40%",
       },
     ],
@@ -1513,7 +1506,7 @@ function StoryPanel({
                   COMMUNITY ROOTS
                 </div>
                 <div className="mt-1 text-xs leading-snug text-zinc-300">
-                  COPE NMAMIT, Diya Ghar, 10+ Campus Clubs &amp; Shiphouse Bali
+                  COPE NMAMIT, Diya Ghar, 10+ Campus Clubs &amp; ETHMumbai / IBW25
                 </div>
               </div>
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">

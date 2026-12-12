@@ -129,8 +129,8 @@ const CHAPTERS: ObsessionChapter[] = [
         detail: "Worked directly with students on foundational learning, curiosity, and community support.",
       },
       {
-        label: "BUILDER OPERATIONS",
-        detail: "Supported Shiphouse Bali & Web3Events partnerships, turning complex logistics into smooth execution.",
+        label: "ECOSYSTEM & CONFERENCES",
+        detail: "Showed up across ETHMumbai, IBW25, and Devcon India, connecting builders, writers, and developer communities.",
       },
     ],
     tags: ["250+ Articles", "Ethereum ESP", "Eth.Ed", "Open Source", "Community"],

@@ -527,8 +527,8 @@ export function AboutEditorial() {
 
           <p className="max-w-md text-sm leading-relaxed text-zinc-400">
             The best parts of the last few years happened away from screens:
-            student circles in Nitte, classrooms in Bengaluru, and global gatherings
-            from Mumbai to Bali.
+            student circles in Nitte, classrooms in Bengaluru, and conference
+            halls across Mumbai and Bengaluru.
           </p>
         </div>
 
@@ -543,23 +543,23 @@ export function AboutEditorial() {
                   onClick={() => {
                     audioEngine.playClickHarmonic();
                     setLightboxPhoto({
-                      src: "/images/campus-portrait.jpeg",
-                      title: "NMAMIT Campus Archive",
-                      location: "Nitte, Karnataka",
+                      src: "/images/hackathon-studio.jpeg",
+                      title: "COPE NMAMIT Exhibition",
+                      location: "NMAMIT, Nitte",
                       caption:
-                        "Leading COPE NMAMIT and student creative circles across coastal Karnataka.",
+                        "Inside the COPE NMAMIT exhibition room, hanging student notes, origami cranes, and Echoes of Hope stories.",
                     });
                   }}
                   className="group relative col-span-7 h-72 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0D14] sm:h-96 cursor-pointer"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/campus-portrait.jpeg"
-                    alt="Ayush Shetty at NMAMIT Nitte"
-                    className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
+                    src="/images/hackathon-studio.jpeg"
+                    alt="COPE NMAMIT Echoes of Hope mental health exhibition"
+                    className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#D6B48C]">
-                    NITTE · COPE
+                    NITTE · COPE EXHIBITION
                   </span>
                 </button>
 
@@ -573,7 +573,7 @@ export function AboutEditorial() {
                       title: "Family Convocation",
                       location: "NMAMIT, Nitte",
                       caption:
-                        "Standing beside Maa and Appa with the graduation folder under the Nitte banner.",
+                        "Standing beside family with the graduation folder under the Nitte banner.",
                     });
                   }}
                   className="group relative col-span-5 mt-8 h-64 overflow-hidden rounded-2xl border border-[#D6B48C]/35 bg-[#0B0D14] sm:h-88 cursor-pointer"
@@ -656,31 +656,35 @@ export function AboutEditorial() {
             </div>
 
             <div className="order-1 lg:order-2 lg:col-span-6">
-              <button
-                type="button"
-                data-cursor="VIEW"
-                onClick={() => {
-                  audioEngine.playClickHarmonic();
-                  setLightboxPhoto({
-                    src: "/images/diya-ghar.jpeg",
-                    title: "Diya Ghar Classroom",
-                    location: "Bengaluru, India",
-                    caption:
-                      "Storytelling circles and playful classroom moments mentoring kids at Diya Ghar.",
-                  });
-                }}
-                className="group relative block h-72 w-full overflow-hidden rounded-2xl border border-[#09090B]/15 bg-[#09090B] shadow-xl sm:h-96 cursor-pointer"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/diya-ghar.jpeg"
-                  alt="Mentoring children at Diya Ghar Bengaluru"
-                  className="h-full w-full object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-105"
-                />
-                <span className="absolute bottom-3 right-3 rounded-full bg-[#09090B]/85 px-3 py-1 font-mono text-[9px] tracking-[0.16em] text-[#EFEAE0]">
-                  DIYA GHAR · 2024
-                </span>
-              </button>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-[#09090B]/12 bg-[#E5DEC9]/70 p-5 sm:col-span-2">
+                  <div className="font-mono text-[9.5px] tracking-[0.2em] text-[#8E6134]">
+                    FIELD NOTES // BENGALURU · 2024
+                  </div>
+                  <p className="mt-2 font-serif italic text-lg leading-snug text-[#09090B]">
+                    &ldquo;Patience and presence in the classroom matter far more
+                    than loud headlines.&rdquo;
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#09090B]/12 bg-white/50 p-4">
+                  <div className="font-mono text-[9px] tracking-[0.18em] text-[#8E6134]">
+                    01 // READING CIRCLES
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                    Guided young learners through interactive storytelling,
+                    foundational literacy, and playful classroom games.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#09090B]/12 bg-white/50 p-4">
+                  <div className="font-mono text-[9px] tracking-[0.18em] text-[#8E6134]">
+                    02 // EDUCATOR SUPPORT
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+                    Backed local teachers with steady, everyday classroom energy
+                    and hands-on student mentoring.
+                  </p>
+                </div>
+              </div>
             </div>
           </article>
 
@@ -695,10 +699,10 @@ export function AboutEditorial() {
                     audioEngine.playClickHarmonic();
                     setLightboxPhoto({
                       src: "/images/blockchain-club.jpeg",
-                      title: "NMAMIT Seminar Collective",
+                      title: "NMAMIT Campus Collective",
                       location: "NMAMIT, Nitte",
                       caption:
-                        "Packed seminar halls on campus for workshops, tech talks, and student meetups.",
+                        "Golden-hour group frame on the campus lawn with fellow student organizers and club friends.",
                     });
                   }}
                   className="group relative col-span-12 h-56 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0D14] sm:h-64 cursor-pointer"
@@ -743,20 +747,20 @@ export function AboutEditorial() {
                   onClick={() => {
                     audioEngine.playClickHarmonic();
                     setLightboxPhoto({
-                      src: "/images/life-10.webp",
-                      title: "Coastal Roots",
-                      location: "Karkala & Udupi",
+                      src: "/images/builder-cohort.jpeg",
+                      title: "Campus Stage & Street Play",
+                      location: "NMAMIT, Nitte",
                       caption:
-                        "Quiet brass lamps and coastal Karnataka traditions grounding everything back home.",
+                        "Mic in hand hosting a campus performance with the street-play crew and crowd on the steps.",
                     });
                   }}
                   className="group relative col-span-6 h-48 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0D14] cursor-pointer"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/life-10.webp"
-                    alt="Coastal Karnataka shrine and brass lamps"
-                    className="h-full w-full object-cover object-[50%_45%] transition-transform duration-700 group-hover:scale-105"
+                    src="/images/builder-cohort.jpeg"
+                    alt="Hosting campus street-play performance at NMAMIT Nitte"
+                    className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
                   />
                 </button>
               </div>
@@ -793,32 +797,32 @@ export function AboutEditorial() {
             </div>
           </article>
 
-          {/* Spread 4: Global Community & Shiphouse Bali */}
+          {/* Spread 4: Conferences & Builder Community */}
           <article className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="order-2 lg:order-1 lg:col-span-5">
               <div className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] text-[#D6B48C]">
                 <MapPin className="h-3.5 w-3.5" />
-                <span>CHAPTER 04 // GLOBAL COMMUNITY</span>
+                <span>CHAPTER 04 // CONFERENCES &amp; STAGES</span>
               </div>
               <h3 className="mt-3 font-display text-3xl font-extrabold uppercase leading-[0.98] tracking-tight text-[#F4F1EA] sm:text-4xl">
-                Shiphouse Bali{" "}
+                ETHMumbai, IBW25{" "}
                 <span className="block font-serif italic font-normal normal-case tracking-normal text-[#D6B48C]">
-                  &amp; Global Stages
+                  &amp; Devcon India
                 </span>
               </h3>
               <p className="mt-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-                From supporting event operations and hospitality at Shiphouse Bali
-                to building and documenting at ETHMumbai, ETHGlobal, and Devcon
-                India, community work keeps the human layer front and center. Turn
-                a crowded room of strangers into collaborators, and half the work
-                is already done.
+                From ETHMumbai hackathon halls and India Blockchain Week side
+                events in Bengaluru to Devcon India dispatches and 250+ published
+                articles, community work keeps the human layer front and center.
+                Turn a crowded room of strangers into collaborators, and half the
+                work is already done.
               </p>
               <div className="mt-6 flex flex-wrap gap-2 font-mono text-[10px] tracking-[0.14em]">
                 <span className="rounded-full border border-[#D6B48C]/35 bg-[#D6B48C]/10 px-3 py-1 text-[#D6B48C]">
-                  SHIPHOUSE BALI
+                  ETHMUMBAI &amp; IBW25
                 </span>
                 <span className="rounded-full border border-white/[0.1] px-3 py-1 text-zinc-300">
-                  ETHMUMBAI &amp; ETHGLOBAL
+                  DEVCON INDIA
                 </span>
                 <span className="rounded-full border border-white/[0.1] px-3 py-1 text-zinc-300">
                   250+ PUBLISHED ARTICLES
@@ -834,23 +838,49 @@ export function AboutEditorial() {
                   onClick={() => {
                     audioEngine.playClickHarmonic();
                     setLightboxPhoto({
-                      src: "/images/life-01.webp",
-                      title: "Shiphouse Bali Evening",
-                      location: "Bali, Indonesia",
+                      src: "/images/ethglobal-stage.jpg",
+                      title: "ETHMumbai Hackathon Floor",
+                      location: "Mumbai, India",
                       caption:
-                        "Evening gathering with creators, founders, and friends outside Shiphouse Bali.",
+                        "Full tables and laptops open across the ETHMumbai hackathon hall before the morning sprint.",
                     });
                   }}
                   className="group relative col-span-7 h-60 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0D14] sm:h-72 cursor-pointer"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/life-01.webp"
-                    alt="Shiphouse Bali evening gathering"
-                    className="h-full w-full object-cover object-[50%_40%] transition-transform duration-700 group-hover:scale-105"
+                    src="/images/ethglobal-stage.jpg"
+                    alt="ETHMumbai hackathon hall in Mumbai"
+                    className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#D6B48C]">
-                    BALI · SHIPHOUSE
+                    ETHMUMBAI
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-cursor="VIEW"
+                  onClick={() => {
+                    audioEngine.playClickHarmonic();
+                    setLightboxPhoto({
+                      src: "/images/devcon-india.jpeg",
+                      title: "Devcon VIII India",
+                      location: "India",
+                      caption:
+                        "Stopping by the Devcon VIII India backdrop between conference sessions and meetups.",
+                    });
+                  }}
+                  className="group relative col-span-5 h-60 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0D14] sm:h-72 cursor-pointer"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/devcon-india.jpeg"
+                    alt="Devcon VIII India conference backdrop"
+                    className="h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#F4F1EA]">
+                    DEVCON INDIA
                   </span>
                 </button>
 
@@ -861,48 +891,22 @@ export function AboutEditorial() {
                     audioEngine.playClickHarmonic();
                     setLightboxPhoto({
                       src: "/images/ethmumbai-team.jpg",
-                      title: "ETHMumbai Crew",
-                      location: "Mumbai, India",
+                      title: "IBW25 Side Event",
+                      location: "Bengaluru, India",
                       caption:
-                        "High-energy days in Mumbai with friends and teammates on and off stage.",
-                    });
-                  }}
-                  className="group relative col-span-5 h-60 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0D14] sm:h-72 cursor-pointer"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/ethmumbai-team.jpg"
-                    alt="ETHMumbai crew in Mumbai"
-                    className="h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#F4F1EA]">
-                    MUMBAI
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  data-cursor="VIEW"
-                  onClick={() => {
-                    audioEngine.playClickHarmonic();
-                    setLightboxPhoto({
-                      src: "/images/life-04.webp",
-                      title: "Long Table After Hours",
-                      location: "Bali, Indonesia",
-                      caption:
-                        "Late-evening dinners and conversations under warm wooden beams in Bali.",
+                        "Catching up with builders and friends during India Blockchain Week side events in Bengaluru.",
                     });
                   }}
                   className="group relative col-span-12 h-44 overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0B0D14] sm:h-52 cursor-pointer"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/life-04.webp"
-                    alt="Long table community dinner in Bali"
-                    className="h-full w-full object-cover object-[50%_38%] transition-transform duration-700 group-hover:scale-105"
+                    src="/images/ethmumbai-team.jpg"
+                    alt="Builders meetup at IBW25 in Bengaluru"
+                    className="h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 right-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#D6B48C]">
-                    HOSPITALITY &amp; COMMUNITY
+                    IBW25 · BENGALURU
                   </span>
                 </button>
               </div>
