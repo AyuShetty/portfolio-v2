@@ -11,10 +11,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Compass,
   Cpu,
   ExternalLink,
   FolderGit2,
-  Orbit,
   X,
 } from "lucide-react";
 import {
@@ -25,8 +25,6 @@ import {
 } from "@/data/projects";
 import { audioEngine } from "@/lib/audio";
 
-type LensMode = "ATTRACT" | "REPEL";
-
 const FILTERS: Array<"ALL" | ProjectCategoryGroup> = [
   "ALL",
   "AI / AGENTS",
@@ -34,34 +32,15 @@ const FILTERS: Array<"ALL" | ProjectCategoryGroup> = [
   "WEB3 / SYSTEMS",
 ];
 
-const GRID_COLS = 25; // 26 vertices horizontally
-const GRID_ROWS = 15; // 16 vertices vertically
-
-interface CardLayoutMetric {
-  cx: number;
-  cy: number;
-  width: number;
-  height: number;
-}
-
-interface CardPhysicsState {
-  tx: number;
-  ty: number;
-  rx: number;
-  ry: number;
-  scale: number;
-  imgX: number;
-  imgY: number;
-  pull: number;
-}
-
-interface CardDomRefs {
-  slot: HTMLDivElement | null;
-  card: HTMLButtonElement | null;
-  innerImg: HTMLDivElement | null;
-  copperRim: HTMLDivElement | null;
-  titaniumRim: HTMLDivElement | null;
-}
+const STEP_Z = 560;
+const BASE_Z = 200;
+const WALL_ANGLES = [0, 90, 180, 270] as const;
+const SURFACE_LABELS = [
+  "FLOOR 0°",
+  "WALL 90°",
+  "CEILING 180°",
+  "WALL 270°",
+] as const;
 
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace("#", "");
@@ -166,18 +145,6 @@ function ProceduralShaderPreview({
               : `rgba(${r2}, ${g2}, ${b2}, 0.18)`;
           ctx.stroke();
         }
-        const scanX = ((t * 55) % (w + 80)) - 40;
-        const scanGrad = ctx.createLinearGradient(
-          scanX - 30,
-          0,
-          scanX + 30,
-          0
-        );
-        scanGrad.addColorStop(0, "transparent");
-        scanGrad.addColorStop(0.5, `rgba(${r1}, ${g1}, ${b1}, 0.45)`);
-        scanGrad.addColorStop(1, "transparent");
-        ctx.fillStyle = scanGrad;
-        ctx.fillRect(scanX - 30, 0, 60, h);
       } else if (pattern === "agent-mesh") {
         const count = large ? 14 : 10;
         const pts: { x: number; y: number }[] = [];
@@ -193,9 +160,7 @@ function ProceduralShaderPreview({
         }
         for (let i = 0; i < pts.length; i++) {
           for (let j = i + 1; j < pts.length; j++) {
-            const dx = pts[i].x - pts[j].x;
-            const dy = pts[i].y - pts[j].y;
-            const d = Math.hypot(dx, dy);
+            const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
             if (d < w * 0.38) {
               ctx.beginPath();
               ctx.moveTo(pts[i].x, pts[i].y);
@@ -208,16 +173,7 @@ function ProceduralShaderPreview({
             }
           }
         }
-        pts.forEach((p, idx) => {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, idx % 3 === 0 ? 4.2 : 2.6, 0, Math.PI * 2);
-          ctx.fillStyle =
-            idx % 2 === 0
-              ? `rgba(${r1}, ${g1}, ${b1}, 0.95)`
-              : `rgba(${r2}, ${g2}, ${b2}, 0.9)`;
-          ctx.fill();
-        });
-      } else if (pattern === "protocol-nodes") {
+      } else {
         const cx = w * 0.5;
         const cy = h * 0.5;
         for (let ring = 1; ring <= 4; ring++) {
@@ -237,110 +193,6 @@ function ProceduralShaderPreview({
           ctx.lineWidth = 1.6;
           ctx.stroke();
         }
-        const s = 18 + Math.sin(t * 2) * 3;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - s * 1.4);
-        ctx.lineTo(cx + s, cy);
-        ctx.lineTo(cx, cy + s * 1.4);
-        ctx.lineTo(cx - s, cy);
-        ctx.closePath();
-        ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, 0.9)`;
-        ctx.fillStyle = `rgba(${r1}, ${g1}, ${b1}, 0.16)`;
-        ctx.fill();
-        ctx.stroke();
-      } else if (pattern === "neural-cards") {
-        for (let line = 0; line < 6; line++) {
-          ctx.beginPath();
-          const amp = 14 + line * 5;
-          for (let x = 0; x <= w; x += 6) {
-            const nx = x / w;
-            const y =
-              h * 0.5 +
-              Math.sin(nx * 7 + t * 1.5 + line * 0.65) *
-                amp *
-                Math.sin(nx * Math.PI);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle =
-            line % 2 === 0
-              ? `rgba(${r1}, ${g1}, ${b1}, ${0.5 - line * 0.05})`
-              : `rgba(${r2}, ${g2}, ${b2}, ${0.42 - line * 0.04})`;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        }
-      } else if (pattern === "chassis-wire") {
-        const ribbons = 7;
-        for (let i = 0; i < ribbons; i++) {
-          const offset = ((t * 90 + i * 55) % (w + 160)) - 80;
-          ctx.beginPath();
-          ctx.moveTo(offset - 60, h);
-          ctx.lineTo(offset + 20, h * 0.5);
-          ctx.lineTo(offset - 30, 0);
-          ctx.strokeStyle =
-            i % 2 === 0
-              ? `rgba(${r1}, ${g1}, ${b1}, 0.45)`
-              : `rgba(${r2}, ${g2}, ${b2}, 0.25)`;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-      } else if (pattern === "civic-topo") {
-        const rings = 7;
-        for (let i = 1; i <= rings; i++) {
-          ctx.beginPath();
-          const baseR = i * (Math.min(w, h) * 0.085);
-          for (let a = 0; a <= Math.PI * 2 + 0.15; a += 0.15) {
-            const distort =
-              Math.sin(a * 3 + t + i) * 7 + Math.cos(a * 2 - t * 0.8) * 5;
-            const r = baseR + distort;
-            const x = w * 0.5 + Math.cos(a) * r * 1.45;
-            const y = h * 0.5 + Math.sin(a) * r;
-            if (a === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle =
-            i % 2 === 0
-              ? `rgba(${r1}, ${g1}, ${b1}, 0.38)`
-              : `rgba(${r2}, ${g2}, ${b2}, 0.24)`;
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-        }
-      } else if (pattern === "citation-prism") {
-        const slabs = 5;
-        for (let i = 0; i < slabs; i++) {
-          const px = w * 0.18 + i * (w * 0.14);
-          const py = h * 0.28 + Math.sin(t + i * 0.9) * 10;
-          const sw = w * 0.14;
-          const sh = h * 0.44;
-          ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, ${0.28 + i * 0.1})`;
-          ctx.fillStyle = `rgba(${r1}, ${g1}, ${b1}, 0.05)`;
-          ctx.lineWidth = 1.2;
-          ctx.fillRect(px, py, sw, sh);
-          ctx.strokeRect(px, py, sw, sh);
-        }
-        const rayY = h * (0.5 + Math.sin(t * 1.3) * 0.18);
-        ctx.beginPath();
-        ctx.moveTo(0, rayY);
-        ctx.lineTo(w, rayY);
-        ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, 0.72)`;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      } else {
-        const cx = w * 0.5;
-        const cy = h * 0.5;
-        for (let k = 0; k < 4; k++) {
-          const phase = (t * 0.45 + k * 0.25) % 1;
-          const rad = phase * Math.max(w, h) * 0.55;
-          ctx.beginPath();
-          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, ${(1 - phase) * 0.65})`;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-        }
-        ctx.beginPath();
-        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${r2}, ${g2}, ${b2}, 0.95)`;
-        ctx.fill();
       }
 
       ctx.restore();
@@ -374,28 +226,6 @@ function ProceduralShaderPreview({
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0C0C0F]">
       <canvas ref={canvasRef} className="block h-full w-full" />
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
-        preserveAspectRatio="none"
-      >
-        <line
-          x1="16"
-          y1="16"
-          x2="32"
-          y2="16"
-          stroke={accentColor}
-          strokeWidth="1"
-        />
-        <line
-          x1="16"
-          y1="16"
-          x2="16"
-          y2="32"
-          stroke={accentColor}
-          strokeWidth="1"
-        />
-      </svg>
     </div>
   );
 }
@@ -404,29 +234,19 @@ interface ProjectVisualPreviewProps {
   project: ProjectArtifact;
   active?: boolean;
   large?: boolean;
-  parallaxRef?: (el: HTMLDivElement | null) => void;
 }
 
 function ProjectVisualPreview({
   project,
   active = false,
   large = false,
-  parallaxRef,
 }: ProjectVisualPreviewProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const imgFailed = Boolean(project.image && failedSrc === project.image);
 
   if (!project.image || imgFailed) {
     return (
-      <div
-        ref={parallaxRef}
-        className="h-full w-full will-change-transform"
-        style={
-          large
-            ? undefined
-            : { transform: "translate3d(0px, 0px, 0) scale(1.08)" }
-        }
-      >
+      <div className="h-full w-full">
         <ProceduralShaderPreview
           pattern={project.pattern}
           accentColor={project.accentColor}
@@ -440,30 +260,22 @@ function ProjectVisualPreview({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#0C0C0F]">
-      <div
-        ref={parallaxRef}
-        className="h-full w-full will-change-transform"
-        style={
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={project.image}
+        alt={`${project.title} :: ${project.category}`}
+        loading={large ? "eager" : "lazy"}
+        draggable={false}
+        onError={() => setFailedSrc(project.image ?? null)}
+        style={{ objectPosition: project.imagePosition ?? "center" }}
+        className={`h-full w-full object-cover select-none ${
           large
-            ? undefined
-            : { transform: "translate3d(0px, 0px, 0) scale(1.08)" }
-        }
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={project.image}
-          alt={`${project.title} :: ${project.category}`}
-          loading={large ? "eager" : "lazy"}
-          draggable={false}
-          onError={() => setFailedSrc(project.image ?? null)}
-          style={{ objectPosition: project.imagePosition ?? "center" }}
-          className={`h-full w-full object-cover select-none ${
-            large
-              ? "brightness-[0.86] contrast-[1.06]"
-              : "brightness-[0.84] contrast-[1.06] transition-[filter] duration-500 group-hover:brightness-95"
-          }`}
-        />
-      </div>
+            ? "brightness-[0.86] contrast-[1.06]"
+            : active
+              ? "brightness-[0.9] contrast-[1.06] transition-[filter] duration-500"
+              : "brightness-[0.65] contrast-[1.04]"
+        }`}
+      />
 
       {/* Luxury Obsidian + Copper Studio Vignette */}
       <div
@@ -472,14 +284,14 @@ function ProjectVisualPreview({
         style={{
           background: large
             ? "linear-gradient(180deg, rgba(9, 9, 11, 0.55) 0%, rgba(9, 9, 11, 0.18) 42%, rgba(9, 9, 11, 0.94) 100%)"
-            : "linear-gradient(180deg, rgba(9, 9, 11, 0.62) 0%, rgba(9, 9, 11, 0.16) 45%, rgba(9, 9, 11, 0.92) 100%)",
+            : "linear-gradient(180deg, rgba(9, 9, 11, 0.48) 0%, rgba(9, 9, 11, 0.15) 45%, rgba(9, 9, 11, 0.92) 100%)",
         }}
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
-          opacity: active ? 0.42 : 0.2,
+          opacity: active ? 0.42 : 0.18,
           background: `radial-gradient(circle at 75% 22%, ${project.accentColor}30 0%, transparent 62%)`,
         }}
       />
@@ -511,651 +323,215 @@ function ProjectVisualPreview({
   );
 }
 
-interface MonolithCardProps {
-  project: ProjectArtifact;
-  indexInGrid: number;
-  onRegisterRefs: (id: string, refs: CardDomRefs | null) => void;
-  onSelect: (project: ProjectArtifact) => void;
-}
-
-function GravitationalMonolithCard({
-  project,
-  indexInGrid,
-  onRegisterRefs,
-  onSelect,
-}: MonolithCardProps) {
-  const [hovered, setHovered] = useState(false);
-  const slotRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLButtonElement>(null);
-  const innerImgRef = useRef<HTMLDivElement | null>(null);
-  const copperRimRef = useRef<HTMLDivElement>(null);
-  const titaniumRimRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    onRegisterRefs(project.id, {
-      slot: slotRef.current,
-      card: cardRef.current,
-      innerImg: innerImgRef.current,
-      copperRim: copperRimRef.current,
-      titaniumRim: titaniumRimRef.current,
-    });
-    return () => {
-      onRegisterRefs(project.id, null);
-    };
-  }, [project.id, onRegisterRefs]);
-
-  // Asymmetric editorial vertical stagger on desktop columns
-  const asymmetricOffset =
-    indexInGrid % 2 === 1 ? "md:mt-16" : indexInGrid === 0 ? "md:mt-0" : "md:mt-2";
-
-  return (
-    <div
-      ref={slotRef}
-      className={`relative ${asymmetricOffset}`}
-    >
-      <button
-        ref={cardRef}
-        type="button"
-        data-cursor="OPEN"
-        data-monolith-card={project.id}
-        onClick={() => {
-          audioEngine.playClickHarmonic();
-          onSelect(project);
-        }}
-        onMouseEnter={() => {
-          setHovered(true);
-          audioEngine.playHoverTick();
-        }}
-        onMouseLeave={() => {
-          setHovered(false);
-        }}
-        className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111114]/95 text-left transition-colors duration-300 cursor-pointer will-change-transform"
-        style={{
-          borderColor: hovered
-            ? "rgba(214, 180, 140, 0.42)"
-            : "rgba(255, 255, 255, 0.08)",
-          boxShadow: hovered
-            ? "0 28px 64px rgba(0, 0, 0, 0.72), 0 0 36px rgba(200, 155, 110, 0.14)"
-            : "0 14px 38px rgba(0, 0, 0, 0.44)",
-          transformStyle: "preserve-3d",
-        }}
-      >
-        {/* Prismatic Copper (#C89B6E) + Titanium (#E4E4E7) Edge Refraction Rims */}
-        <div
-          ref={copperRimRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 rounded-3xl border border-[#C89B6E]/70 opacity-0 will-change-transform"
-        />
-        <div
-          ref={titaniumRimRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 rounded-3xl border border-[#E4E4E7]/55 opacity-0 will-change-transform"
-        />
-
-        {/* Subtle Champagne Architectural Top Hairline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            boxShadow: "inset 0 1px 0 rgba(244, 241, 234, 0.18)",
-          }}
-        />
-
-        {/* Project Visual Viewport with Optical Glass Counter-Parallax */}
-        <div className="relative h-56 w-full overflow-hidden border-b border-white/[0.08] sm:h-64">
-          <ProjectVisualPreview
-            project={project}
-            active={hovered}
-            parallaxRef={(el) => {
-              innerImgRef.current = el;
-            }}
-          />
-
-          {/* Floating Index + Year Pill */}
-          <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2">
-            <span className="rounded-full border border-white/10 bg-[#09090B]/92 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.2em] text-[#F4F1EA]">
-              ARTIFACT // {project.index}
-            </span>
-            <span
-              className="rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em]"
-              style={{
-                borderColor: `${project.accentColor}45`,
-                backgroundColor: "rgba(9, 9, 11, 0.92)",
-                color: project.accentColor,
-              }}
-            >
-              {project.year}
-            </span>
-          </div>
-
-          <div className="pointer-events-none absolute bottom-3 left-4 right-4 z-10 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-zinc-300">
-            <span className="rounded bg-[#09090B]/90 px-2 py-0.5">
-              {project.category}
-            </span>
-            <span className="flex items-center gap-1 rounded bg-[#09090B]/85 px-2 py-0.5 text-[#D6B48C] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-              CASE STUDY <ArrowUpRight className="h-3 w-3" />
-            </span>
-          </div>
-        </div>
-
-        {/* Card Body */}
-        <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-          <div>
-            <h3 className="font-display text-2xl font-extrabold tracking-tight text-[#F4F1EA] transition-colors group-hover:text-[#D6B48C]">
-              {project.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-              {project.tagline}
-            </p>
-          </div>
-
-          {/* Metrics + Stack Footer */}
-          <div className="mt-6 space-y-4">
-            <div className="grid grid-cols-3 gap-2 border-y border-white/8 py-3">
-              {project.metrics.map((m) => (
-                <div key={m.label}>
-                  <div className="font-mono text-[9px] tracking-[0.16em] text-zinc-500">
-                    {m.label}
-                  </div>
-                  <div className="mt-0.5 font-mono text-[11px] font-bold tracking-[0.08em] text-zinc-200">
-                    {m.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {project.stack.slice(0, 4).map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-zinc-300"
-                >
-                  {tech}
-                </span>
-              ))}
-              {project.stack.length > 4 && (
-                <span className="rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-zinc-500">
-                  +{project.stack.length - 4}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </button>
-    </div>
-  );
-}
-
 export function ProjectVault() {
   const [filter, setFilter] = useState<"ALL" | ProjectCategoryGroup>("ALL");
-  const [lensMode, setLensMode] = useState<LensMode>("ATTRACT");
+  const [activeIdx, setActiveIdx] = useState(0);
   const [selectedProject, setSelectedProject] =
     useState<ProjectArtifact | null>(null);
+  const [tunnelRadius, setTunnelRadius] = useState(285);
 
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const meshCanvasRef = useRef<HTMLCanvasElement>(null);
-  const coordsReadoutRef = useRef<HTMLSpanElement>(null);
-
-  const cardDomRefs = useRef<Record<string, CardDomRefs>>({});
-  const cardLayoutCache = useRef<Record<string, CardLayoutMetric>>({});
-  const cardPhysicsCache = useRef<Record<string, CardPhysicsState>>({});
-
-  const registerCardRefs = useCallback(
-    (id: string, refs: CardDomRefs | null) => {
-      if (refs) {
-        cardDomRefs.current[id] = refs;
-      } else {
-        delete cardDomRefs.current[id];
-      }
-    },
-    []
-  );
-
-  const lensModeRef = useRef<LensMode>("ATTRACT");
-  useEffect(() => {
-    lensModeRef.current = lensMode;
-  }, [lensMode]);
+  const lookPivotRef = useRef<HTMLDivElement>(null);
+  const corridorPivotRef = useRef<HTMLDivElement>(null);
+  const telemetryReadoutRef = useRef<HTMLSpanElement>(null);
+  const mountRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const slabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const plinthRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const filteredProjects = useMemo(() => {
     if (filter === "ALL") return PROJECTS;
     return PROJECTS.filter((p) => p.categoryGroup === filter);
   }, [filter]);
 
-  const filteredProjectsRef = useRef<ProjectArtifact[]>(filteredProjects);
-  useEffect(() => {
-    filteredProjectsRef.current = filteredProjects;
-  }, [filteredProjects]);
+  const safeActiveIdx = Math.min(
+    activeIdx,
+    Math.max(0, filteredProjects.length - 1)
+  );
 
-  // Cached stage geometry (updated outside RAF via ResizeObserver + scroll)
-  const stageGeoRef = useRef({
-    width: 0,
-    height: 0,
-    clientLeft: 0,
-    clientTop: 0,
+  // Refs synced inside effects/handlers for zero-re-render 60fps RAF physics
+  const filteredRef = useRef(filteredProjects);
+  const targetIdxRef = useRef(safeActiveIdx);
+  const isVisibleRef = useRef(false);
+  const isHoveringStageRef = useRef(false);
+  const startRafRef = useRef<(() => void) | null>(null);
+
+  const cameraRef = useRef({
+    z: safeActiveIdx * STEP_Z,
+    rollZ: -safeActiveIdx * 90,
+    lookX: 0,
+    lookY: 0,
+    targetLookX: 0,
+    targetLookY: 0,
+    dragZ: 0,
+    dragRoll: 0,
   });
 
-  // Live gravitational singularity state (zero React state updates)
-  const wellStateRef = useRef({
-    pointerInside: false,
-    targetX: 480,
-    targetY: 360,
-    x: 480,
-    y: 360,
-    vx: 0,
-    vy: 0,
-    speed: 0,
-    orbitTime: 0,
-    initialized: false,
+  const dragStateRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startX: number;
+    lastDx: number;
+    moved: boolean;
+    suppressClickUntil: number;
+  }>({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    lastDx: 0,
+    moved: false,
+    suppressClickUntil: 0,
   });
 
-  const measureStageAndCards = useCallback(() => {
-    const stageEl = stageRef.current;
-    if (!stageEl) return;
-
-    const stageRect = stageEl.getBoundingClientRect();
-    stageGeoRef.current.width = stageRect.width;
-    stageGeoRef.current.height = stageRect.height;
-    stageGeoRef.current.clientLeft = stageRect.left;
-    stageGeoRef.current.clientTop = stageRect.top;
-
-    if (!wellStateRef.current.initialized && stageRect.width > 0) {
-      wellStateRef.current.x = stageRect.width * 0.5;
-      wellStateRef.current.y = stageRect.height * 0.45;
-      wellStateRef.current.targetX = wellStateRef.current.x;
-      wellStateRef.current.targetY = wellStateRef.current.y;
-      wellStateRef.current.initialized = true;
-    }
-
-    const projects = filteredProjectsRef.current;
-    for (let i = 0; i < projects.length; i++) {
-      const id = projects[i].id;
-      const slot = cardDomRefs.current[id]?.slot;
-      if (!slot) continue;
-      const r = slot.getBoundingClientRect();
-      cardLayoutCache.current[id] = {
-        cx: r.left - stageRect.left + r.width * 0.5,
-        cy: r.top - stageRect.top + r.height * 0.5,
-        width: r.width,
-        height: r.height,
-      };
-    }
-  }, []);
-
-  // Re-measure when filter changes
   useEffect(() => {
-    const id = window.requestAnimationFrame(measureStageAndCards);
-    return () => window.cancelAnimationFrame(id);
-  }, [filteredProjects, measureStageAndCards]);
+    filteredRef.current = filteredProjects;
+    targetIdxRef.current = safeActiveIdx;
+    startRafRef.current?.();
+  }, [filteredProjects, safeActiveIdx]);
 
-  // Unified Gravitational Lens RAF Loop (Space-Time Canvas + Monolith Physics)
+  // Responsive tunnel radius via ResizeObserver
   useEffect(() => {
-    const section = sectionRef.current;
     const stage = stageRef.current;
-    const canvas = meshCanvasRef.current;
-    if (!section || !stage || !canvas) return;
+    if (!stage) return;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // Pre-allocate deformed vertex grid buffers (26 x 16 = 416 vertices)
-    const numCols = GRID_COLS + 1;
-    const numRows = GRID_ROWS + 1;
-    const gridX = new Float32Array(numCols * numRows);
-    const gridY = new Float32Array(numCols * numRows);
-
-    let isVisible = false;
-    let rafId = 0;
-    let lastTimestamp = performance.now();
-    let canvasPixelW = 0;
-    let canvasPixelH = 0;
-
-    const updateStagePositionOnScroll = () => {
-      const stageRect = stage.getBoundingClientRect();
-      stageGeoRef.current.clientLeft = stageRect.left;
-      stageGeoRef.current.clientTop = stageRect.top;
+    const updateRadius = () => {
+      const rect = stage.getBoundingClientRect();
+      const nextR = Math.min(
+        295,
+        Math.max(190, Math.round(Math.min(rect.width * 0.34, rect.height * 0.44)))
+      );
+      setTunnelRadius((prev) => (prev === nextR ? prev : nextR));
     };
 
-    const resizeObserver = new ResizeObserver(() => {
-      measureStageAndCards();
+    const ro = new ResizeObserver(() => {
+      updateRadius();
     });
-    resizeObserver.observe(stage);
-    resizeObserver.observe(section);
+    ro.observe(stage);
+    window.addEventListener("resize", updateRadius);
+    const initRaf = window.requestAnimationFrame(updateRadius);
 
-    window.addEventListener("resize", measureStageAndCards, { passive: true });
-    window.addEventListener("scroll", updateStagePositionOnScroll, {
-      passive: true,
-    });
+    return () => {
+      window.cancelAnimationFrame(initRaf);
+      ro.disconnect();
+      window.removeEventListener("resize", updateRadius);
+    };
+  }, []);
 
-    measureStageAndCards();
+  // 60 FPS Non-Euclidean Corridor Gravity Roll & Camera Flight RAF Loop
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
 
-    const stepAndRender = (now: number) => {
-      if (!isVisible) {
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const stepFrame = (now: number) => {
+      if (!isVisibleRef.current) {
         rafId = 0;
         return;
       }
-      rafId = window.requestAnimationFrame(stepAndRender);
 
-      const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
-      lastTimestamp = now;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
 
-      const geo = stageGeoRef.current;
-      const w = geo.width;
-      const h = geo.height;
-      if (w <= 0 || h <= 0) return;
+      const cam = cameraRef.current;
+      const idx = targetIdxRef.current;
+      const goalZ = idx * STEP_Z + cam.dragZ;
+      const goalRoll = -idx * 90 + cam.dragRoll;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const targetCanvasW = Math.floor(w * dpr);
-      const targetCanvasH = Math.floor(h * dpr);
-      if (canvasPixelW !== targetCanvasW || canvasPixelH !== targetCanvasH) {
-        canvasPixelW = targetCanvasW;
-        canvasPixelH = targetCanvasH;
-        canvas.width = targetCanvasW;
-        canvas.height = targetCanvasH;
+      const motionAlpha = 1 - Math.exp(-8.5 * dt);
+      const lookAlpha = 1 - Math.exp(-10 * dt);
+
+      cam.z += (goalZ - cam.z) * motionAlpha;
+      cam.rollZ += (goalRoll - cam.rollZ) * motionAlpha;
+      cam.lookX += (cam.targetLookX - cam.lookX) * lookAlpha;
+      cam.lookY += (cam.targetLookY - cam.lookY) * lookAlpha;
+
+      if (Math.abs(goalZ - cam.z) < 0.08 && !dragStateRef.current.active) {
+        cam.z = goalZ;
+      }
+      if (Math.abs(goalRoll - cam.rollZ) < 0.04 && !dragStateRef.current.active) {
+        cam.rollZ = goalRoll;
       }
 
-      const well = wellStateRef.current;
-      const isAttract = lensModeRef.current === "ATTRACT";
-      const polarity = isAttract ? 1 : -1;
-
-      // Autonomous gentle orbit when pointer is idle/outside stage
-      if (!well.pointerInside) {
-        well.orbitTime += dt;
-        well.targetX =
-          w * (0.5 + Math.cos(well.orbitTime * 0.42) * 0.27);
-        well.targetY =
-          h * (0.48 + Math.sin(well.orbitTime * 0.56) * 0.23);
-      }
-
-      // Lerp-smooth singularity + velocity tracking
-      const prevX = well.x;
-      const prevY = well.y;
-      const lerpAlpha = well.pointerInside ? 0.16 : 0.06;
-      well.x += (well.targetX - well.x) * lerpAlpha;
-      well.y += (well.targetY - well.y) * lerpAlpha;
-      well.vx = well.x - prevX;
-      well.vy = well.y - prevY;
-      const instantSpeed = Math.hypot(well.vx, well.vy);
-      well.speed += (instantSpeed - well.speed) * 0.18;
-
-      // Update live singularity coordinates HUD directly via DOM ref (0 React renders)
-      if (coordsReadoutRef.current) {
-        const cxStr = Math.round(well.x).toString().padStart(4, "0");
-        const cyStr = Math.round(well.y).toString().padStart(4, "0");
-        const dvStr = Math.min(well.speed * 0.14, 9.99).toFixed(2);
-        const modeTag = well.pointerInside ? "LOCK" : "ORBIT";
-        coordsReadoutRef.current.textContent = `${modeTag} X:${cxStr} Y:${cyStr} // ΔV:${dvStr}`;
-      }
-
-      // --- 1. RENDER SPACE-TIME COORDINATE MESH (<canvas>) ---
-      ctx.save();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      // Subtle gravitational singularity radial field glow
-      const glowRadius = Math.min(Math.max(w, h) * 0.36, 460);
-      const wellGlow = ctx.createRadialGradient(
-        well.x,
-        well.y,
-        4,
-        well.x,
-        well.y,
-        glowRadius
-      );
-      wellGlow.addColorStop(
-        0,
-        isAttract ? "rgba(200, 155, 110, 0.12)" : "rgba(228, 228, 231, 0.10)"
-      );
-      wellGlow.addColorStop(
-        0.42,
-        isAttract ? "rgba(200, 155, 110, 0.04)" : "rgba(200, 155, 110, 0.03)"
-      );
-      wellGlow.addColorStop(1, "rgba(9, 9, 11, 0)");
-      ctx.fillStyle = wellGlow;
-      ctx.fillRect(0, 0, w, h);
-
-      // Inverse-distance gravitational lensing physics on 26 x 16 space-time vertices
-      const padX = w * 0.04;
-      const padY = h * 0.03;
-      const spanW = w + padX * 2;
-      const spanH = h + padY * 2;
-
-      const velocityBoost = 1 + Math.min(well.speed * 0.014, 0.42);
-      const mass = (isAttract ? 8400 : 7600) * velocityBoost;
-      const softening = 14000;
-
-      for (let r = 0; r < numRows; r++) {
-        const baseY = -padY + (r / GRID_ROWS) * spanH;
-        const rowOffset = r * numCols;
-        for (let c = 0; c < numCols; c++) {
-          const baseX = -padX + (c / GRID_COLS) * spanW;
-          const dx = well.x - baseX;
-          const dy = well.y - baseY;
-          const distSq = dx * dx + dy * dy;
-          const force = mass / (distSq + softening);
-          gridX[rowOffset + c] = baseX + dx * force * polarity;
-          gridY[rowOffset + c] = baseY + dy * force * polarity;
-        }
-      }
-
-      // Draw curved horizontal space-time coordinate lines
-      ctx.lineWidth = 1;
-      for (let r = 0; r < numRows; r++) {
-        const rowOffset = r * numCols;
-        const isMajor = r % 3 === 0;
-        ctx.beginPath();
-        ctx.moveTo(gridX[rowOffset], gridY[rowOffset]);
-        for (let c = 1; c < numCols - 1; c++) {
-          const x1 = gridX[rowOffset + c];
-          const y1 = gridY[rowOffset + c];
-          const x2 = gridX[rowOffset + c + 1];
-          const y2 = gridY[rowOffset + c + 1];
-          ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
-        }
-        ctx.lineTo(
-          gridX[rowOffset + numCols - 1],
-          gridY[rowOffset + numCols - 1]
-        );
-        ctx.strokeStyle = isMajor
-          ? "rgba(214, 180, 140, 0.14)"
-          : "rgba(228, 228, 231, 0.065)";
-        ctx.stroke();
-      }
-
-      // Draw curved vertical space-time coordinate lines
-      for (let c = 0; c < numCols; c++) {
-        const isMajor = c % 4 === 0;
-        ctx.beginPath();
-        ctx.moveTo(gridX[c], gridY[c]);
-        for (let r = 1; r < numRows - 1; r++) {
-          const idx1 = r * numCols + c;
-          const idx2 = (r + 1) * numCols + c;
-          const x1 = gridX[idx1];
-          const y1 = gridY[idx1];
-          const x2 = gridX[idx2];
-          const y2 = gridY[idx2];
-          ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
-        }
-        const lastIdx = (numRows - 1) * numCols + c;
-        ctx.lineTo(gridX[lastIdx], gridY[lastIdx]);
-        ctx.strokeStyle = isMajor
-          ? "rgba(214, 180, 140, 0.14)"
-          : "rgba(228, 228, 231, 0.065)";
-        ctx.stroke();
-      }
-
-      // Highlight warped vertex nodes inside event-horizon proximity
-      const nodeRadiusSq = 280 * 280;
-      for (let i = 0; i < gridX.length; i++) {
-        const vx = gridX[i];
-        const vy = gridY[i];
-        const dSq = (vx - well.x) ** 2 + (vy - well.y) ** 2;
-        if (dSq < nodeRadiusSq) {
-          const alpha = (1 - dSq / nodeRadiusSq) * 0.45;
-          ctx.fillStyle = isAttract
-            ? `rgba(200, 155, 110, ${alpha.toFixed(3)})`
-            : `rgba(228, 228, 231, ${alpha.toFixed(3)})`;
-          ctx.fillRect(vx - 1, vy - 1, 2, 2);
-        }
-      }
-
-      // Concentric Copper / Titanium Event-Horizon Refraction Rings + Crosshair Ticks
-      const pulse = Math.sin(now * 0.0024) * 3 + Math.min(well.speed * 0.6, 10);
-      const rOuter = 136 + pulse;
-      const rMid = 84 + pulse * 0.6;
-      const rInner = 34 + pulse * 0.3;
-
-      ctx.beginPath();
-      ctx.arc(well.x, well.y, rOuter, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(228, 228, 231, 0.12)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(well.x, well.y, rMid, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(200, 155, 110, 0.24)";
-      ctx.lineWidth = 1.15;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(well.x, well.y, rInner, 0, Math.PI * 2);
-      ctx.strokeStyle = isAttract
-        ? "rgba(200, 155, 110, 0.24)"
-        : "rgba(228, 228, 231, 0.18)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Event-horizon cardinal crosshair ticks
-      const tickIn = rInner + 6;
-      const tickOut = rMid + 12;
-      ctx.beginPath();
-      ctx.moveTo(well.x - tickOut, well.y);
-      ctx.lineTo(well.x - tickIn, well.y);
-      ctx.moveTo(well.x + tickIn, well.y);
-      ctx.lineTo(well.x + tickOut, well.y);
-      ctx.moveTo(well.x, well.y - tickOut);
-      ctx.lineTo(well.x, well.y - tickIn);
-      ctx.moveTo(well.x, well.y + tickIn);
-      ctx.lineTo(well.x, well.y + tickOut);
-      ctx.strokeStyle = "rgba(200, 155, 110, 0.24)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Core singularity reticle dot
-      ctx.beginPath();
-      ctx.arc(well.x, well.y, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = isAttract
-        ? "rgba(200, 155, 110, 0.65)"
-        : "rgba(228, 228, 231, 0.65)";
-      ctx.fill();
-
-      ctx.restore();
-
-      // --- 2. GRAVITATIONAL MONOLITH CARD TRANSFORMS (DIRECT DOM REFS) ---
-      const projects = filteredProjectsRef.current;
-      for (let i = 0; i < projects.length; i++) {
-        const id = projects[i].id;
-        const refs = cardDomRefs.current[id];
-        const metric = cardLayoutCache.current[id];
-        if (!refs?.card || !metric) continue;
-
-        let state = cardPhysicsCache.current[id];
-        if (!state) {
-          state = {
-            tx: 0,
-            ty: 0,
-            rx: 0,
-            ry: 0,
-            scale: 1,
-            imgX: 0,
-            imgY: 0,
-            pull: 0,
-          };
-          cardPhysicsCache.current[id] = state;
-        }
-
-        const dx = well.x - metric.cx;
-        const dy = well.y - metric.cy;
-        const distSq = dx * dx + dy * dy;
-        const dist = Math.sqrt(distSq);
-
-        // Smooth gravitational proximity curve (decays gracefully outside 640px)
-        const falloff = Math.max(0, 1 - dist / 680);
-        const lensPull =
-          falloff * falloff * (1 / (1 + distSq / 85000)) * 1.45;
-        const clampedPull = Math.min(lensPull, 1);
-
-        const ux = dist > 1 ? dx / dist : 0;
-        const uy = dist > 1 ? dy / dist : 0;
-
-        // Attract pulls & leans toward singularity; Repel deflects away
-        const targetTx = ux * clampedPull * 16 * polarity;
-        const targetTy = uy * clampedPull * 14 * polarity;
-
-        const tiltNormX = Math.max(-1, Math.min(1, dx / 360));
-        const tiltNormY = Math.max(-1, Math.min(1, dy / 360));
-        const targetRy = tiltNormX * (3.5 + clampedPull * 5.5) * polarity;
-        const targetRx = -tiltNormY * (3.5 + clampedPull * 5.5) * polarity;
-
-        const targetScale = isAttract
-          ? 1 + clampedPull * 0.032
-          : 1 - clampedPull * 0.022;
-
-        // Inner visual counter-parallax for optical glass lens refraction
-        const targetImgX = -ux * clampedPull * 15 * polarity;
-        const targetImgY = -uy * clampedPull * 13 * polarity;
-
-        const damping = 0.14;
-        state.tx += (targetTx - state.tx) * damping;
-        state.ty += (targetTy - state.ty) * damping;
-        state.rx += (targetRx - state.rx) * damping;
-        state.ry += (targetRy - state.ry) * damping;
-        state.scale += (targetScale - state.scale) * damping;
-        state.imgX += (targetImgX - state.imgX) * damping;
-        state.imgY += (targetImgY - state.imgY) * damping;
-        state.pull += (clampedPull - state.pull) * damping;
-
-        refs.card.style.transform = `perspective(1200px) translate3d(${state.tx.toFixed(
+      if (lookPivotRef.current) {
+        lookPivotRef.current.style.transform = `rotateX(${cam.lookX.toFixed(
           2
-        )}px, ${state.ty.toFixed(2)}px, 0) rotateX(${state.rx.toFixed(
+        )}deg) rotateY(${cam.lookY.toFixed(2)}deg)`;
+      }
+
+      if (corridorPivotRef.current) {
+        const rollStr = Number.isInteger(cam.rollZ)
+          ? `${cam.rollZ}deg`
+          : `${cam.rollZ.toFixed(2)}deg`;
+        corridorPivotRef.current.style.transform = `rotateZ(${rollStr}) translate3d(0px, 0px, ${cam.z.toFixed(
           2
-        )}deg) rotateY(${state.ry.toFixed(2)}deg) scale3d(${state.scale.toFixed(
-          4
-        )}, ${state.scale.toFixed(4)}, 1)`;
+        )}px)`;
+      }
 
-        if (refs.innerImg) {
-          refs.innerImg.style.transform = `translate3d(${state.imgX.toFixed(
-            2
-          )}px, ${state.imgY.toFixed(2)}px, 0) scale(1.08)`;
-        }
+      if (telemetryReadoutRef.current) {
+        const roundedRoll = Math.round(cam.rollZ);
+        const roundedZ = Math.round(cam.z);
+        telemetryReadoutRef.current.textContent = `ROLL:${roundedRoll}° // Z:${roundedZ}PX`;
+      }
 
-        // Dual-rim Copper & Titanium prismatic edge separation proportional to pull
-        const rimAlpha = Math.min(state.pull * 0.85, 0.72);
-        const rimShift = state.pull * 3.2 * polarity;
-        if (refs.copperRim) {
-          refs.copperRim.style.opacity = rimAlpha.toFixed(3);
-          refs.copperRim.style.transform = `translate3d(${(
-            ux * rimShift
-          ).toFixed(2)}px, ${(uy * rimShift).toFixed(2)}px, 0)`;
+      // Depth-based atmospheric visibility & culling (apply opacity ONLY to leaf nodes so preserve-3d never flattens!)
+      const list = filteredRef.current;
+      const activeIndex = targetIdxRef.current;
+      for (let i = 0; i < list.length; i++) {
+        const id = list[i].id;
+        const mount = mountRefs.current[id];
+        const slab = slabRefs.current[id];
+        const plinth = plinthRefs.current[id];
+        if (!mount) continue;
+
+        const worldZ = -(BASE_Z + i * STEP_Z) + cam.z;
+        const isCurrent = i === activeIndex;
+        if (worldZ > 95) {
+          // Passed behind camera: fade cleanly out so it never blocks active view
+          const fade = Math.max(0, 1 - (worldZ - 95) / 140);
+          mount.style.visibility = fade <= 0.02 ? "hidden" : "visible";
+          mount.style.pointerEvents = "none";
+          if (slab) {
+            slab.style.opacity = fade.toFixed(3);
+            slab.style.pointerEvents = "none";
+          }
+          if (plinth) plinth.style.opacity = fade.toFixed(3);
+        } else {
+          // Active bay (-200) -> 1.0, deeper bays recede smoothly into obsidian distance
+          const distFromFocus = Math.max(0, -(worldZ + BASE_Z));
+          const depthOpacity = isCurrent
+            ? 1
+            : Math.max(0.28, 0.86 - (distFromFocus / (STEP_Z * 3.4)) * 0.58);
+          const allowPointer = isCurrent || i <= activeIndex + 2;
+          mount.style.visibility = "visible";
+          mount.style.pointerEvents = allowPointer ? "auto" : "none";
+          if (slab) {
+            slab.style.opacity = depthOpacity.toFixed(3);
+            slab.style.pointerEvents = allowPointer ? "auto" : "none";
+          }
+          if (plinth) plinth.style.opacity = depthOpacity.toFixed(3);
         }
-        if (refs.titaniumRim) {
-          refs.titaniumRim.style.opacity = (rimAlpha * 0.8).toFixed(3);
-          refs.titaniumRim.style.transform = `translate3d(${(
-            -ux * rimShift
-          ).toFixed(2)}px, ${(-uy * rimShift).toFixed(2)}px, 0)`;
-        }
+      }
+
+      rafId = window.requestAnimationFrame(stepFrame);
+    };
+
+    const startLoopIfVisible = () => {
+      if (isVisibleRef.current && !rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(stepFrame);
       }
     };
+    startRafRef.current = startLoopIfVisible;
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const nextVisible = entries[0]?.isIntersecting ?? false;
-        isVisible = nextVisible;
-        if (nextVisible && !rafId) {
-          measureStageAndCards();
-          lastTimestamp = performance.now();
-          rafId = window.requestAnimationFrame(stepAndRender);
-        } else if (!nextVisible && rafId) {
+        const visible = entries[0]?.isIntersecting ?? false;
+        isVisibleRef.current = visible;
+        if (visible) {
+          startLoopIfVisible();
+        } else if (rafId) {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
         }
@@ -1165,42 +541,165 @@ export function ProjectVault() {
     observer.observe(section);
 
     return () => {
+      startRafRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
       observer.disconnect();
-      resizeObserver.disconnect();
-      window.removeEventListener("resize", measureStageAndCards);
-      window.removeEventListener("scroll", updateStagePositionOnScroll);
     };
-  }, [measureStageAndCards]);
+  }, []);
 
-  // Pointer listeners on the stage (zero layout reads per event)
-  const handleStagePointerMove = useCallback(
+  const rollToIndex = useCallback(
+    (nextIndex: number) => {
+      const len = filteredProjects.length;
+      if (len === 0) return;
+      const wrapped = ((nextIndex % len) + len) % len;
+      if (wrapped !== safeActiveIdx) {
+        audioEngine.playModeSwitchSweep();
+      } else {
+        audioEngine.playClickHarmonic();
+      }
+      setActiveIdx(wrapped);
+    },
+    [filteredProjects.length, safeActiveIdx]
+  );
+
+  const handleStepCorridor = useCallback(
+    (dir: -1 | 1) => {
+      rollToIndex(safeActiveIdx + dir);
+    },
+    [rollToIndex, safeActiveIdx]
+  );
+
+  const handleFilterChange = useCallback(
+    (nextFilter: "ALL" | ProjectCategoryGroup) => {
+      if (nextFilter === filter) return;
+      audioEngine.playClickHarmonic();
+      setFilter(nextFilter);
+      setActiveIdx(0);
+    },
+    [filter]
+  );
+
+  // Pointer Look-Around (±6deg) & Horizontal Drag to Roll
+  const handleStagePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (e.pointerType === "touch") return;
-      const geo = stageGeoRef.current;
-      wellStateRef.current.pointerInside = true;
-      wellStateRef.current.targetX = e.clientX - geo.clientLeft;
-      wellStateRef.current.targetY = e.clientY - geo.clientTop;
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      // Ignore clicks starting directly on interactive controls outside slabs
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("[data-corridor-control='true']")) return;
+
+      dragStateRef.current = {
+        active: true,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        lastDx: 0,
+        moved: false,
+        suppressClickUntil: dragStateRef.current.suppressClickUntil,
+      };
     },
     []
   );
 
+  const handleStagePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const stage = stageRef.current;
+      if (!stage) return;
+
+      if (e.pointerType !== "touch") {
+        const rect = stage.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const nx = Math.max(
+            -1,
+            Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1)
+          );
+          const ny = Math.max(
+            -1,
+            Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1)
+          );
+          cameraRef.current.targetLookY = nx * 6;
+          cameraRef.current.targetLookX = -ny * 5.5;
+        }
+      }
+
+      const drag = dragStateRef.current;
+      if (drag.active && drag.pointerId === e.pointerId) {
+        const dx = e.clientX - drag.startX;
+        drag.lastDx = dx;
+        if (Math.abs(dx) > 10) {
+          drag.moved = true;
+        }
+        if (drag.moved) {
+          const clampedRatio = Math.max(-1.05, Math.min(1.05, dx / 190));
+          cameraRef.current.dragRoll = clampedRatio * 90;
+          cameraRef.current.dragZ = -clampedRatio * STEP_Z * 0.65;
+        }
+      }
+    },
+    []
+  );
+
+  const finishStageDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragStateRef.current;
+      if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+      const dx = drag.lastDx;
+      const didMove = drag.moved;
+      drag.active = false;
+      drag.pointerId = -1;
+      cameraRef.current.dragRoll = 0;
+      cameraRef.current.dragZ = 0;
+
+      if (didMove) {
+        drag.suppressClickUntil = performance.now() + 260;
+        if (dx < -48) {
+          handleStepCorridor(1);
+        } else if (dx > 48) {
+          handleStepCorridor(-1);
+        }
+      }
+    },
+    [handleStepCorridor]
+  );
+
   const handleStagePointerLeave = useCallback(() => {
-    wellStateRef.current.pointerInside = false;
+    isHoveringStageRef.current = false;
+    cameraRef.current.targetLookX = 0;
+    cameraRef.current.targetLookY = 0;
+    if (dragStateRef.current.active) {
+      dragStateRef.current.active = false;
+      cameraRef.current.dragRoll = 0;
+      cameraRef.current.dragZ = 0;
+    }
   }, []);
 
-  // Esc key handler for Case Study Drawer
+  // Keyboard Navigation: Esc closes drawer; Left/Right arrows roll corridor when hovering/focused
   useEffect(() => {
-    if (!selectedProject) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        audioEngine.playClickHarmonic();
-        setSelectedProject(null);
+      if (selectedProject) {
+        if (e.key === "Escape") {
+          audioEngine.playClickHarmonic();
+          setSelectedProject(null);
+        }
+        return;
+      }
+
+      const activeEl = document.activeElement;
+      const isFocusedInSection =
+        Boolean(sectionRef.current && activeEl && sectionRef.current.contains(activeEl));
+      if (!isHoveringStageRef.current && !isFocusedInSection) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleStepCorridor(1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleStepCorridor(-1);
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedProject]);
+  }, [selectedProject, handleStepCorridor]);
 
   const handleStepDrawer = useCallback(
     (dir: -1 | 1) => {
@@ -1208,15 +707,33 @@ export function ProjectVault() {
       audioEngine.playClickHarmonic();
       const idx = PROJECTS.findIndex((p) => p.id === selectedProject.id);
       const nextIdx = (idx + dir + PROJECTS.length) % PROJECTS.length;
-      setSelectedProject(PROJECTS[nextIdx]);
+      const nextProj = PROJECTS[nextIdx];
+      setSelectedProject(nextProj);
+
+      const inFiltered = filteredProjects.findIndex((p) => p.id === nextProj.id);
+      if (inFiltered !== -1) {
+        setActiveIdx(inFiltered);
+      }
     },
-    [selectedProject]
+    [selectedProject, filteredProjects]
   );
 
-  const handleToggleLensMode = () => {
-    audioEngine.playModeSwitchSweep();
-    setLensMode((prev) => (prev === "ATTRACT" ? "REPEL" : "ATTRACT"));
-  };
+  const activeProject = filteredProjects[safeActiveIdx] ?? filteredProjects[0];
+  const activeSurface = SURFACE_LABELS[safeActiveIdx % 4];
+
+  // Corridor structural dimensions derived from tunnelRadius
+  const R = tunnelRadius;
+  const tunnelDiameter = R * 2;
+  const tunnelFrontZ = 460;
+  const tunnelBackZ = -(Math.max(filteredProjects.length, 4) * STEP_Z + 1100);
+  const tunnelLength = tunnelFrontZ - tunnelBackZ;
+  const tunnelMidZ = (tunnelFrontZ + tunnelBackZ) / 2;
+
+  const ribCount = Math.ceil((Math.max(filteredProjects.length, 4) * STEP_Z + 840) / 280);
+  const slabWidth = Math.min(476, Math.round(R * 1.62));
+  const slabHeight = Math.min(312, Math.round(R * 1.12));
+  const slabCenterY = Math.round(R * 0.13);
+  const plinthHeight = Math.max(24, R - (slabCenterY + slabHeight / 2));
 
   return (
     <section
@@ -1225,12 +742,12 @@ export function ProjectVault() {
       className="relative overflow-x-clip border-t border-white/[0.08] bg-[#09090B] px-5 py-24 md:px-10 md:py-32"
     >
       <div className="relative z-10 mx-auto max-w-7xl">
-        {/* Section Header + Gravitational Lens HUD & Category Filters */}
+        {/* Section Header + Corridor Orientation HUD & Category Filters */}
         <div className="flex flex-col justify-between gap-8 border-b border-white/[0.08] pb-8 xl:flex-row xl:items-end">
           <div className="space-y-3">
             <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C]">
-              <Orbit className="h-3.5 w-3.5" />
-              <span>ACT 03 // THE GRAVITATIONAL LENS</span>
+              <Compass className="h-3.5 w-3.5" />
+              <span>ACT 03 // THE INCEPTION CORRIDOR</span>
             </div>
             <h2 className="font-display text-4xl font-extrabold uppercase leading-[0.92] tracking-[-0.04em] text-[#F4F1EA] sm:text-5xl md:text-6xl">
               SHIPPED{" "}
@@ -1239,46 +756,32 @@ export function ProjectVault() {
               </span>
             </h2>
             <p className="max-w-xl font-mono text-xs leading-relaxed tracking-[0.06em] text-zinc-400">
-              8 PRODUCTION SYSTEMS SUSPENDED IN A LIVE SPACE-TIME COORDINATE
-              FIELD. MOVE YOUR POINTER TO WARP THE METRIC; CLICK ANY MONOLITH
-              FOR FULL ARCHITECTURE TELEMETRY.
+              {filteredProjects.length} PRODUCTION SYSTEMS MOUNTED ALONG A
+              NON-EUCLIDEAN 3D CORRIDOR. ROLL GRAVITY 90° PER BAY TO SWING WALLS
+              AND CEILINGS INTO THE FLOOR.
             </p>
           </div>
 
           <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
-            {/* Sleek Luxury HUD Toggle Pill + Live Singularity Readout */}
-            <div className="flex flex-wrap items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114]/95 p-1.5 pr-4">
-              <button
-                type="button"
-                data-cursor="MODE"
-                data-lens-toggle="true"
-                onMouseEnter={() => audioEngine.playHoverTick()}
-                onClick={handleToggleLensMode}
-                aria-pressed={lensMode === "REPEL"}
-                className="flex items-center gap-2 rounded-full border border-[#C89B6E]/40 bg-[#18181C] px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-[#F4F1EA] transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C] cursor-pointer"
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full transition-colors duration-300"
-                  style={{
-                    backgroundColor:
-                      lensMode === "ATTRACT" ? "#C89B6E" : "#E4E4E7",
-                  }}
-                />
-                <span>LENS :: {lensMode}</span>
-              </button>
-
+            {/* Corridor Orientation Telemetry Pill */}
+            <div className="flex flex-wrap items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114] px-3.5 py-1.5">
+              <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#D6B48C]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C89B6E]" />
+                <span>{activeSurface}</span>
+              </span>
+              <span className="text-zinc-700">|</span>
               <span
-                ref={coordsReadoutRef}
-                data-lens-coords="true"
+                ref={telemetryReadoutRef}
+                data-corridor-telemetry="true"
                 className="font-mono text-[10px] tracking-[0.14em] text-zinc-400 tabular-nums"
               >
-                ORBIT X:0480 Y:0360 // ΔV:0.00
+                ROLL:{-safeActiveIdx * 90}° // Z:{safeActiveIdx * STEP_Z}PX
               </span>
             </div>
 
             {/* Category Filters */}
             <div
-              className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114]/95 p-1.5"
+              className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114] p-1.5"
               role="group"
               aria-label="Filter projects"
             >
@@ -1290,10 +793,7 @@ export function ProjectVault() {
                     type="button"
                     data-cursor="FILTER"
                     onMouseEnter={() => audioEngine.playHoverTick()}
-                    onClick={() => {
-                      audioEngine.playClickHarmonic();
-                      setFilter(item);
-                    }}
+                    onClick={() => handleFilterChange(item)}
                     className={`rounded-full px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] transition-all cursor-pointer ${
                       active
                         ? "bg-[#F4F1EA] font-bold text-[#09090B]"
@@ -1308,42 +808,431 @@ export function ProjectVault() {
           </div>
         </div>
 
-        {/* Gravitational Lens Stage: Space-Time Mesh Canvas + Asymmetric Monoliths */}
+        {/* 3D Non-Euclidean Rotating Architectural Corridor Viewport */}
         <div
           ref={stageRef}
+          tabIndex={0}
+          aria-label="Inception Corridor 3D Project Vault"
+          onPointerEnter={() => {
+            isHoveringStageRef.current = true;
+          }}
+          onPointerDown={handleStagePointerDown}
           onPointerMove={handleStagePointerMove}
+          onPointerUp={finishStageDrag}
+          onPointerCancel={finishStageDrag}
           onPointerLeave={handleStagePointerLeave}
-          className="relative mt-8 overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[#0A0A0D]/70 px-4 py-10 sm:px-8 sm:py-14 md:px-10 md:py-16"
+          style={{
+            perspective: "1100px",
+            WebkitPerspective: "1100px",
+            perspectiveOrigin: "50% 50%",
+            touchAction: "pan-y",
+          }}
+          className="relative mt-8 h-[540px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#09090B] select-none focus:outline-none focus-visible:border-[#C89B6E]/60 sm:h-[600px] md:h-[640px]"
         >
-          {/* Real-Time Space-Time Coordinate Mesh (<canvas>) */}
-          <canvas
-            ref={meshCanvasRef}
-            data-gravitational-canvas="true"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          />
-
-          {/* Subtle Corner Stage Calibration Marks */}
+          {/* Ambient Tunnel Depth Vignette (outside preserve-3d, zero backdrop-blur) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-4 z-10 flex items-center justify-between font-mono text-[9px] tracking-[0.22em] text-zinc-600"
+            className="pointer-events-none absolute inset-0 z-10"
+            style={{
+              background:
+                "radial-gradient(circle at 50% 50%, transparent 32%, rgba(9, 9, 11, 0.58) 78%, rgba(9, 9, 11, 0.94) 100%)",
+            }}
+          />
+
+          {/* Top Calibration HUD Overlay */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 top-4 z-20 flex items-center justify-between font-mono text-[9px] tracking-[0.22em] text-zinc-500"
           >
-            <span>SPACETIME MESH // 26×16</span>
-            <span>POLARITY :: {lensMode}</span>
+            <span>
+              INCEPTION CORRIDOR // BAY {activeProject?.index ?? "01"} OF{" "}
+              {String(filteredProjects.length).padStart(2, "0")}
+            </span>
+            <span className="hidden sm:inline text-[#C89B6E]/80">
+              DRAG OR ARROWS TO ROLL 90°
+            </span>
           </div>
 
-          {/* Asymmetric Luxury Editorial Monolith Layout */}
-          <div className="relative z-10 grid grid-cols-1 gap-x-9 gap-y-10 md:grid-cols-2 md:gap-x-12 md:gap-y-12 md:pb-14">
-            {filteredProjects.map((project, index) => (
-              <GravitationalMonolithCard
-                key={project.id}
-                project={project}
-                indexInGrid={index}
-                onRegisterRefs={registerCardRefs}
-                onSelect={setSelectedProject}
+          {/* 3D Look-Around Pivot (centered at viewer focus) */}
+          <div
+            ref={lookPivotRef}
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              width: 0,
+              height: 0,
+              transformStyle: "preserve-3d",
+              WebkitTransformStyle: "preserve-3d",
+              willChange: "transform",
+            }}
+          >
+            {/* 3D Corridor Gravity-Roll & Camera-Flight Pivot */}
+            <div
+              ref={corridorPivotRef}
+              data-corridor-pivot="true"
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                width: 0,
+                height: 0,
+                transformStyle: "preserve-3d",
+                WebkitTransformStyle: "preserve-3d",
+                willChange: "transform",
+                transform: `rotateZ(${-safeActiveIdx * 90}deg) translate3d(0px, 0px, ${
+                  safeActiveIdx * STEP_Z
+                }px)`,
+              }}
+            >
+              {/* 4 Structural Tunnel Surfaces: Floor (0°), Right Wall (90°), Ceiling (180°), Left Wall (270°) */}
+              {WALL_ANGLES.map((wallDeg, wallIdx) => (
+                <div
+                  key={`wall-${wallDeg}`}
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    top: 0,
+                    width: 0,
+                    height: 0,
+                    transformStyle: "preserve-3d",
+                    WebkitTransformStyle: "preserve-3d",
+                    transform: `rotateZ(${wallDeg}deg)`,
+                  }}
+                >
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: -R,
+                      top: -tunnelLength / 2,
+                      width: tunnelDiameter,
+                      height: tunnelLength,
+                      transformOrigin: "50% 50%",
+                      transform: `translate3d(0px, ${R}px, ${tunnelMidZ}px) rotateX(90deg)`,
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                      backgroundColor: wallIdx % 2 === 0 ? "#09090C" : "#0B0B10",
+                      borderLeft: "1px solid rgba(200, 155, 110, 0.28)",
+                      borderRight: "1px solid rgba(200, 155, 110, 0.28)",
+                      backgroundImage: [
+                        // Copper center structural spine
+                        "linear-gradient(to right, transparent 48.5%, rgba(200, 155, 110, 0.18) 49.8%, rgba(200, 155, 110, 0.18) 50.2%, transparent 51.5%)",
+                        // Transverse architectural ribs along tunnel depth
+                        "repeating-linear-gradient(to bottom, rgba(228, 228, 231, 0.085) 0px, rgba(228, 228, 231, 0.085) 1px, transparent 1px, transparent 140px)",
+                        // Longitudinal titanium grid lines
+                        `repeating-linear-gradient(to right, rgba(228, 228, 231, 0.055) 0px, rgba(228, 228, 231, 0.055) 1px, transparent 1px, transparent ${Math.max(
+                          48,
+                          Math.round(R / 3)
+                        )}px)`,
+                      ].join(", "),
+                    }}
+                  />
+                </div>
+              ))}
+
+              {/* Architectural Square Portal Ribs along Corridor Depth */}
+              {Array.from({ length: ribCount }, (_, k) => {
+                const ribZ = 80 - k * 280;
+                const isMajorBay = k % 2 === 0;
+                return (
+                  <div
+                    key={`rib-${k}`}
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      left: -R,
+                      top: -R,
+                      width: tunnelDiameter,
+                      height: tunnelDiameter,
+                      transform: `translate3d(0px, 0px, ${ribZ}px)`,
+                      border: isMajorBay
+                        ? "1px solid rgba(200, 155, 110, 0.18)"
+                        : "1px solid rgba(228, 228, 231, 0.06)",
+                      backfaceVisibility: "hidden",
+                      WebkitBackfaceVisibility: "hidden",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    {isMajorBay && (
+                      <>
+                        <span className="absolute -left-px -top-px h-3 w-3 border-l border-t border-[#C89B6E]/60" />
+                        <span className="absolute -right-px -top-px h-3 w-3 border-r border-t border-[#C89B6E]/60" />
+                        <span className="absolute -bottom-px -left-px h-3 w-3 border-b border-l border-[#C89B6E]/60" />
+                        <span className="absolute -bottom-px -right-px h-3 w-3 border-b border-r border-[#C89B6E]/60" />
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Vanishing-Point Horizon Portal at Far End of Corridor */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: -R * 0.45,
+                  top: -R * 0.45,
+                  width: R * 0.9,
+                  height: R * 0.9,
+                  transform: `translate3d(0px, 0px, ${
+                    -(filteredProjects.length * STEP_Z + 760)
+                  }px)`,
+                  border: "1px solid rgba(200, 155, 110, 0.25)",
+                  background:
+                    "radial-gradient(circle, rgba(200, 155, 110, 0.16) 0%, rgba(9, 9, 11, 0) 70%)",
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
+                  pointerEvents: "none",
+                }}
               />
-            ))}
+
+              {/* Project Slabs Mounted Sequentially Along the 4 Rotating Tunnel Surfaces */}
+              {filteredProjects.map((project, index) => {
+                const isActive = index === safeActiveIdx;
+                const wallAngle = index * 90;
+                const slotZ = -(BASE_Z + index * STEP_Z);
+                const surfaceTag = SURFACE_LABELS[index % 4];
+
+                return (
+                  <div
+                    key={project.id}
+                    ref={(el) => {
+                      mountRefs.current[project.id] = el;
+                    }}
+                    data-corridor-bay={project.index}
+                    data-bay-active={isActive ? "true" : "false"}
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      top: 0,
+                      width: 0,
+                      height: 0,
+                      transformStyle: "preserve-3d",
+                      WebkitTransformStyle: "preserve-3d",
+                      transform: `translate3d(0px, 0px, ${slotZ}px) rotateZ(${wallAngle}deg)`,
+                      zIndex: isActive ? 100 : Math.max(1, 50 - index),
+                    }}
+                  >
+                    {/* Architectural Anchoring Plinth Bolted Directly to the Surface at y = +R */}
+                    <div
+                      ref={(el) => {
+                        plinthRefs.current[project.id] = el;
+                      }}
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        left: -Math.round(slabWidth * 0.36),
+                        top: slabCenterY + slabHeight / 2,
+                        width: Math.round(slabWidth * 0.72),
+                        height: plinthHeight,
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        pointerEvents: "none",
+                      }}
+                      className="flex flex-col items-center justify-between"
+                    >
+                      <div className="flex w-full justify-between px-8">
+                        <span
+                          className={`block h-full w-px ${
+                            isActive ? "bg-[#C89B6E]/75" : "bg-white/15"
+                          }`}
+                          style={{ height: plinthHeight - 4 }}
+                        />
+                        <span
+                          className={`block h-full w-px ${
+                            isActive ? "bg-[#C89B6E]/75" : "bg-white/15"
+                          }`}
+                          style={{ height: plinthHeight - 4 }}
+                        />
+                      </div>
+                      <div
+                        className={`flex w-full items-center justify-between border-t px-3 py-1 font-mono text-[8px] tracking-[0.22em] ${
+                          isActive
+                            ? "border-[#C89B6E]/70 bg-[#141210] text-[#D6B48C]"
+                            : "border-white/15 bg-[#0C0C0F] text-zinc-500"
+                        }`}
+                      >
+                        <span>BAY {project.index}</span>
+                        <span>{surfaceTag}</span>
+                      </div>
+                    </div>
+
+                    {/* Suspended Project Slab (zero backdrop-blur on 3D surface) */}
+                    <button
+                      ref={(el) => {
+                        slabRefs.current[project.id] = el;
+                      }}
+                      type="button"
+                      data-cursor={isActive ? "OPEN" : "ROLL"}
+                      data-project-slab={project.id}
+                      onMouseEnter={() => audioEngine.playHoverTick()}
+                      onClick={() => {
+                        if (performance.now() < dragStateRef.current.suppressClickUntil) {
+                          return;
+                        }
+                        if (isActive) {
+                          audioEngine.playClickHarmonic();
+                          setSelectedProject(project);
+                        } else {
+                          rollToIndex(index);
+                        }
+                      }}
+                      style={{
+                        position: "absolute",
+                        left: -slabWidth / 2,
+                        top: slabCenterY - slabHeight / 2,
+                        width: slabWidth,
+                        height: slabHeight,
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        boxShadow: isActive
+                          ? "0 24px 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(200, 155, 110, 0.16)"
+                          : "0 16px 40px rgba(0, 0, 0, 0.75)",
+                      }}
+                      className={`group flex flex-col overflow-hidden rounded-2xl border text-left transition-colors duration-300 cursor-pointer ${
+                        isActive
+                          ? "border-[#C89B6E]/80 bg-[#0E0E12]"
+                          : "border-white/15 bg-[#0B0B0E] hover:border-[#C89B6E]/45"
+                      }`}
+                    >
+                      {/* Top Copper Hairline Accent */}
+                      <div
+                        aria-hidden="true"
+                        className="h-[2px] w-full shrink-0"
+                        style={{
+                          background: isActive
+                            ? "linear-gradient(90deg, transparent, #C89B6E, #F4F1EA, #C89B6E, transparent)"
+                            : "linear-gradient(90deg, transparent, rgba(228,228,231,0.2), transparent)",
+                        }}
+                      />
+
+                      {/* Upper Visual Preview */}
+                      <div className="relative h-[44%] w-full shrink-0 overflow-hidden border-b border-white/[0.08]">
+                        <ProjectVisualPreview project={project} active={isActive} />
+                        <div className="pointer-events-none absolute inset-x-3.5 top-2.5 flex items-center justify-between font-mono text-[9px] tracking-[0.2em]">
+                          <span className="rounded bg-[#09090B]/90 px-2 py-0.5 text-[#D6B48C] border border-[#C89B6E]/35">
+                            {`${project.index} // ${project.year}`}
+                          </span>
+                          <span className="rounded bg-[#09090B]/90 px-2 py-0.5 text-zinc-300 border border-white/10">
+                            {project.categoryGroup}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Lower Architectural Content & Action Strip */}
+                      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                        <div>
+                          <div className="truncate font-mono text-[9px] tracking-[0.18em] text-zinc-400">
+                            {project.category}
+                          </div>
+                          <h3 className="mt-1 truncate font-display text-lg font-extrabold uppercase tracking-tight text-[#F4F1EA] sm:text-xl">
+                            {project.title}
+                          </h3>
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-400 sm:text-xs">
+                            {project.tagline}
+                          </p>
+                        </div>
+
+                        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-2.5">
+                          <div className="flex flex-wrap items-center gap-1.5 overflow-hidden">
+                            {project.stack.slice(0, 3).map((tech) => (
+                              <span
+                                key={tech}
+                                className="rounded-full border border-white/10 bg-[#141418] px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-zinc-300"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+
+                          <span
+                            className={`shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[9px] font-bold tracking-[0.16em] transition-colors ${
+                              isActive
+                                ? "bg-[#C89B6E] text-[#09090B] group-hover:bg-[#E4E4E7]"
+                                : "border border-white/15 bg-[#141418] text-zinc-300"
+                            }`}
+                          >
+                            <span>
+                              {isActive ? "OPEN CASE STUDY →" : "FOCUS →"}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
+        </div>
+
+        {/* Intuitive Corridor Controls: PREV / Direct Project Rail (01–08) / NEXT */}
+        <div
+          data-corridor-control="true"
+          className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#111114] px-4 py-3.5 sm:flex-row sm:px-5"
+        >
+          <button
+            type="button"
+            data-cursor="PREV"
+            data-corridor-prev="true"
+            onMouseEnter={() => audioEngine.playHoverTick()}
+            onClick={() => handleStepCorridor(-1)}
+            aria-label="Previous project roll"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/12 bg-[#18181C] px-4 py-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#F4F1EA] transition-colors hover:border-[#C89B6E] hover:text-[#D6B48C] sm:w-auto cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>PREV</span>
+          </button>
+
+          {/* Direct Project Rail (01–08) */}
+          <div
+            className="flex flex-wrap items-center justify-center gap-1.5"
+            role="tablist"
+            aria-label="Corridor project bays"
+          >
+            {filteredProjects.map((project, idx) => {
+              const isCurrent = idx === safeActiveIdx;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`Roll to ${project.index} ${project.title}`}
+                  data-cursor="ROLL"
+                  data-corridor-index={project.index}
+                  onMouseEnter={() => audioEngine.playHoverTick()}
+                  onClick={() => rollToIndex(idx)}
+                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] transition-all cursor-pointer ${
+                    isCurrent
+                      ? "border-[#C89B6E] bg-[#C89B6E] font-bold text-[#09090B]"
+                      : "border-white/10 bg-[#16161B] text-zinc-400 hover:border-white/30 hover:text-[#F4F1EA]"
+                  }`}
+                >
+                  <span>{project.index}</span>
+                  {isCurrent && (
+                    <span className="hidden md:inline max-w-[140px] truncate text-[9px]">
+                      {`// ${project.title}`}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            data-cursor="NEXT"
+            data-corridor-next="true"
+            onMouseEnter={() => audioEngine.playHoverTick()}
+            onClick={() => handleStepCorridor(1)}
+            aria-label="Next project roll"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/12 bg-[#18181C] px-4 py-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#F4F1EA] transition-colors hover:border-[#C89B6E] hover:text-[#D6B48C] sm:w-auto cursor-pointer"
+          >
+            <span>NEXT</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 
