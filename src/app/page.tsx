@@ -10,7 +10,7 @@ import { TelemetryHud } from "@/components/TelemetryHud";
 import { HeroCanvas } from "@/components/HeroCanvas";
 import { CraftSectors } from "@/components/CraftSectors";
 import { ProjectVault } from "@/components/ProjectVault";
-import { DomeGallery } from "@/components/DomeGallery";
+import { SpiralGallery } from "@/components/SpiralGallery";
 import { SkillPlayground } from "@/components/SkillPlayground";
 import { ContactPitWall } from "@/components/ContactPitWall";
 import { SHADER_THEMES, type ShaderThemeId } from "@/lib/themes";
@@ -193,8 +193,8 @@ export default function HomePage() {
         {/* ACT 03 // VELOCITY-WARPED PROJECT VAULT & CASE STUDY DRAWER */}
         <ProjectVault />
 
-        {/* ACT 04 // INTERACTIVE 3D SPHERICAL DOME GALLERY */}
-        <DomeGallery />
+        {/* ACT 04 // 3D DOUBLE-HELIX IMAGE PIPELINE */}
+        <SpiralGallery />
 
         {/* ACT 05 // INTERACTIVE PHYSICS SKILL ARENA */}
         <SkillPlayground />
