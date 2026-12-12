@@ -28,7 +28,6 @@ interface TelemetryHudProps {
 
 const ACT_ROUTES = [
   { id: "#act-01", code: "01", label: "LIQUID TITANIUM HERO" },
-  { id: "#about", code: "AB", label: "ABOUT AYUSH // WORLD" },
   { id: "#act-02", code: "02", label: "CRAFT & OBSESSION" },
   { id: "#act-03", code: "03", label: "PROJECT VAULT" },
   { id: "#act-04", code: "04", label: "3D DOME GALLERY" },
@@ -279,7 +278,7 @@ export function TelemetryHud({
                 >
                   <span className="flex items-center gap-2">
                     <Globe className="h-3.5 w-3.5 text-[#D6B48C]" />
-                    <span>OPEN /about WORLD</span>
+                    <span>OPEN /about — BEYOND THE CODE</span>
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-[#D6B48C]" />
                 </Link>

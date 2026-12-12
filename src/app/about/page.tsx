@@ -4,9 +4,9 @@ import { MagneticCursor } from "@/components/MagneticCursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "About Ayush Shetty — Living World & Craft",
+  title: "About Ayush Shetty // Beyond the Code",
   description:
-    "Interactive 2.5D About Me world of Ayush N Shetty — systems engineering, curiosity, tactile craft, and community.",
+    "The human world of Ayush N Shetty: analog synths, DieCast motorsport culture, stargazing, photography, COPE NMAMIT, Diya Ghar, and global community.",
 };
 
 export default function AboutPage() {

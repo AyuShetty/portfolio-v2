@@ -8,7 +8,6 @@ import { MagneticCursor } from "@/components/MagneticCursor";
 import { SmoothScroll, scrollToSection } from "@/components/SmoothScroll";
 import { TelemetryHud } from "@/components/TelemetryHud";
 import { HeroCanvas } from "@/components/HeroCanvas";
-import { AboutWorld } from "@/components/AboutWorld";
 import { CraftSectors } from "@/components/CraftSectors";
 import { ProjectVault } from "@/components/ProjectVault";
 import { DomeGallery } from "@/components/DomeGallery";
@@ -140,7 +139,7 @@ export default function HomePage() {
               data-cursor="SCROLL"
               onClick={() => {
                 audioEngine.playClickHarmonic();
-                scrollToSection("#about");
+                scrollToSection("#act-02");
               }}
               className="hero-reveal group flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114]/75 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-[#F4F1EA] backdrop-blur-md transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C] cursor-pointer"
             >
@@ -187,9 +186,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-
-        {/* ABOUT // MOUSE-RESPONSIVE 2.5D LIVING WORLD */}
-        <AboutWorld />
 
         {/* ACT 02 // PINNED HORIZONTAL CRAFT & OBSESSION SECTORS */}
         <CraftSectors />
