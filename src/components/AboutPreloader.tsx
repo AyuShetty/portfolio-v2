@@ -158,25 +158,6 @@ export function AboutPreloader({ onComplete }: AboutPreloaderProps) {
   useEffect(() => {
     if (completedRef.current) return;
 
-    let alreadySeen = false;
-    try {
-      alreadySeen = window.sessionStorage.getItem(ABOUT_PRELOADER_SEEN_KEY) === "1";
-    } catch {
-      alreadySeen = false;
-    }
-
-    if (alreadySeen) {
-      const skipRafId = window.requestAnimationFrame(() => {
-        if (completedRef.current) return;
-        completedRef.current = true;
-        setPhase("done");
-        onCompleteRef.current?.();
-      });
-      return () => {
-        window.cancelAnimationFrame(skipRafId);
-      };
-    }
-
     let cancelled = false;
     let ready = false;
     let docComplete = document.readyState === "complete";
