@@ -147,3 +147,21 @@ body {
   animation: eq-bar 1.1s ease-in-out infinite;
   transform-origin: bottom;
 }
+
+@keyframes arch-flow {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(220%);
+    opacity: 0.15;
+  }
+}
+
+.animate-arch-flow {
+  animation: arch-flow 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

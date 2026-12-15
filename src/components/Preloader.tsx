@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Volume2, VolumeX, ArrowUpRight } from "lucide-react";
 import { audioEngine } from "@/lib/audio";
 
+const HOME_PRELOADER_SEEN_KEY = "ayu_home_preloader_seen";
+
 interface PreloaderProps {
   onComplete: () => void;
 }
@@ -64,6 +66,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
     if (completedRef.current) return;
     completedRef.current = true;
 
+    try {
+      window.sessionStorage.setItem(HOME_PRELOADER_SEEN_KEY, "1");
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+
     if (autoTimerRef.current !== null) {
       window.clearTimeout(autoTimerRef.current);
       autoTimerRef.current = null;
@@ -84,6 +92,24 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
   useEffect(() => {
     if (completedRef.current) return;
+
+    let alreadySeen = false;
+    try {
+      alreadySeen = window.sessionStorage.getItem(HOME_PRELOADER_SEEN_KEY) === "1";
+    } catch {
+      alreadySeen = false;
+    }
+
+    if (alreadySeen) {
+      completedRef.current = true;
+      const skipRafId = window.requestAnimationFrame(() => {
+        setPhase("done");
+        onCompleteRef.current();
+      });
+      return () => {
+        window.cancelAnimationFrame(skipRafId);
+      };
+    }
 
     let rafId = 0;
     const start = performance.now();

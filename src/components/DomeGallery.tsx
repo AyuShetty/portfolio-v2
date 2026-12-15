@@ -61,15 +61,15 @@ const DOME_PLATES: DomePlate[] = [
     secondaryHex: "#A1A1AA",
   },
   {
-    id: "job-apply-pilot",
+    id: "airgesture",
     index: "02",
-    title: "Job Apply",
-    serifAccent: "Pilot",
-    category: "CDP ENGINE",
-    year: "2026",
-    medium: "Python · Playwright · CDP :9222",
+    title: "AirGesture",
+    serifAccent: "Vision",
+    category: "COMPUTER VISION",
+    year: "2025",
+    medium: "Python · MediaPipe · OpenCV",
     caption:
-      "Autonomous browser orchestration attaching directly to live Chrome sessions, invoking React Fiber synthetic handlers across Workday and ATS portals.",
+      "Touchless real-time computer-vision classroom and screen controller translating 21 hand landmarks into smooth OS pointer and presentation events.",
     image: "/images/hackathon-studio.jpeg",
     motif: "strata",
     bgHex: "#121215",
@@ -126,15 +126,15 @@ const DOME_PLATES: DomePlate[] = [
     secondaryHex: "#D6B48C",
   },
   {
-    id: "virallens-rag",
+    id: "facial-keygen",
     index: "06",
-    title: "ViralLens",
-    serifAccent: "Citation Prism",
-    category: "DOCUMENT AI",
-    year: "2026",
-    medium: "TypeScript · Table-Aware RAG",
+    title: "Facial",
+    serifAccent: "Keygen",
+    category: "BIOMETRIC CRYPTO",
+    year: "2025",
+    medium: "Python CV · Facial Geometry · KDF",
     caption:
-      "Multi-tenant citation-first retrieval engine preserving complex PDF tables and offering deterministic local TF-IDF fallback.",
+      "Biometric cryptographic key generation deriving deterministic salted keys from normalized real-time facial geometry ratios.",
     image: "/images/conference-hall.jpeg",
     motif: "strata",
     bgHex: "#111114",
@@ -356,6 +356,7 @@ function PlateArtwork({
           src={plate.image}
           alt={`${plate.title} ${plate.serifAccent}`}
           loading={large ? "eager" : "lazy"}
+          decoding="async"
           draggable={false}
           onError={() => setFailedSrc(plate.image ?? null)}
           style={

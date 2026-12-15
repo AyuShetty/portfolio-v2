@@ -35,30 +35,151 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://v2.ayushetty.me"),
-  title: "Ayush Shetty — Craft & Architecture",
+  title: {
+    default: "Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder",
+    template: "%s | Ayush N Shetty",
+  },
   description:
-    "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
+    "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Built EIPsInsight v2.0 (ETH ESP-backed) at Avarch LLC, Sankalpa civic tracker, OinkyMD, DieCast HotWheels Market, AirGesture, Facial-Keygen, AgenTip, and InterTalk Local AI.",
+  keywords: [
+    "Ayush N Shetty",
+    "Ayush Shetty",
+    "AyuShetty",
+    "Full-Stack Product Engineer",
+    "AI Systems Builder",
+    "Web3 Engineer",
+    "Bengaluru Software Engineer",
+    "NMAM Institute of Technology",
+    "Avarch LLC",
+    "EIPsInsight",
+    "EtherWorld",
+    "TypeScript",
+    "Next.js",
+    "Python",
+    "FastAPI",
+    "Three.js",
+    "WebGL",
+    "Multi-Agent AI Systems",
+    "Computer Vision",
+  ],
+  authors: [{ name: "Ayush N Shetty", url: "https://v2.ayushetty.me" }],
+  creator: "Ayush N Shetty",
+  publisher: "Ayush N Shetty",
+  alternates: {
+    canonical: "https://v2.ayushetty.me",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
     apple: "/favicon.ico",
   },
   openGraph: {
-    title: "Ayush Shetty — Craft & Architecture",
+    title: "Ayush N Shetty — Craft & Architecture",
     description:
-      "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
+      "Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Interactive WebGL portfolio featuring EIPsInsight v2.0, Sankalpa, OinkyMD, DieCast Market, AirGesture, Facial-Keygen, AgenTip, and InterTalk.",
     url: "https://v2.ayushetty.me",
-    siteName: "Ayush Shetty",
-    images: [{ url: "/favicon.ico", alt: "Ayush Shetty" }],
+    siteName: "Ayush N Shetty",
+    locale: "en_IN",
+    images: [
+      {
+        url: "/images/ayush-portrait.jpeg",
+        width: 1200,
+        height: 1200,
+        alt: "Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder",
+      },
+    ],
     type: "website",
   },
   twitter: {
-    card: "summary",
-    title: "Ayush Shetty — Craft & Architecture",
+    card: "summary_large_image",
+    title: "Ayush N Shetty — Craft & Architecture",
     description:
-      "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
-    images: ["/favicon.ico"],
+      "Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India.",
+    creator: "@ayushshetty",
+    images: ["/images/ayush-portrait.jpeg"],
   },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://v2.ayushetty.me/#person",
+      name: "Ayush N Shetty",
+      alternateName: ["Ayush Shetty", "AyuShetty"],
+      url: "https://v2.ayushetty.me",
+      image: "https://v2.ayushetty.me/images/ayush-portrait.jpeg",
+      jobTitle: "Full-Stack Product Engineer & AI/Web3 Systems Builder",
+      description:
+        "Full-Stack Product Engineer and AI/Web3 Systems Builder based in Bengaluru, India. B.Tech ISE graduate from NMAM Institute of Technology (2022-2026). Former Product Engineering Intern at Avarch LLC contributing to Ethereum ESP-backed EIPsInsight v2.0, author of 250+ technical articles at EtherWorld, President of COPE NMAMIT, and mentor at Diya Ghar.",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Bengaluru",
+        addressRegion: "Karnataka",
+        addressCountry: "IN",
+      },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "NMAM Institute of Technology",
+        department: "Information Science and Engineering (B.Tech ISE, 2022-2026)",
+      },
+      worksFor: {
+        "@type": "Organization",
+        name: "Avarch LLC",
+        url: "https://github.com/AvarchLLC",
+      },
+      sameAs: [
+        "https://github.com/AyuShetty",
+        "https://www.linkedin.com/in/ayushnshetty/",
+        "https://x.com/ayushshetty",
+        "https://ayushetty.me",
+        "https://v2.ayushetty.me",
+      ],
+      knowsAbout: [
+        "TypeScript",
+        "Next.js",
+        "Python",
+        "FastAPI",
+        "Three.js",
+        "WebGL",
+        "Ethereum EIPs",
+        "Multi-Agent AI Systems",
+        "Computer Vision",
+        "PostgreSQL",
+        "C#",
+        "ASP.NET Core",
+      ],
+      award: [
+        "Ethereum Ecosystem Support Program (ESP) Backed Contributor — EIPsInsight v2.0",
+        "250+ Technical Articles Published at EtherWorld",
+        "President, COPE NMAMIT",
+        "Diya Ghar Student Mentorship",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://v2.ayushetty.me/#website",
+      url: "https://v2.ayushetty.me",
+      name: "Ayush N Shetty — Craft & Architecture",
+      description:
+        "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
+      publisher: {
+        "@id": "https://v2.ayushetty.me/#person",
+      },
+      inLanguage: "en-IN",
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -71,6 +192,14 @@ export default function RootLayout({
       lang="en"
       className={`${syne.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(STRUCTURED_DATA),
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-[#09090B] text-[#F4F1EA] font-sans antialiased selection:bg-[#D6B48C] selection:text-[#09090B] overflow-x-hidden">
         {children}
         <FilmGrain />

@@ -56,28 +56,28 @@ const CHAPTERS: ObsessionChapter[] = [
     index: "02",
     code: "02 // AUTONOMOUS AI INFRASTRUCTURE",
     title: "AUTONOMOUS AI INFRASTRUCTURE",
-    heading: "AGENTS THAT EXECUTE, VERIFY, AND HAND OFF WORK.",
+    heading: "AGENTS THAT COORDINATE, REASON, AND SEE IN REAL TIME.",
     summary:
-      "Building local-first multi-agent systems that operate real browsers over CDP, share persistent SQLite memory graphs, and collaborate across Model Context Protocol buses without losing state.",
+      "Building local-first multi-agent systems, textbook-grounded AI tutors, and real-time computer vision pipelines that share persistent SQLite memory graphs and collaborate across Model Context Protocol buses.",
     accentHex: "#38BDF8",
     glowRgba: "rgba(56, 189, 248, 0.15)",
-    coords: "CDP :9222 // MCP SSE :8001 // WAL SYNC",
-    telemetryTag: "LOCAL LLMS + CDP + MISSION CONTROL",
+    coords: "MCP SSE :8001 // MEDIAPIPE CV // WAL SYNC",
+    telemetryTag: "LOCAL LLMS + MEDIAPIPE + RAG",
     signals: [
       {
-        label: "INTERTALK & MISSION CONTROL",
-        detail: "FastAPI + Next.js coordination bus connecting Antigravity, Hermes, and local LLM workers.",
+        label: "INTERTALK & LOCAL AI",
+        detail: "FastAPI + Next.js + MCP SSE coordination bus linking autonomous agents with a persistent memory graph.",
       },
       {
-        label: "VISIBLE CHROME CDP",
-        detail: "Job Apply Pilot injecting React Fiber synthetic props across Workday and startup ATS portals.",
+        label: "COMPUTER VISION & BIOMETRICS",
+        detail: "AirGesture MediaPipe touchless hand tracking and Facial-Keygen real-time geometric key derivation.",
       },
       {
-        label: "GROUNDED RAG",
-        detail: "ViralLens multi-tenant citation Q&A and OinkyMD textbook-grounded adaptive tutoring.",
+        label: "OINKYMD HEALTHCARE AI",
+        detail: "Textbook-grounded 3rd-year MBBS (RGUHS CBME) adaptive study companion with Postgres and Telegram sync.",
       },
     ],
-    tags: ["Python", "FastAPI", "CDP / Playwright", "MCP", "Docker", "RAG"],
+    tags: ["Python", "FastAPI", "MediaPipe CV", "MCP SSE", "Docker", "PostgreSQL"],
     icon: "ai",
   },
   {
@@ -166,6 +166,8 @@ export function CraftSectors() {
     mm.add("(min-width: 768px)", () => {
       const getScrollDistance = () =>
         Math.max(1, track.scrollWidth - window.innerWidth);
+      const getPinDistance = () =>
+        Math.max(1, Math.round(getScrollDistance() * 0.72));
 
       const tween = gsap.to(track, {
         x: () => -getScrollDistance(),
@@ -176,7 +178,7 @@ export function CraftSectors() {
           scrub: 0.75,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          end: () => `+=${getScrollDistance()}`,
+          end: () => `+=${getPinDistance()}`,
           onUpdate: (self) => {
             scrollTriggerRef.current = self;
             const p = self.progress;

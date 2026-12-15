@@ -555,6 +555,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/hackathon-studio.jpeg"
                     alt="COPE NMAMIT Echoes of Hope mental health exhibition"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#D6B48C]">
@@ -581,6 +583,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/life-08.webp"
                     alt="Ayush Shetty graduation with parents at NMAMIT Nitte"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#F4F1EA]">
@@ -710,6 +714,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/blockchain-club.jpeg"
                     alt="NMAMIT student club session"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#D6B48C]">
@@ -736,6 +742,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/life-03.webp"
                     alt="NMAMIT graduation courtyard"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-105"
                   />
                 </button>
@@ -759,6 +767,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/builder-cohort.jpeg"
                     alt="Hosting campus street-play performance at NMAMIT Nitte"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
                   />
                 </button>
@@ -850,6 +860,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/ethglobal-stage.jpg"
                     alt="ETHMumbai hackathon hall in Mumbai"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#D6B48C]">
@@ -876,6 +888,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/devcon-india.jpeg"
                     alt="Devcon VIII India conference backdrop"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 left-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#F4F1EA]">
@@ -902,6 +916,8 @@ export function AboutEditorial() {
                   <img
                     src="/images/ethmumbai-team.jpg"
                     alt="Builders meetup at IBW25 in Bengaluru"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-[50%_30%] transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute bottom-3 right-3 rounded-full border border-white/15 bg-[#06070A]/85 px-2.5 py-1 font-mono text-[9px] tracking-[0.16em] text-[#D6B48C]">
@@ -1002,6 +1018,7 @@ export function AboutEditorial() {
               <img
                 src={lightboxPhoto.src}
                 alt={lightboxPhoto.title}
+                decoding="async"
                 className="h-full w-full object-contain"
               />
               <button

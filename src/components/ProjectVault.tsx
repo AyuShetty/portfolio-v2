@@ -10,6 +10,7 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -37,6 +38,7 @@ const FILTERS: Array<"ALL" | ProjectCategoryGroup> = [
 ];
 
 const STEP_Z = 560;
+const PIN_DISTANCE_PER_BAY = 340;
 const BASE_Z = 200;
 const WALL_ANGLES = [0, 90, 180, 270] as const;
 const SURFACE_LABELS = [
@@ -269,6 +271,7 @@ function ProjectVisualPreview({
         src={project.image}
         alt={`${project.title} :: ${project.category}`}
         loading={large ? "eager" : "lazy"}
+        decoding="async"
         draggable={false}
         onError={() => setFailedSrc(project.image ?? null)}
         style={{ objectPosition: project.imagePosition ?? "center" }}
@@ -568,7 +571,7 @@ export function ProjectVault() {
 
     const len = filteredProjects.length;
     const maxIdx = Math.max(0, len - 1);
-    const scrollDistance = Math.max(1, len - 1) * STEP_Z;
+    const scrollDistance = Math.max(1, len - 1) * PIN_DISTANCE_PER_BAY;
 
     const mm = gsap.matchMedia();
 
@@ -1449,6 +1452,71 @@ export function ProjectVault() {
                 <div className="text-[11px] font-semibold leading-snug tracking-[0.06em] text-[#E4E4E7]">
                   {selectedProject.telemetryProof.measuredImpact}
                 </div>
+              </div>
+            </div>
+
+            {/* Architectural System Flow Diagram */}
+            <div
+              data-arch-flow="true"
+              className="border-b border-white/[0.08] bg-[#09090C] px-6 py-4 font-mono"
+            >
+              <div className="mb-3 flex items-center justify-between gap-2 text-[9px] tracking-[0.2em] text-zinc-500">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ backgroundColor: selectedProject.accentColor }}
+                  />
+                  <span>SYSTEM ARCHITECTURE // TOPOLOGY FLOW</span>
+                </div>
+                <span className="text-[#D6B48C]/80">4-NODE PIPELINE</span>
+              </div>
+
+              <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-1.5">
+                {selectedProject.archFlow.map((node, idx) => (
+                  <div
+                    key={`${selectedProject.id}-flow-${idx}`}
+                    className="flex flex-1 flex-col items-center sm:flex-row sm:items-center"
+                  >
+                    <div
+                      className="w-full flex-1 rounded-lg border border-white/10 bg-[#111114] px-3 py-2 transition-colors hover:border-[#C89B6E]/55"
+                      style={{
+                        boxShadow: "inset 0 1px 0 rgba(214, 180, 140, 0.08)",
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-1 text-[8px] tracking-[0.18em] text-[#C89B6E]">
+                        <span>NODE 0{idx + 1}</span>
+                        <span className="h-1 w-1 rounded-full bg-[#D6B48C]/70" />
+                      </div>
+                      <div className="mt-1 truncate text-[10.5px] font-semibold tracking-[0.04em] text-[#F4F1EA]">
+                        {node}
+                      </div>
+                    </div>
+
+                    {idx < selectedProject.archFlow.length - 1 && (
+                      <>
+                        {/* Desktop Animated Copper Hairline Arrow */}
+                        <div
+                          aria-hidden="true"
+                          className="hidden sm:flex items-center px-1 shrink-0"
+                        >
+                          <div className="relative h-px w-5 overflow-hidden bg-[#C89B6E]/35">
+                            <span className="animate-arch-flow absolute inset-y-0 left-0 w-2.5 bg-[#F4F1EA]" />
+                          </div>
+                          <ArrowRight className=" -ml-1 h-3 w-3 text-[#C89B6E]" />
+                        </div>
+
+                        {/* Mobile Vertical Copper Connector */}
+                        <div
+                          aria-hidden="true"
+                          className="flex sm:hidden flex-col items-center py-0.5"
+                        >
+                          <div className="h-2.5 w-px bg-[#C89B6E]/45" />
+                          <ArrowDown className="-mt-1 h-3 w-3 text-[#C89B6E]" />
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
 
