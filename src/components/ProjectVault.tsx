@@ -778,6 +778,8 @@ export function ProjectVault() {
               }
             : undefined,
         anticipatePin: 1,
+        fastScrollEnd: true,
+        preventOverlaps: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           scrollTriggerRef.current = self;
@@ -1044,15 +1046,15 @@ export function ProjectVault() {
   const activeProject = filteredProjects[safeActiveIdx] ?? filteredProjects[0];
   const activeSurface = SURFACE_LABELS[safeActiveIdx % 4];
 
-  // Corridor structural dimensions derived from tunnelRadius
+  // Corridor structural dimensions derived from tunnelRadius (capped for Safari CoreAnimation perf)
   const R = tunnelRadius;
   const tunnelDiameter = R * 2;
-  const tunnelFrontZ = 460;
-  const tunnelBackZ = -(Math.max(filteredProjects.length, 4) * STEP_Z + 1100);
+  const tunnelFrontZ = 420;
+  const tunnelBackZ = -Math.min(2800, Math.max(filteredProjects.length, 4) * STEP_Z + 800);
   const tunnelLength = tunnelFrontZ - tunnelBackZ;
   const tunnelMidZ = (tunnelFrontZ + tunnelBackZ) / 2;
 
-  const ribCount = Math.ceil((Math.max(filteredProjects.length, 4) * STEP_Z + 840) / 280);
+  const ribCount = Math.min(12, Math.ceil((Math.max(filteredProjects.length, 4) * STEP_Z + 840) / 280));
   const slabWidth = Math.min(540, Math.round(R * 1.58));
   const slabHeight = Math.min(340, Math.max(255, Math.round(R * 1.08)));
   const slabCenterY = Math.round(R * 0.13);
@@ -1276,9 +1278,6 @@ export function ProjectVault() {
               onPointerCancel={finishStageDrag}
               onPointerLeave={handleStagePointerLeave}
               style={{
-                perspective: "1100px",
-                WebkitPerspective: "1100px",
-                perspectiveOrigin: "50% 50%",
                 touchAction: "pan-y",
               }}
               className="relative mt-6 h-[500px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#09090B] select-none focus:outline-none focus-visible:border-[#C89B6E]/60 sm:h-[560px] md:mt-4 md:h-auto md:min-h-[380px] md:flex-1"
@@ -1311,6 +1310,18 @@ export function ProjectVault() {
                 </span>
               </div>
 
+            {/* Inner Unclipped Perspective Wrapper (prevents Safari overflow:hidden from flattening preserve-3d) */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                perspective: "1100px",
+                WebkitPerspective: "1100px",
+                perspectiveOrigin: "50% 50%",
+                transform: "translateZ(0)",
+                WebkitTransform: "translateZ(0)",
+              }}
+            >
             {/* 3D Look-Around Pivot (centered at viewer focus) */}
             <div
               ref={lookPivotRef}
@@ -1650,6 +1661,7 @@ export function ProjectVault() {
               })}
             </div>
           </div>
+        </div>
         </div>
           )}
 

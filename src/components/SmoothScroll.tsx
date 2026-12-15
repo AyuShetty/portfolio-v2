@@ -25,12 +25,21 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
 
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const isTouch =
       window.matchMedia?.("(pointer: coarse)").matches ||
       (window.matchMedia?.("(hover: none)").matches &&
         ("ontouchstart" in window || navigator.maxTouchPoints > 0));
 
-    if (isTouch) {
+    const ua = navigator.userAgent;
+    const isSafari =
+      /Safari/i.test(ua) &&
+      !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
+
+    // Safari already provides hardware-accelerated momentum scrolling;
+    // running Lenis wheel hijacking on WebKit causes scroll jitter with ScrollTrigger pins.
+    if (isTouch || isSafari) {
       const onNativeScrollTo = (e: Event) => {
         const detail = (e as CustomEvent<{ target?: string }>).detail;
         if (!detail?.target) return;
@@ -46,15 +55,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       };
     }
 
-    const ua = navigator.userAgent;
-    const isSafari =
-      /Safari/i.test(ua) &&
-      !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(ua);
-
     const lenis = new Lenis({
-      lerp: isSafari ? 0.14 : 0.085,
+      lerp: 0.085,
       smoothWheel: true,
-      wheelMultiplier: isSafari ? 1.0 : 0.95,
+      wheelMultiplier: 0.95,
     });
 
     lenis.scrollTo(0, { immediate: true });

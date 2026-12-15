@@ -205,7 +205,15 @@ export default function HomePage() {
                 BASE :: BENGALURU, INDIA (UTC+05:30)
               </div>
               <div className="text-zinc-500">
-                EX-AVARCH LLC // EIPSINSIGHT // DIECAST ENGINE
+                PORTFOLIO V2 // V1 ARCHIVE AT{" "}
+                <a
+                  href="https://v1.ayushetty.me"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pointer-events-auto text-[#D6B48C] underline-offset-4 hover:underline"
+                >
+                  V1.AYUSHETTY.ME
+                </a>
               </div>
             </div>
 

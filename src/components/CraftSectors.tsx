@@ -150,10 +150,11 @@ export function CraftSectors() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinViewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const lastIdxRef = useRef(0);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -172,22 +173,29 @@ export function CraftSectors() {
       const tween = gsap.to(track, {
         x: () => -getScrollDistance(),
         ease: "none",
+        force3D: true,
         scrollTrigger: {
           trigger: viewport,
           pin: true,
-          scrub: 0.75,
+          scrub: 0.55,
           anticipatePin: 1,
+          fastScrollEnd: true,
           invalidateOnRefresh: true,
           end: () => `+=${getPinDistance()}`,
           onUpdate: (self) => {
             scrollTriggerRef.current = self;
             const p = self.progress;
-            setScrollProgress(p);
+            if (progressBarRef.current) {
+              progressBarRef.current.style.width = `${Math.max(8, Math.round(p * 100))}%`;
+            }
             const idx = Math.min(
               CHAPTERS.length - 1,
               Math.floor(p * CHAPTERS.length * 0.999)
             );
-            setActiveIndex(idx);
+            if (idx !== lastIdxRef.current) {
+              lastIdxRef.current = idx;
+              setActiveIndex(idx);
+            }
           },
         },
       });
@@ -227,12 +235,18 @@ export function CraftSectors() {
           start: "top 55%",
           end: "bottom 45%",
           onEnter: () => {
+            lastIdxRef.current = idx;
             setActiveIndex(idx);
-            setScrollProgress((idx + 1) / CHAPTERS.length);
+            if (progressBarRef.current) {
+              progressBarRef.current.style.width = `${Math.round(((idx + 1) / CHAPTERS.length) * 100)}%`;
+            }
           },
           onEnterBack: () => {
+            lastIdxRef.current = idx;
             setActiveIndex(idx);
-            setScrollProgress((idx + 1) / CHAPTERS.length);
+            if (progressBarRef.current) {
+              progressBarRef.current.style.width = `${Math.round(((idx + 1) / CHAPTERS.length) * 100)}%`;
+            }
           },
         });
       });
@@ -294,8 +308,8 @@ export function CraftSectors() {
               </div>
             </div>
 
-            {/* Interactive Chapter Switcher Pills */}
-            <div className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114]/85 p-1 backdrop-blur-md">
+            {/* Interactive Chapter Switcher Pills (no backdrop-blur for Safari GPU perf) */}
+            <div className="flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#111114]/95 p-1">
               {CHAPTERS.map((chap, idx) => {
                 const isActive = idx === activeIndex;
                 return (
@@ -329,9 +343,10 @@ export function CraftSectors() {
           <div className="mt-3 flex items-center gap-3">
             <div className="h-[2px] flex-1 overflow-hidden bg-white/10">
               <div
-                className="h-full transition-[width,background-color] duration-150 ease-out"
+                ref={progressBarRef}
+                className="h-full transition-[background-color] duration-150 ease-out"
                 style={{
-                  width: `${Math.max(8, Math.round(scrollProgress * 100))}%`,
+                  width: "8%",
                   backgroundColor: activeChapter.accentHex,
                 }}
               />

@@ -601,6 +601,19 @@ export function ContactPitWall() {
             </button>
           </div>
 
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-5 py-2.5 font-mono text-[10px] tracking-[0.16em] text-zinc-500 sm:px-7">
+            <span>PORTFOLIO V2 // AYUSH SHETTY</span>
+            <a
+              href="https://v1.ayushetty.me"
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="OPEN"
+              className="text-[#D6B48C] transition-colors hover:text-[#F4F1EA]"
+            >
+              LOOKING FOR V1? VISIT V1.AYUSHETTY.ME →
+            </a>
+          </div>
+
           {/* 3.5s Copper Progress Hairline */}
           <div className="relative h-[2px] w-full bg-white/[0.06]">
             <div
