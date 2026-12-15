@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const projectRoutes: MetadataRoute.Sitemap = ALL_PROJECT_PAGES.map(
     (project) => ({
-      url: `https://v2.ayushetty.me/projects/${project.id}`,
+      url: `https://ayushetty.me/projects/${project.id}`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.7,
@@ -15,19 +15,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     {
-      url: "https://v2.ayushetty.me/",
+      url: "https://ayushetty.me/",
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: "https://v2.ayushetty.me/about",
+      url: "https://ayushetty.me/about",
       lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: "https://v2.ayushetty.me/projects",
+      url: "https://ayushetty.me/projects",
       lastModified,
       changeFrequency: "weekly",
       priority: 0.85,

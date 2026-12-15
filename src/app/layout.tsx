@@ -35,7 +35,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://v2.ayushetty.me"),
+  metadataBase: new URL("https://ayushetty.me"),
   title: {
     default: "Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder",
     template: "%s | Ayush N Shetty",
@@ -63,11 +63,11 @@ export const metadata: Metadata = {
     "Multi-Agent AI Systems",
     "Computer Vision",
   ],
-  authors: [{ name: "Ayush N Shetty", url: "https://v2.ayushetty.me" }],
+  authors: [{ name: "Ayush N Shetty", url: "https://ayushetty.me" }],
   creator: "Ayush N Shetty",
   publisher: "Ayush N Shetty",
   alternates: {
-    canonical: "https://v2.ayushetty.me",
+    canonical: "https://ayushetty.me",
   },
   robots: {
     index: true,
@@ -88,7 +88,7 @@ export const metadata: Metadata = {
     title: "Ayush N Shetty — Craft & Architecture",
     description:
       "Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Interactive WebGL portfolio featuring Job Apply Pilot, Facial-Keygen, Avarch LLC, AirGesture, AgenTip, Customised AI Tutors, and DieCast Market.",
-    url: "https://v2.ayushetty.me",
+    url: "https://ayushetty.me",
     siteName: "Ayush N Shetty",
     locale: "en_IN",
     images: [
@@ -116,11 +116,11 @@ const STRUCTURED_DATA = {
   "@graph": [
     {
       "@type": "Person",
-      "@id": "https://v2.ayushetty.me/#person",
+      "@id": "https://ayushetty.me/#person",
       name: "Ayush N Shetty",
       alternateName: ["Ayush Shetty", "AyuShetty"],
-      url: "https://v2.ayushetty.me",
-      image: "https://v2.ayushetty.me/images/ayush-portrait.jpeg",
+      url: "https://ayushetty.me",
+      image: "https://ayushetty.me/images/ayush-portrait.jpeg",
       jobTitle: "Full-Stack Product Engineer & AI/Web3 Systems Builder",
       description:
         "Full-Stack Product Engineer and AI/Web3 Systems Builder based in Bengaluru, India. B.Tech ISE graduate from NMAM Institute of Technology (2022-2026). Former Product Engineering Intern at Avarch LLC contributing to Ethereum ESP-backed EIPsInsight v2.0, author of 250+ technical articles at EtherWorld, President of COPE NMAMIT, and mentor at Diya Ghar.",
@@ -145,7 +145,7 @@ const STRUCTURED_DATA = {
         "https://www.linkedin.com/in/ayushnshetty/",
         "https://x.com/ayushshetty",
         "https://ayushetty.me",
-        "https://v2.ayushetty.me",
+        "https://ayushetty.me",
       ],
       knowsAbout: [
         "TypeScript",
@@ -170,13 +170,13 @@ const STRUCTURED_DATA = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://v2.ayushetty.me/#website",
-      url: "https://v2.ayushetty.me",
+      "@id": "https://ayushetty.me/#website",
+      url: "https://ayushetty.me",
       name: "Ayush N Shetty — Craft & Architecture",
       description:
         "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
       publisher: {
-        "@id": "https://v2.ayushetty.me/#person",
+        "@id": "https://ayushetty.me/#person",
       },
       inLanguage: "en-IN",
     },
