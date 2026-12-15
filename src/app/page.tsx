@@ -26,10 +26,32 @@ export default function HomePage() {
   const [shaderTheme, setShaderTheme] = useState<ShaderThemeId>("titanium");
   const [ambientTone, setAmbientTone] = useState<AmbientTone>("night");
   const heroContainerRef = useRef<HTMLDivElement>(null);
+  const heroAnimatedRef = useRef(false);
+
+  const runHeroReveal = useCallback(() => {
+    if (heroAnimatedRef.current || !heroContainerRef.current) return;
+    heroAnimatedRef.current = true;
+
+    const targets = heroContainerRef.current.querySelectorAll(".hero-reveal");
+    if (targets.length === 0) return;
+
+    gsap.fromTo(
+      targets,
+      { y: 38, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.9,
+        stagger: 0.075,
+        ease: "power4.out",
+      }
+    );
+  }, []);
 
   const handlePreloaderComplete = useCallback(() => {
     setPreloaderDone(true);
-  }, []);
+    runHeroReveal();
+  }, [runHeroReveal]);
 
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
@@ -58,26 +80,6 @@ export default function HomePage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    if (!preloaderDone || !heroContainerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".hero-reveal",
-        { y: 42, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.95,
-          stagger: 0.08,
-          ease: "power4.out",
-        }
-      );
-    }, heroContainerRef);
-
-    return () => ctx.revert();
-  }, [preloaderDone]);
-
   const themeCfg = SHADER_THEMES[shaderTheme];
   const isAlabaster = shaderTheme === "alabaster";
   const isDay = ambientTone === "day";
@@ -96,7 +98,12 @@ export default function HomePage() {
 
   return (
     <SmoothScroll>
-      {!preloaderDone && <Preloader onComplete={handlePreloaderComplete} />}
+      {!preloaderDone && (
+        <Preloader
+          onRevealStart={runHeroReveal}
+          onComplete={handlePreloaderComplete}
+        />
+      )}
       <MagneticCursor />
       <TelemetryHud
         activeTheme={shaderTheme}
@@ -142,7 +149,7 @@ export default function HomePage() {
 
           {/* Top Editorial Telemetry Row */}
           <div className="pointer-events-none relative z-10 flex flex-wrap items-start justify-between gap-4">
-            <div className="hero-reveal space-y-2.5">
+            <div className="hero-reveal opacity-0 space-y-2.5">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111114]/75 px-3.5 py-1 backdrop-blur-md">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
@@ -160,7 +167,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="hero-reveal hidden md:flex flex-col items-end font-mono text-[11px] tracking-[0.16em] text-zinc-400">
+            <div className="hero-reveal opacity-0 hidden md:flex flex-col items-end font-mono text-[11px] tracking-[0.16em] text-zinc-400">
               <span className="text-[#F4F1EA]">
                 FINISH :: {themeCfg.label}
               </span>
@@ -172,12 +179,12 @@ export default function HomePage() {
 
           {/* Center-Lower Editorial Kinetic Headline */}
           <div className="pointer-events-none relative z-10 my-auto flex flex-col justify-end pt-10 md:pt-16">
-            <div className="hero-reveal mb-2 flex items-center gap-3 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C] md:mb-3">
+            <div className="hero-reveal opacity-0 mb-2 flex items-center gap-3 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C] md:mb-3">
               <Terminal className="h-3.5 w-3.5" />
               <span>ACT 01 // ARCHITECT PROFILE</span>
             </div>
 
-            <h1 className="hero-reveal select-none leading-[0.84]">
+            <h1 className="hero-reveal opacity-0 select-none leading-[0.84]">
               <span className="block font-display text-[15.5vw] font-extrabold uppercase tracking-[-0.045em] text-[#F4F1EA] drop-shadow-[0_12px_40px_rgba(0,0,0,0.75)] sm:text-[13.5vw] md:text-[10.8vw]">
                 AYUSH
               </span>
@@ -186,14 +193,14 @@ export default function HomePage() {
               </span>
             </h1>
 
-            <p className="hero-reveal mt-4 max-w-2xl font-serif italic text-lg leading-snug text-[#F4F1EA]/90 sm:text-xl md:mt-5 md:text-2xl">
+            <p className="hero-reveal opacity-0 mt-4 max-w-2xl font-serif italic text-lg leading-snug text-[#F4F1EA]/90 sm:text-xl md:mt-5 md:text-2xl">
               Engineering zero-latency AI systems, resilient infrastructure, and tactile web architecture.
             </p>
           </div>
 
           {/* Bottom Bar & Scroll Indicator */}
           <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 border-t border-white/[0.08] pt-4">
-            <div className="hero-reveal pointer-events-none space-y-1 font-mono text-[10px] tracking-[0.18em] text-zinc-400">
+            <div className="hero-reveal opacity-0 pointer-events-none space-y-1 font-mono text-[10px] tracking-[0.18em] text-zinc-400">
               <div className="text-[#F4F1EA]">
                 BASE :: BENGALURU, INDIA (UTC+05:30)
               </div>
@@ -209,13 +216,13 @@ export default function HomePage() {
                 audioEngine.playClickHarmonic();
                 scrollToSection("#act-02");
               }}
-              className="hero-reveal group flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114]/75 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-[#F4F1EA] backdrop-blur-md transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C] cursor-pointer"
+              className="hero-reveal opacity-0 group flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114]/75 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-[#F4F1EA] backdrop-blur-md transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C] cursor-pointer"
             >
               <span>SCROLL TO ENTER</span>
               <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#C89B6E]" />
             </button>
 
-            <div className="hero-reveal flex items-center gap-3 font-mono text-[10px] tracking-[0.18em]">
+            <div className="hero-reveal opacity-0 flex items-center gap-3 font-mono text-[10px] tracking-[0.18em]">
               <a
                 href="https://github.com/AyuShetty"
                 target="_blank"

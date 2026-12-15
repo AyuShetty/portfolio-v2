@@ -116,6 +116,8 @@ const MOSAIC_CELLS: MosaicCell[] = (() => {
 })();
 
 const WAVE_DURATION_MS = 1250;
+const FINISH_RAMP_MS = 180;
+const READINESS_SAFETY_CAP_MS = 3500;
 const HOLD_BEFORE_EXIT_MS = 140;
 const EXIT_DURATION_MS = 420;
 
@@ -164,8 +166,9 @@ export function AboutPreloader({ onComplete }: AboutPreloaderProps) {
     }
 
     if (alreadySeen) {
-      completedRef.current = true;
       const skipRafId = window.requestAnimationFrame(() => {
+        if (completedRef.current) return;
+        completedRef.current = true;
         setPhase("done");
         onCompleteRef.current?.();
       });
@@ -174,20 +177,111 @@ export function AboutPreloader({ onComplete }: AboutPreloaderProps) {
       };
     }
 
+    let cancelled = false;
+    let ready = false;
+    let docComplete = document.readyState === "complete";
+    let fontsComplete = false;
+    let imagesComplete = false;
+
+    const markReadyIfDone = () => {
+      if (docComplete && fontsComplete && imagesComplete) {
+        ready = true;
+      }
+    };
+
+    const onWindowLoad = () => {
+      docComplete = true;
+      markReadyIfDone();
+    };
+
+    if (!docComplete) {
+      window.addEventListener("load", onWindowLoad, { once: true });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready
+        .then(() => {
+          if (cancelled) return;
+          fontsComplete = true;
+          markReadyIfDone();
+        })
+        .catch(() => {
+          if (cancelled) return;
+          fontsComplete = true;
+          markReadyIfDone();
+        });
+    } else {
+      fontsComplete = true;
+      markReadyIfDone();
+    }
+
+    Promise.all(
+      PHOTO_SOURCES.map(
+        (src) =>
+          new Promise<void>((resolve) => {
+            const img = new window.Image();
+            let settled = false;
+            const settle = () => {
+              if (settled) return;
+              settled = true;
+              resolve();
+            };
+            img.onload = settle;
+            img.onerror = settle;
+            img.src = src;
+            if (img.complete) settle();
+          })
+      )
+    ).then(() => {
+      if (cancelled) return;
+      imagesComplete = true;
+      markReadyIfDone();
+    });
+
+    const safetyCapTimer = window.setTimeout(() => {
+      ready = true;
+    }, READINESS_SAFETY_CAP_MS);
+
     let rafId = 0;
     const start = performance.now();
+    let displayedProgress = 0;
+    let finishStart: number | null = null;
+    let finishFrom = 94;
 
     const tick = (now: number) => {
-      if (completedRef.current) return;
+      if (completedRef.current || cancelled) return;
       const elapsed = now - start;
       const t = Math.min(1, elapsed / WAVE_DURATION_MS);
       // Smooth diagonal wave progression across the 1.25s sweep
       const eased = 1 - Math.pow(1 - t, 1.35);
-      const nextProgress = Math.min(100, Math.round(eased * 100));
 
-      setProgress((prev) => (prev === nextProgress ? prev : nextProgress));
+      if (t < 1 || !ready) {
+        // Hold around 94% until document, fonts, and mosaic images are ready (or safety cap expires)
+        const nextProgress = Math.min(94, Math.round(eased * 94));
+        if (nextProgress > displayedProgress) {
+          displayedProgress = nextProgress;
+          setProgress(nextProgress);
+        }
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
 
-      if (t < 1) {
+      if (finishStart === null) {
+        finishStart = now;
+        finishFrom = Math.min(94, displayedProgress);
+      }
+
+      const finishT = Math.min(1, (now - finishStart) / FINISH_RAMP_MS);
+      const nextProgress = Math.min(
+        100,
+        Math.round(finishFrom + (100 - finishFrom) * (1 - Math.pow(1 - finishT, 2)))
+      );
+      if (nextProgress !== displayedProgress) {
+        displayedProgress = nextProgress;
+        setProgress(nextProgress);
+      }
+
+      if (finishT < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         setProgress(100);
@@ -200,7 +294,10 @@ export function AboutPreloader({ onComplete }: AboutPreloaderProps) {
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
+      window.removeEventListener("load", onWindowLoad);
+      window.clearTimeout(safetyCapTimer);
       if (holdTimerRef.current !== null) {
         window.clearTimeout(holdTimerRef.current);
       }

@@ -7,8 +7,13 @@ import { audioEngine } from "@/lib/audio";
 const HOME_PRELOADER_SEEN_KEY = "ayu_home_preloader_seen";
 
 interface PreloaderProps {
+  onRevealStart?: () => void;
   onComplete: () => void;
 }
+
+const BOOT_DURATION_MS = 1400;
+const FINISH_RAMP_MS = 220;
+const READINESS_SAFETY_CAP_MS = 3500;
 
 const TELEMETRY_LINES = [
   "ALLOCATING WEBGL2 STAGE...",
@@ -48,7 +53,7 @@ const ASTROLABE_TICKS = Array.from({ length: 36 }, (_, idx) => {
   };
 });
 
-export function Preloader({ onComplete }: PreloaderProps) {
+export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
   const [progress, setProgress] = useState(0);
   const [phase, setPhase] = useState<"loading" | "ready" | "revealing" | "done">(
     "loading"
@@ -56,7 +61,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const completedRef = useRef(false);
   const autoTimerRef = useRef<number | null>(null);
   const revealTimerRef = useRef<number | null>(null);
+  const onRevealStartRef = useRef(onRevealStart);
   const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onRevealStartRef.current = onRevealStart;
+  }, [onRevealStart]);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -84,6 +94,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
 
     setPhase("revealing");
+    onRevealStartRef.current?.();
     revealTimerRef.current = window.setTimeout(() => {
       setPhase("done");
       onCompleteRef.current();
@@ -101,9 +112,11 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
 
     if (alreadySeen) {
-      completedRef.current = true;
       const skipRafId = window.requestAnimationFrame(() => {
+        if (completedRef.current) return;
+        completedRef.current = true;
         setPhase("done");
+        onRevealStartRef.current?.();
         onCompleteRef.current();
       });
       return () => {
@@ -111,22 +124,93 @@ export function Preloader({ onComplete }: PreloaderProps) {
       };
     }
 
+    let cancelled = false;
+    let ready = false;
+    let docComplete = document.readyState === "complete";
+    let fontsComplete = false;
+
+    const markReadyIfDone = () => {
+      if (docComplete && fontsComplete) {
+        ready = true;
+      }
+    };
+
+    const onWindowLoad = () => {
+      docComplete = true;
+      markReadyIfDone();
+    };
+
+    if (!docComplete) {
+      window.addEventListener("load", onWindowLoad, { once: true });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready
+        .then(() => {
+          if (cancelled) return;
+          fontsComplete = true;
+          markReadyIfDone();
+        })
+        .catch(() => {
+          if (cancelled) return;
+          fontsComplete = true;
+          markReadyIfDone();
+        });
+    } else {
+      fontsComplete = true;
+      markReadyIfDone();
+    }
+
+    const safetyCapTimer = window.setTimeout(() => {
+      ready = true;
+    }, READINESS_SAFETY_CAP_MS);
+
     let rafId = 0;
     const start = performance.now();
-    const duration = 1400;
+    let displayedProgress = 0;
+    let finishStart: number | null = null;
+    let finishFrom = 94;
 
     const tick = (now: number) => {
-      if (completedRef.current) return;
+      if (completedRef.current || cancelled) return;
       const elapsed = now - start;
-      const t = Math.min(1, elapsed / duration);
+      const t = Math.min(1, elapsed / BOOT_DURATION_MS);
       // Fast-out telemetry easing curve
       const eased = 1 - Math.pow(1 - t, 3);
-      const nextVal = Math.min(100, Math.round(eased * 100));
-      setProgress(nextVal);
 
-      if (t < 1) {
+      if (t < 1 || !ready) {
+        // Hold visual progress around 92-96% until both boot sweep and real page/fonts are ready
+        const holdTarget =
+          t < 1
+            ? Math.round(eased * 94)
+            : Math.min(96, 94 + Math.floor((elapsed - BOOT_DURATION_MS) / 700));
+        if (holdTarget > displayedProgress) {
+          displayedProgress = holdTarget;
+          setProgress(holdTarget);
+        }
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      if (finishStart === null) {
+        finishStart = now;
+        finishFrom = Math.max(92, Math.min(96, displayedProgress));
+      }
+
+      const finishT = Math.min(1, (now - finishStart) / FINISH_RAMP_MS);
+      const nextVal = Math.min(
+        100,
+        Math.round(finishFrom + (100 - finishFrom) * (1 - Math.pow(1 - finishT, 2)))
+      );
+      if (nextVal !== displayedProgress) {
+        displayedProgress = nextVal;
+        setProgress(nextVal);
+      }
+
+      if (finishT < 1) {
         rafId = window.requestAnimationFrame(tick);
       } else {
+        setProgress(100);
         setPhase("ready");
         autoTimerRef.current = window.setTimeout(() => {
           triggerReveal(false);
@@ -137,7 +221,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
+      window.removeEventListener("load", onWindowLoad);
+      window.clearTimeout(safetyCapTimer);
       if (autoTimerRef.current !== null) {
         window.clearTimeout(autoTimerRef.current);
       }
