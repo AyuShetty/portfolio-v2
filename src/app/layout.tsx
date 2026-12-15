@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { FilmGrain } from "@/components/FilmGrain";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -201,6 +202,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#09090B] text-[#F4F1EA] font-sans antialiased selection:bg-[#D6B48C] selection:text-[#09090B] overflow-x-hidden">
+        <AnalyticsTracker />
         {children}
         <FilmGrain />
       </body>

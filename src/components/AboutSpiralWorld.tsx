@@ -1765,6 +1765,7 @@ export function AboutSpiralWorld() {
   return (
     <section
       id="act-01"
+      data-analytics-section="about-vortex"
       ref={stageRef}
       onPointerDown={handleStagePointerDown}
       onPointerMove={handleStagePointerMove}

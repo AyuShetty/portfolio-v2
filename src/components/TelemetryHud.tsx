@@ -26,6 +26,7 @@ import {
   type ShaderThemeId,
 } from "@/lib/themes";
 import { audioEngine } from "@/lib/audio";
+import { trackEvent } from "@/lib/analytics";
 import { scrollToSection } from "@/components/SmoothScroll";
 
 interface TelemetryHudProps {
@@ -125,10 +126,12 @@ export function TelemetryHud({
     if (themeId === activeTheme) return;
     onThemeChange(themeId);
     audioEngine.playModeSwitchSweep();
+    trackEvent("shader_mode_switch", { mode: themeId });
   };
 
   const handleToggleSound = () => {
-    audioEngine.toggleMute();
+    const nextMuted = audioEngine.toggleMute();
+    trackEvent("sound_toggle", { enabled: !nextMuted });
   };
 
   const handleJumpAct = (target: string) => {
@@ -268,7 +271,11 @@ export function TelemetryHud({
             onClick={() => {
               audioEngine.playClickHarmonic();
               setCmdOpen(false);
-              setPingOpen((prev) => !prev);
+              const nextOpen = !pingOpen;
+              setPingOpen(nextOpen);
+              if (nextOpen) {
+                trackEvent("ping_modal_open");
+              }
             }}
             aria-label="Open Quick-Connect Modal"
             className="flex items-center gap-1.5 rounded-full border border-[#D6B48C]/45 bg-[#D6B48C]/15 px-3.5 py-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F4F1EA] backdrop-blur-md transition-[transform,border-color,background-color] duration-200 ease-out hover:border-[#D6B48C] hover:bg-[#D6B48C]/25 cursor-pointer will-change-transform"

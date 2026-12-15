@@ -27,6 +27,7 @@ import {
   type ProjectPattern,
 } from "@/data/projects";
 import { audioEngine } from "@/lib/audio";
+import { trackEvent } from "@/lib/analytics";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -819,6 +820,10 @@ export function ProjectVault() {
       const nextIdx = (idx + dir + PROJECTS.length) % PROJECTS.length;
       const nextProj = PROJECTS[nextIdx];
       setSelectedProject(nextProj);
+      trackEvent("case_study_open", {
+        project_id: nextProj.id,
+        project_title: nextProj.title,
+      });
 
       const inFiltered = filteredProjects.findIndex((p) => p.id === nextProj.id);
       if (inFiltered !== -1) {
@@ -1194,6 +1199,10 @@ export function ProjectVault() {
                         if (isActive) {
                           audioEngine.playClickHarmonic();
                           setSelectedProject(project);
+                          trackEvent("case_study_open", {
+                            project_id: project.id,
+                            project_title: project.title,
+                          });
                         } else {
                           rollToIndex(index);
                         }

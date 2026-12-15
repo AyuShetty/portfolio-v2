@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { audioEngine, type VinylMood } from "@/lib/audio";
+import { trackEvent } from "@/lib/analytics";
 
 interface VinylTrack {
   id: VinylMood;
@@ -192,6 +193,7 @@ export function AboutEditorial() {
       audioEngine.startVinylTrack(currentTrack.id);
       playSubtleNeedleClick();
       setIsSpinning(true);
+      trackEvent("vinyl_play", { track: currentTrack.title });
     }
   };
 
@@ -201,6 +203,7 @@ export function AboutEditorial() {
     setIsSpinning(true);
     audioEngine.startVinylTrack(nextTrack.id);
     playSubtleNeedleClick();
+    trackEvent("vinyl_play", { track: nextTrack.title });
   };
 
   return (
@@ -213,6 +216,7 @@ export function AboutEditorial() {
       {/* ACT 02 // OFF THE CLOCK INTERACTIVE PERSONAL BOARD */}
       <section
         id="act-02"
+        data-analytics-section="about-editorial"
         className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 md:py-28"
       >
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -508,6 +512,7 @@ export function AboutEditorial() {
       {/* ACT 03 // PEOPLE & MOMENTS EDITORIAL MAGAZINE SPREAD */}
       <section
         id="act-03"
+        data-analytics-section="about-chapters"
         className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24"
       >
         <div className="mb-14 flex flex-wrap items-end justify-between gap-6 border-t border-white/[0.08] pt-14">
@@ -933,6 +938,7 @@ export function AboutEditorial() {
       {/* ACT 04 // MINIMAL CLOSING FOOTER */}
       <footer
         id="act-04"
+        data-analytics-section="about-footer"
         className="relative border-t border-white/[0.08] bg-[#050608] px-5 py-20 sm:px-8 md:py-24"
       >
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-10 md:flex-row md:items-end">

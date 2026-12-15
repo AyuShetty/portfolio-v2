@@ -19,6 +19,7 @@ import {
   Radio,
 } from "lucide-react";
 import { audioEngine } from "@/lib/audio";
+import { trackEvent } from "@/lib/analytics";
 import { scrollToSection } from "@/components/SmoothScroll";
 
 function getBengaluruClock(): string {
@@ -159,6 +160,7 @@ export function ContactPitWall() {
 
   const handleCopyEmail = async () => {
     audioEngine.playClickHarmonic();
+    trackEvent("email_copy");
     try {
       await navigator.clipboard.writeText("ayush.avarch@gmail.com");
       setCopied(true);
@@ -493,7 +495,10 @@ export function ContactPitWall() {
                 rel="noreferrer"
                 data-cursor="RESUME"
                 onMouseEnter={() => audioEngine.playHoverTick()}
-                onClick={() => audioEngine.playClickHarmonic()}
+                onClick={() => {
+                  audioEngine.playClickHarmonic();
+                  trackEvent("resume_download");
+                }}
                 className="flex items-center gap-2 rounded-full border border-[#C89B6E]/40 bg-[#C89B6E]/10 px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.16em] text-[#F4F1EA] transition-colors hover:border-[#D6B48C] hover:bg-[#D6B48C]/20"
               >
                 <FileText className="h-3.5 w-3.5 text-[#D6B48C]" />

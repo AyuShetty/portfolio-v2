@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Atom, Network, Orbit, RotateCcw, Sparkles, Zap } from "lucide-react";
 import { audioEngine } from "@/lib/audio";
+import { trackEvent } from "@/lib/analytics";
 
 export type SkillDomain =
   | "SYSTEMS & LINUX"
@@ -651,15 +652,14 @@ export function SkillPlayground() {
 
   const handleToggleCluster = () => {
     audioEngine.playClickHarmonic();
-    setClusterMode((prev) => {
-      const next = !prev;
-      if (next) {
-        bodiesRef.current.forEach((b, idx) => {
-          b.vy -= 2.5 + (idx % 3) * 0.8;
-        });
-      }
-      return next;
-    });
+    const nextClustered = !clusterMode;
+    trackEvent("skill_cluster_toggle", { clustered: nextClustered });
+    setClusterMode(nextClustered);
+    if (nextClustered) {
+      bodiesRef.current.forEach((b, idx) => {
+        b.vy -= 2.5 + (idx % 3) * 0.8;
+      });
+    }
   };
 
   const handleToggleGravity = () => {
