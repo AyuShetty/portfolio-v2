@@ -20,6 +20,11 @@ interface SmoothScrollProps {
 
 export function SmoothScroll({ children }: SmoothScrollProps) {
   useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+
     const isTouch =
       window.matchMedia?.("(pointer: coarse)").matches ||
       (window.matchMedia?.("(hover: none)").matches &&
@@ -52,6 +57,12 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       wheelMultiplier: isSafari ? 1.0 : 0.95,
     });
 
+    lenis.scrollTo(0, { immediate: true });
+    const resetRafId = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      lenis.scrollTo(0, { immediate: true });
+    });
+
     lenis.on("scroll", ScrollTrigger.update);
 
     const update = (time: number) => {
@@ -73,6 +84,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     window.addEventListener("ayu:scroll-to", onScrollTo);
 
     return () => {
+      window.cancelAnimationFrame(resetRafId);
       window.removeEventListener("ayu:scroll-to", onScrollTo);
       gsap.ticker.remove(update);
       lenis.destroy();
