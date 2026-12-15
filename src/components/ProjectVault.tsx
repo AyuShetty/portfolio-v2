@@ -9,6 +9,7 @@ import {
 } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowLeft,
@@ -18,6 +19,8 @@ import {
   Cpu,
   ExternalLink,
   FolderGit2,
+  LayoutGrid,
+  Orbit,
   X,
 } from "lucide-react";
 import {
@@ -180,6 +183,124 @@ function ProceduralShaderPreview({
             }
           }
         }
+        for (let i = 0; i < pts.length; i++) {
+          ctx.beginPath();
+          ctx.arc(pts[i].x, pts[i].y, i % 3 === 0 ? 3.2 : 2, 0, Math.PI * 2);
+          ctx.fillStyle =
+            i % 2 === 0
+              ? `rgba(${r1}, ${g1}, ${b1}, 0.85)`
+              : `rgba(${r2}, ${g2}, ${b2}, 0.75)`;
+          ctx.fill();
+        }
+      } else if (pattern === "neural-cards") {
+        const layers = [3, 4, 3];
+        const nodes: { x: number; y: number }[][] = [];
+        layers.forEach((count, li) => {
+          const col: { x: number; y: number }[] = [];
+          const lx = w * (0.2 + (li / (layers.length - 1)) * 0.6);
+          for (let ni = 0; ni < count; ni++) {
+            const ly =
+              h * ((ni + 1) / (count + 1)) + Math.sin(t * 1.3 + li + ni) * 6;
+            col.push({ x: lx, y: ly });
+          }
+          nodes.push(col);
+        });
+        for (let l = 0; l < nodes.length - 1; l++) {
+          for (const a of nodes[l]) {
+            for (const b of nodes[l + 1]) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, 0.24)`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        nodes.flat().forEach((n, idx) => {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle =
+            idx % 2 === 0
+              ? `rgba(${r1}, ${g1}, ${b1}, 0.85)`
+              : `rgba(${r2}, ${g2}, ${b2}, 0.75)`;
+          ctx.fill();
+        });
+      } else if (pattern === "chassis-wire") {
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, 0.35)`;
+        ctx.lineWidth = 1.2;
+        for (let i = -2; i <= 2; i++) {
+          const offset = Math.sin(t * 0.9 + i * 0.6) * 8;
+          ctx.strokeRect(
+            cx - w * (0.32 - Math.abs(i) * 0.04) + offset,
+            cy - h * (0.24 - Math.abs(i) * 0.03),
+            w * (0.64 - Math.abs(i) * 0.08),
+            h * (0.48 - Math.abs(i) * 0.06)
+          );
+        }
+        ctx.beginPath();
+        ctx.moveTo(w * 0.12, cy);
+        ctx.lineTo(w * 0.88, cy);
+        ctx.strokeStyle = `rgba(${r2}, ${g2}, ${b2}, 0.32)`;
+        ctx.stroke();
+      } else if (pattern === "civic-topo") {
+        ctx.lineWidth = 1.1;
+        for (let i = 1; i <= 6; i++) {
+          ctx.beginPath();
+          for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.2) {
+            const rx = w * 0.07 * i + Math.sin(a * 3 + t + i) * 6;
+            const ry = h * 0.055 * i + Math.cos(a * 2 - t + i) * 5;
+            const px = w * 0.5 + Math.cos(a) * rx;
+            const py = h * 0.5 + Math.sin(a) * ry;
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle =
+            i % 2 === 0
+              ? `rgba(${r1}, ${g1}, ${b1}, 0.36)`
+              : `rgba(${r2}, ${g2}, ${b2}, 0.25)`;
+          ctx.stroke();
+        }
+      } else if (pattern === "citation-prism") {
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        for (let k = 0; k < 5; k++) {
+          const ang = t * 0.35 + (k * Math.PI) / 5;
+          const rad = Math.min(w, h) * 0.32;
+          ctx.beginPath();
+          for (let s = 0; s <= 3; s++) {
+            const a = ang + (s * Math.PI * 2) / 3;
+            const px = cx + Math.cos(a) * rad;
+            const py = cy + Math.sin(a) * rad;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle =
+            k % 2 === 0
+              ? `rgba(${r1}, ${g1}, ${b1}, 0.38)`
+              : `rgba(${r2}, ${g2}, ${b2}, 0.24)`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      } else if (pattern === "x402-pulse") {
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const maxR = Math.min(w, h) * 0.45;
+        for (let i = 0; i < 4; i++) {
+          const phase = ((t * 0.45 + i * 0.25) % 1);
+          const rad = phase * maxR;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${r1}, ${g1}, ${b1}, ${(1 - phase) * 0.55})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r2}, ${g2}, ${b2}, 0.9)`;
+        ctx.fill();
       } else {
         const cx = w * 0.5;
         const cy = h * 0.5;
@@ -336,6 +457,8 @@ export function ProjectVault() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedProject, setSelectedProject] =
     useState<ProjectArtifact | null>(null);
+  const [viewMode, setViewMode] = useState<"corridor" | "grid">("corridor");
+  const [activeArchStep, setActiveArchStep] = useState<number | null>(null);
   const [tunnelRadius, setTunnelRadius] = useState(285);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -343,10 +466,58 @@ export function ProjectVault() {
   const stageRef = useRef<HTMLDivElement>(null);
   const lookPivotRef = useRef<HTMLDivElement>(null);
   const corridorPivotRef = useRef<HTMLDivElement>(null);
+  const cardsPivotRef = useRef<HTMLDivElement>(null);
   const telemetryReadoutRef = useRef<HTMLSpanElement>(null);
+  const drawerCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const lastFocusedElRef = useRef<HTMLElement | null>(null);
+  const archBulletRefs = useRef<Record<number, HTMLLIElement | null>>({});
   const mountRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const slabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const plinthRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  // Respect user's reduced-motion preference by defaulting to flat grid
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const rafId = window.requestAnimationFrame(() => {
+      if (mq.matches) setViewMode("grid");
+    });
+    const onChange = (e: MediaQueryListEvent) => {
+      setViewMode(e.matches ? "grid" : "corridor");
+    };
+    mq.addEventListener("change", onChange);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      mq.removeEventListener("change", onChange);
+    };
+  }, []);
+
+  const openCaseStudy = useCallback((project: ProjectArtifact) => {
+    lastFocusedElRef.current = document.activeElement as HTMLElement | null;
+    setActiveArchStep(null);
+    setSelectedProject(project);
+    trackEvent("case_study_open", {
+      project_id: project.id,
+      project_title: project.title,
+    });
+  }, []);
+
+  const closeCaseStudy = useCallback(() => {
+    setSelectedProject(null);
+    setActiveArchStep(null);
+    window.requestAnimationFrame(() => {
+      lastFocusedElRef.current?.focus();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (selectedProject) {
+      const raf = window.requestAnimationFrame(() => {
+        drawerCloseBtnRef.current?.focus();
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, [selectedProject]);
 
   const filteredProjects = useMemo(() => {
     if (filter === "ALL") return PROJECTS;
@@ -410,7 +581,7 @@ export function ProjectVault() {
     const updateRadius = () => {
       const rect = stage.getBoundingClientRect();
       const nextR = Math.min(
-        295,
+        380,
         Math.max(190, Math.round(Math.min(rect.width * 0.34, rect.height * 0.44)))
       );
       setTunnelRadius((prev) => (prev === nextR ? prev : nextR));
@@ -482,6 +653,12 @@ export function ProjectVault() {
           ? `${cam.rollZ}deg`
           : `${cam.rollZ.toFixed(2)}deg`;
         corridorPivotRef.current.style.transform = `rotateZ(${rollStr}) translate3d(0px, 0px, ${cam.z.toFixed(
+          2
+        )}px)`;
+      }
+
+      if (cardsPivotRef.current) {
+        cardsPivotRef.current.style.transform = `translate3d(0px, 0px, ${cam.z.toFixed(
           2
         )}px)`;
       }
@@ -565,10 +742,15 @@ export function ProjectVault() {
     };
   }, []);
 
-  // Continuous GSAP ScrollTrigger Pin & Scrub (Desktop >= 768px)
+  // Continuous GSAP ScrollTrigger Pin & Scrub (Desktop >= 768px, Corridor mode only)
   useEffect(() => {
     const viewport = pinViewportRef.current;
-    if (!viewport) return;
+    if (!viewport || viewMode !== "corridor") {
+      isScrollDrivenRef.current = false;
+      scrollTriggerRef.current = null;
+      ScrollTrigger.refresh();
+      return;
+    }
 
     const len = filteredProjects.length;
     const maxIdx = Math.max(0, len - 1);
@@ -586,6 +768,15 @@ export function ProjectVault() {
         end: () => `+=${scrollDistance}`,
         pin: true,
         scrub: true,
+        snap:
+          len > 1
+            ? {
+                snapTo: 1 / (len - 1),
+                duration: { min: 0.16, max: 0.38 },
+                delay: 0.08,
+                ease: "power2.out",
+              }
+            : undefined,
         anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -635,7 +826,7 @@ export function ProjectVault() {
       isScrollDrivenRef.current = false;
       scrollTriggerRef.current = null;
     };
-  }, [filteredProjects.length, filter]);
+  }, [filteredProjects.length, filter, viewMode]);
 
   const rollToIndex = useCallback(
     (nextIndex: number) => {
@@ -783,35 +974,6 @@ export function ProjectVault() {
     }
   }, []);
 
-  // Keyboard Navigation: Esc closes drawer; Left/Right arrows roll corridor when hovering/focused
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (selectedProject) {
-        if (e.key === "Escape") {
-          audioEngine.playClickHarmonic();
-          setSelectedProject(null);
-        }
-        return;
-      }
-
-      const activeEl = document.activeElement;
-      const isFocusedInSection =
-        Boolean(sectionRef.current && activeEl && sectionRef.current.contains(activeEl));
-      if (!isHoveringStageRef.current && !isFocusedInSection) return;
-
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        handleStepCorridor(1);
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        handleStepCorridor(-1);
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedProject, handleStepCorridor]);
-
   const handleStepDrawer = useCallback(
     (dir: -1 | 1) => {
       if (!selectedProject) return;
@@ -819,6 +981,7 @@ export function ProjectVault() {
       const idx = PROJECTS.findIndex((p) => p.id === selectedProject.id);
       const nextIdx = (idx + dir + PROJECTS.length) % PROJECTS.length;
       const nextProj = PROJECTS[nextIdx];
+      setActiveArchStep(null);
       setSelectedProject(nextProj);
       trackEvent("case_study_open", {
         project_id: nextProj.id,
@@ -841,6 +1004,43 @@ export function ProjectVault() {
     [selectedProject, filteredProjects]
   );
 
+  // Keyboard Navigation: Esc closes drawer, Left/Right steps drawer or rolls corridor
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (selectedProject) {
+        if (e.key === "Escape") {
+          audioEngine.playClickHarmonic();
+          closeCaseStudy();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          handleStepDrawer(1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          handleStepDrawer(-1);
+        }
+        return;
+      }
+
+      if (viewMode !== "corridor") return;
+
+      const activeEl = document.activeElement;
+      const isFocusedInSection =
+        Boolean(sectionRef.current && activeEl && sectionRef.current.contains(activeEl));
+      if (!isHoveringStageRef.current && !isFocusedInSection) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleStepCorridor(1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleStepCorridor(-1);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedProject, viewMode, handleStepCorridor, handleStepDrawer, closeCaseStudy]);
+
   const activeProject = filteredProjects[safeActiveIdx] ?? filteredProjects[0];
   const activeSurface = SURFACE_LABELS[safeActiveIdx % 4];
 
@@ -853,8 +1053,8 @@ export function ProjectVault() {
   const tunnelMidZ = (tunnelFrontZ + tunnelBackZ) / 2;
 
   const ribCount = Math.ceil((Math.max(filteredProjects.length, 4) * STEP_Z + 840) / 280);
-  const slabWidth = Math.min(476, Math.round(R * 1.62));
-  const slabHeight = Math.min(312, Math.max(255, Math.round(R * 1.14)));
+  const slabWidth = Math.min(540, Math.round(R * 1.58));
+  const slabHeight = Math.min(340, Math.max(255, Math.round(R * 1.08)));
   const slabCenterY = Math.round(R * 0.13);
   const plinthHeight = Math.max(24, R - (slabCenterY + slabHeight / 2));
 
@@ -866,7 +1066,9 @@ export function ProjectVault() {
     >
       <div
         ref={pinViewportRef}
-        className="relative flex w-full flex-col justify-between px-5 py-20 md:h-screen md:px-10 md:pb-6 md:pt-24"
+        className={`relative flex w-full flex-col justify-between px-5 py-20 md:px-10 md:pb-6 md:pt-24 ${
+          viewMode === "corridor" ? "md:h-screen" : "min-h-screen"
+        }`}
       >
         <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col justify-between">
           {/* Section Header + Corridor Orientation HUD & Category Filters */}
@@ -891,19 +1093,61 @@ export function ProjectVault() {
 
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
               {/* Corridor Orientation Telemetry Pill */}
-              <div className="flex flex-wrap items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114] px-3.5 py-1.5">
-                <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#D6B48C]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#C89B6E]" />
-                  <span>{activeSurface}</span>
-                </span>
-                <span className="text-zinc-700">|</span>
-                <span
-                  ref={telemetryReadoutRef}
-                  data-corridor-telemetry="true"
-                  className="font-mono text-[10px] tracking-[0.14em] text-zinc-400 tabular-nums"
+              {viewMode === "corridor" && (
+                <div className="flex flex-wrap items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#111114] px-3.5 py-1.5">
+                  <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#D6B48C]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C89B6E]" />
+                    <span>{activeSurface}</span>
+                  </span>
+                  <span className="text-zinc-700">|</span>
+                  <span
+                    ref={telemetryReadoutRef}
+                    data-corridor-telemetry="true"
+                    className="font-mono text-[10px] tracking-[0.14em] text-zinc-400 tabular-nums"
+                  >
+                    ROLL:0° // Z:0PX
+                  </span>
+                </div>
+              )}
+
+              {/* View Mode Toggle: 3D Corridor vs Flat Grid */}
+              <div
+                className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#111114] p-1"
+                role="group"
+                aria-label="Vault view mode"
+              >
+                <button
+                  type="button"
+                  data-cursor="MODE"
+                  onClick={() => {
+                    audioEngine.playClickHarmonic();
+                    setViewMode("corridor");
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.14em] transition-colors cursor-pointer ${
+                    viewMode === "corridor"
+                      ? "bg-[#C89B6E] font-bold text-[#09090B]"
+                      : "text-zinc-400 hover:text-[#F4F1EA]"
+                  }`}
                 >
-                  ROLL:0° // Z:0PX
-                </span>
+                  <Orbit className="h-3 w-3" />
+                  <span>3D</span>
+                </button>
+                <button
+                  type="button"
+                  data-cursor="MODE"
+                  onClick={() => {
+                    audioEngine.playClickHarmonic();
+                    setViewMode("grid");
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.14em] transition-colors cursor-pointer ${
+                    viewMode === "grid"
+                      ? "bg-[#C89B6E] font-bold text-[#09090B]"
+                      : "text-zinc-400 hover:text-[#F4F1EA]"
+                  }`}
+                >
+                  <LayoutGrid className="h-3 w-3" />
+                  <span>GRID</span>
+                </button>
               </div>
 
               {/* Category Filters */}
@@ -935,50 +1179,137 @@ export function ProjectVault() {
             </div>
           </div>
 
-          {/* 3D Non-Euclidean Rotating Architectural Corridor Viewport */}
-          <div
-            ref={stageRef}
-            tabIndex={0}
-            aria-label="Inception Corridor 3D Project Vault"
-            onPointerEnter={() => {
-              isHoveringStageRef.current = true;
-            }}
-            onPointerDown={handleStagePointerDown}
-            onPointerMove={handleStagePointerMove}
-            onPointerUp={finishStageDrag}
-            onPointerCancel={finishStageDrag}
-            onPointerLeave={handleStagePointerLeave}
-            style={{
-              perspective: "1100px",
-              WebkitPerspective: "1100px",
-              perspectiveOrigin: "50% 50%",
-              touchAction: "pan-y",
-            }}
-            className="relative mt-6 h-[500px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#09090B] select-none focus:outline-none focus-visible:border-[#C89B6E]/60 sm:h-[560px] md:mt-4 md:h-auto md:min-h-[380px] md:flex-1"
-          >
-            {/* Ambient Tunnel Depth Vignette (outside preserve-3d, zero backdrop-blur) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 50%, transparent 32%, rgba(9, 9, 11, 0.58) 78%, rgba(9, 9, 11, 0.94) 100%)",
-              }}
-            />
-
-            {/* Top Calibration HUD Overlay */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-4 z-20 flex items-center justify-between font-mono text-[9px] tracking-[0.22em] text-zinc-500"
-            >
-              <span>
-                INCEPTION CORRIDOR // BAY {activeProject?.index ?? "01"} OF{" "}
-                {String(filteredProjects.length).padStart(2, "0")}
-              </span>
-              <span className="hidden sm:inline text-[#C89B6E]/80">
-                SCROLL, DRAG OR ARROWS TO ROLL 90°
-              </span>
+          {/* Flat Grid Fallback / Reduced-Motion View */}
+          {viewMode === "grid" ? (
+            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+              {filteredProjects.map((project) => (
+                <article
+                  key={project.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0E0E12] transition-colors hover:border-[#C89B6E]/65"
+                >
+                  <div className="relative h-48 w-full overflow-hidden border-b border-white/[0.08]">
+                    <ProjectVisualPreview project={project} active />
+                    <div className="pointer-events-none absolute inset-x-4 top-3 flex items-center justify-between font-mono text-[9px] tracking-[0.2em]">
+                      <span className="rounded border border-[#C89B6E]/35 bg-[#09090B]/90 px-2 py-0.5 text-[#D6B48C]">
+                        {`${project.index} // ${project.year}`}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {project.liveUrl && (
+                          <span className="inline-flex items-center gap-1 rounded border border-emerald-400/35 bg-[#09090B]/90 px-2 py-0.5 text-emerald-300">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                            LIVE
+                          </span>
+                        )}
+                        <span className="rounded border border-white/10 bg-[#09090B]/90 px-2 py-0.5 text-zinc-300">
+                          {project.categoryGroup}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="font-mono text-[9px] tracking-[0.18em] text-zinc-400">
+                        {project.category}
+                      </div>
+                      <h3 className="mt-1 font-display text-xl font-extrabold uppercase tracking-tight text-[#F4F1EA]">
+                        {project.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                        {project.tagline}
+                      </p>
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {project.metrics[0] && (
+                          <span className="rounded-full border border-[#C89B6E]/35 bg-[#161310] px-2.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.12em] text-[#D6B48C]">
+                            {project.metrics[0].value}
+                          </span>
+                        )}
+                        {project.stack.slice(0, 3).map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-full border border-white/10 bg-[#141418] px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-zinc-300"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/projects/${project.id}`}
+                          data-cursor="OPEN"
+                          onClick={() => audioEngine.playClickHarmonic()}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#141418] px-3 py-1 font-mono text-[9px] tracking-[0.16em] text-zinc-200 transition-colors hover:border-[#C89B6E] hover:text-[#D6B48C]"
+                        >
+                          <span>PAGE</span>
+                          <ArrowUpRight className="h-3 w-3" />
+                        </Link>
+                        <button
+                          type="button"
+                          data-cursor="OPEN"
+                          onClick={() => {
+                            audioEngine.playClickHarmonic();
+                            openCaseStudy(project);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#C89B6E] px-3 py-1 font-mono text-[9px] font-bold tracking-[0.16em] text-[#09090B] transition-colors hover:bg-[#E4E4E7] cursor-pointer"
+                        >
+                          <span>CASE STUDY →</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
+          ) : (
+            /* 3D Non-Euclidean Rotating Architectural Corridor Viewport */
+            <div
+              ref={stageRef}
+              tabIndex={0}
+              aria-label="Inception Corridor 3D Project Vault"
+              onPointerEnter={() => {
+                isHoveringStageRef.current = true;
+              }}
+              onPointerDown={handleStagePointerDown}
+              onPointerMove={handleStagePointerMove}
+              onPointerUp={finishStageDrag}
+              onPointerCancel={finishStageDrag}
+              onPointerLeave={handleStagePointerLeave}
+              style={{
+                perspective: "1100px",
+                WebkitPerspective: "1100px",
+                perspectiveOrigin: "50% 50%",
+                touchAction: "pan-y",
+              }}
+              className="relative mt-6 h-[500px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#09090B] select-none focus:outline-none focus-visible:border-[#C89B6E]/60 sm:h-[560px] md:mt-4 md:h-auto md:min-h-[380px] md:flex-1"
+            >
+              {/* Ambient Tunnel Depth Vignette + Active Bay Accent Glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
+                style={{
+                  background: `radial-gradient(circle at 50% 58%, ${
+                    activeProject?.accentColor ?? "#C89B6E"
+                  }14 0%, transparent 42%), radial-gradient(circle at 50% 50%, transparent 32%, rgba(9, 9, 11, 0.58) 78%, rgba(9, 9, 11, 0.94) 100%)`,
+                }}
+              />
+
+              {/* Top Calibration HUD Overlay */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-6 top-4 z-20 flex items-center justify-between font-mono text-[9px] tracking-[0.22em] text-zinc-500"
+              >
+                <span>
+                  INCEPTION CORRIDOR // BAY {activeProject?.index ?? "01"} OF{" "}
+                  {String(filteredProjects.length).padStart(2, "0")}
+                </span>
+                <span className="sm:hidden text-[#C89B6E]/80">
+                  SWIPE OR TAP CONTROLS
+                </span>
+                <span className="hidden sm:inline text-[#C89B6E]/80">
+                  SCROLL, DRAG OR ARROWS TO ROLL 90°
+                </span>
+              </div>
 
             {/* 3D Look-Around Pivot (centered at viewer focus) */}
             <div
@@ -1112,10 +1443,26 @@ export function ProjectVault() {
                 }}
               />
 
-              {/* Project Slabs Mounted Sequentially Along the 4 Rotating Tunnel Surfaces */}
+              {/* Project Slabs Mounted Upright Along Corridor Z-Axis (only surrounding tunnel rotates) */}
+            </div>
+
+            <div
+              ref={cardsPivotRef}
+              data-cards-pivot="true"
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                width: 0,
+                height: 0,
+                transformStyle: "preserve-3d",
+                WebkitTransformStyle: "preserve-3d",
+                willChange: "transform",
+                transform: "translate3d(0px, 0px, 0px)",
+              }}
+            >
               {filteredProjects.map((project, index) => {
                 const isActive = index === safeActiveIdx;
-                const wallAngle = index * 90;
                 const slotZ = -(BASE_Z + index * STEP_Z);
                 const surfaceTag = SURFACE_LABELS[index % 4];
 
@@ -1135,7 +1482,7 @@ export function ProjectVault() {
                       height: 0,
                       transformStyle: "preserve-3d",
                       WebkitTransformStyle: "preserve-3d",
-                      transform: `translate3d(0px, 0px, ${slotZ}px) rotateZ(${wallAngle}deg)`,
+                      transform: `translate3d(0px, 0px, ${slotZ}px)`,
                       zIndex: isActive ? 100 : Math.max(1, 50 - index),
                     }}
                   >
@@ -1198,11 +1545,7 @@ export function ProjectVault() {
                         }
                         if (isActive) {
                           audioEngine.playClickHarmonic();
-                          setSelectedProject(project);
-                          trackEvent("case_study_open", {
-                            project_id: project.id,
-                            project_title: project.title,
-                          });
+                          openCaseStudy(project);
                         } else {
                           rollToIndex(index);
                         }
@@ -1243,9 +1586,17 @@ export function ProjectVault() {
                           <span className="rounded bg-[#09090B]/90 px-2 py-0.5 text-[#D6B48C] border border-[#C89B6E]/35">
                             {`${project.index} // ${project.year}`}
                           </span>
-                          <span className="rounded bg-[#09090B]/90 px-2 py-0.5 text-zinc-300 border border-white/10">
-                            {project.categoryGroup}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            {project.liveUrl && (
+                              <span className="inline-flex items-center gap-1 rounded border border-emerald-400/35 bg-[#09090B]/90 px-2 py-0.5 text-emerald-300">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                                LIVE
+                              </span>
+                            )}
+                            <span className="rounded bg-[#09090B]/90 px-2 py-0.5 text-zinc-300 border border-white/10">
+                              {project.categoryGroup}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
@@ -1265,7 +1616,12 @@ export function ProjectVault() {
 
                         <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-2.5">
                           <div className="flex flex-wrap items-center gap-1.5 overflow-hidden">
-                            {project.stack.slice(0, 3).map((tech) => (
+                            {isActive && project.metrics[0] && (
+                              <span className="rounded-full border border-[#C89B6E]/40 bg-[#181410] px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.1em] text-[#D6B48C]">
+                                {project.metrics[0].value}
+                              </span>
+                            )}
+                            {project.stack.slice(0, isActive ? 2 : 3).map((tech) => (
                               <span
                                 key={tech}
                                 className="rounded-full border border-white/10 bg-[#141418] px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-zinc-300"
@@ -1295,8 +1651,10 @@ export function ProjectVault() {
             </div>
           </div>
         </div>
+          )}
 
         {/* Intuitive Corridor Controls: PREV / Direct Project Rail (01–08) / NEXT */}
+        {viewMode === "corridor" && (
         <div
           data-corridor-control="true"
           className="mt-5 flex shrink-0 flex-col items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#111114] px-4 py-3 sm:flex-row sm:px-5 md:mt-4"
@@ -1363,6 +1721,7 @@ export function ProjectVault() {
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
+        )}
         </div>
       </div>
 
@@ -1372,7 +1731,7 @@ export function ProjectVault() {
           className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-md"
           onClick={() => {
             audioEngine.playClickHarmonic();
-            setSelectedProject(null);
+            closeCaseStudy();
           }}
         >
           <aside
@@ -1399,7 +1758,44 @@ export function ProjectVault() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedProject.liveUrl && (
+                  <a
+                    href={selectedProject.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="OPEN"
+                    onClick={() => audioEngine.playClickHarmonic()}
+                    aria-label="Open live deployment"
+                    className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-emerald-300 transition-colors hover:bg-emerald-500/20"
+                  >
+                    <ExternalLink className="h-3 w-3" />
+                    <span>LIVE</span>
+                  </a>
+                )}
+                {selectedProject.repoUrl && (
+                  <a
+                    href={selectedProject.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="OPEN"
+                    onClick={() => audioEngine.playClickHarmonic()}
+                    aria-label="Open source repository"
+                    className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[10px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#C89B6E] hover:text-[#D6B48C]"
+                  >
+                    <FolderGit2 className="h-3 w-3" />
+                    <span>REPO</span>
+                  </a>
+                )}
+                <Link
+                  href={`/projects/${selectedProject.id}`}
+                  data-cursor="OPEN"
+                  onClick={() => audioEngine.playClickHarmonic()}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#C89B6E]/45 bg-[#191511] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#D6B48C] transition-colors hover:bg-[#C89B6E] hover:text-[#09090B]"
+                >
+                  <span>FULL PAGE</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
                 <button
                   type="button"
                   data-cursor="PREV"
@@ -1419,11 +1815,12 @@ export function ProjectVault() {
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
+                  ref={drawerCloseBtnRef}
                   type="button"
                   data-cursor="CLOSE"
                   onClick={() => {
                     audioEngine.playClickHarmonic();
-                    setSelectedProject(null);
+                    closeCaseStudy();
                   }}
                   className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-[10px] tracking-[0.16em] text-zinc-200 transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C] cursor-pointer"
                 >
@@ -1486,8 +1883,21 @@ export function ProjectVault() {
                     key={`${selectedProject.id}-flow-${idx}`}
                     className="flex flex-1 flex-col items-center sm:flex-row sm:items-center"
                   >
-                    <div
-                      className="w-full flex-1 rounded-lg border border-white/10 bg-[#111114] px-3 py-2 transition-colors hover:border-[#C89B6E]/55"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        audioEngine.playClickHarmonic();
+                        setActiveArchStep(idx);
+                        archBulletRefs.current[idx]?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "nearest",
+                        });
+                      }}
+                      className={`w-full flex-1 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer ${
+                        activeArchStep === idx
+                          ? "border-[#C89B6E] bg-[#1A1612]"
+                          : "border-white/10 bg-[#111114] hover:border-[#C89B6E]/55"
+                      }`}
                       style={{
                         boxShadow: "inset 0 1px 0 rgba(214, 180, 140, 0.08)",
                       }}
@@ -1499,7 +1909,7 @@ export function ProjectVault() {
                       <div className="mt-1 truncate text-[10.5px] font-semibold tracking-[0.04em] text-[#F4F1EA]">
                         {node}
                       </div>
-                    </div>
+                    </button>
 
                     {idx < selectedProject.archFlow.length - 1 && (
                       <>
@@ -1588,7 +1998,14 @@ export function ProjectVault() {
                   {selectedProject.architecture.map((point, idx) => (
                     <li
                       key={point}
-                      className="flex items-start gap-3 rounded-xl border border-white/8 bg-white/[0.02] p-3.5 text-sm leading-relaxed text-zinc-300"
+                      ref={(el) => {
+                        archBulletRefs.current[idx] = el;
+                      }}
+                      className={`flex items-start gap-3 rounded-xl border p-3.5 text-sm leading-relaxed text-zinc-300 transition-colors ${
+                        activeArchStep === idx
+                          ? "border-[#C89B6E]/70 bg-[#181410]"
+                          : "border-white/8 bg-white/[0.02]"
+                      }`}
                     >
                       <span
                         className="mt-0.5 font-mono text-[10px] font-bold tracking-[0.14em]"

@@ -40,7 +40,7 @@ const ACT_ROUTES = [
   { id: "#act-01", code: "01", label: "LIQUID TITANIUM HERO" },
   { id: "#act-02", code: "02", label: "CRAFT & OBSESSION" },
   { id: "#act-03", code: "03", label: "PROJECT VAULT" },
-  { id: "#act-04", code: "04", label: "3D DOME GALLERY" },
+  { id: "#act-04", code: "04", label: "ATELIER TERMINAL" },
   { id: "#act-05", code: "05", label: "PHYSICS SKILL ARENA" },
   { id: "#act-06", code: "06", label: "CONTACT ATELIER" },
 ];

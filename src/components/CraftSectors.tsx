@@ -73,7 +73,7 @@ const CHAPTERS: ObsessionChapter[] = [
         detail: "AirGesture MediaPipe touchless hand tracking and Facial-Keygen real-time geometric key derivation.",
       },
       {
-        label: "OINKYMD HEALTHCARE AI",
+        label: "CUSTOMISED AI TUTORS",
         detail: "Textbook-grounded 3rd-year MBBS (RGUHS CBME) adaptive study companion with Postgres and Telegram sync.",
       },
     ],

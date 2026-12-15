@@ -10,7 +10,7 @@ import { TelemetryHud } from "@/components/TelemetryHud";
 import { HeroCanvas } from "@/components/HeroCanvas";
 import { CraftSectors } from "@/components/CraftSectors";
 import { ProjectVault } from "@/components/ProjectVault";
-import { DomeGallery } from "@/components/DomeGallery";
+import { AtelierTerminal } from "@/components/AtelierTerminal";
 import { SkillPlayground } from "@/components/SkillPlayground";
 import { ContactPitWall } from "@/components/ContactPitWall";
 import {
@@ -268,8 +268,8 @@ export default function HomePage() {
         {/* ACT 03 // VELOCITY-WARPED PROJECT VAULT & CASE STUDY DRAWER */}
         <ProjectVault />
 
-        {/* ACT 04 // INTERACTIVE 3D SPHERICAL DOME GALLERY */}
-        <DomeGallery />
+        {/* ACT 04 // INTERACTIVE ATELIER SYSTEMS TERMINAL */}
+        <AtelierTerminal />
 
         {/* ACT 05 // INTERACTIVE PHYSICS SKILL ARENA */}
         <SkillPlayground />

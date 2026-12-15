@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { audioEngine, type VinylMood } from "@/lib/audio";
 import { trackEvent } from "@/lib/analytics";
+import { ScrollNextPortal } from "@/components/ScrollNextPortal";
 
 interface VinylTrack {
   id: VinylMood;
@@ -993,16 +994,37 @@ export function AboutEditorial() {
             </div>
           </div>
 
-          <Link
-            href="/"
-            data-cursor="HOME"
-            onMouseEnter={() => audioEngine.playHoverTick()}
-            onClick={() => audioEngine.playClickHarmonic()}
-            className="group inline-flex items-center gap-3 rounded-full border border-[#D6B48C]/55 bg-[#D6B48C]/10 px-6 py-3.5 font-mono text-xs font-semibold tracking-[0.2em] text-[#F4F1EA] shadow-[0_16px_44px_rgba(200,155,110,0.16)] transition-all hover:bg-[#D6B48C] hover:text-[#09090B]"
-          >
-            <span>BACK TO MAIN WORLD → /</span>
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/"
+              data-cursor="HOME"
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              onClick={() => audioEngine.playClickHarmonic()}
+              className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[#0C0E14] px-5 py-3.5 font-mono text-xs tracking-[0.18em] text-zinc-300 transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C]"
+            >
+              <span>MAIN WORLD</span>
+            </Link>
+            <Link
+              href="/projects"
+              data-cursor="NEXT"
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              onClick={() => audioEngine.playClickHarmonic()}
+              className="group inline-flex items-center gap-3 rounded-full border border-[#D6B48C]/55 bg-[#D6B48C]/10 px-6 py-3.5 font-mono text-xs font-semibold tracking-[0.2em] text-[#F4F1EA] shadow-[0_16px_44px_rgba(200,155,110,0.16)] transition-all hover:bg-[#D6B48C] hover:text-[#09090B]"
+            >
+              <span>NEXT // PROJECTS SHOWCASE</span>
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-12 max-w-7xl border-t border-white/[0.08] pt-8">
+          <ScrollNextPortal
+            href="/projects"
+            eyebrow="NEXT CHAPTER // PROJECTS SHOWCASE"
+            title="Shipped Artifacts & Active Builds"
+            subtitle="Explore interactive engineering case studies from Job Apply Pilot and Facial-Keygen to Avarch LLC, AgenTip, CityOS, and TraceGrid."
+            ctaLabel="ENTER SHOWCASE"
+          />
         </div>
       </footer>
 

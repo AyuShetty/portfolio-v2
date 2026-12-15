@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s | Ayush N Shetty",
   },
   description:
-    "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Built EIPsInsight v2.0 (ETH ESP-backed) at Avarch LLC, Sankalpa civic tracker, OinkyMD, DieCast HotWheels Market, AirGesture, Facial-Keygen, AgenTip, and InterTalk Local AI.",
+    "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Built EIPsInsight v2.0 (ETH ESP-backed) at Avarch LLC, Job Apply Pilot, Facial-Keygen, Customised AI Tutors, DieCast HotWheels Market, AirGesture, AgenTip, and InterTalk Local AI.",
   keywords: [
     "Ayush N Shetty",
     "Ayush Shetty",
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Ayush N Shetty — Craft & Architecture",
     description:
-      "Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Interactive WebGL portfolio featuring EIPsInsight v2.0, Sankalpa, OinkyMD, DieCast Market, AirGesture, Facial-Keygen, AgenTip, and InterTalk.",
+      "Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Interactive WebGL portfolio featuring Job Apply Pilot, Facial-Keygen, Avarch LLC, AirGesture, AgenTip, Customised AI Tutors, and DieCast Market.",
     url: "https://v2.ayushetty.me",
     siteName: "Ayush N Shetty",
     locale: "en_IN",
