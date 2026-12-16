@@ -188,21 +188,29 @@ class TelemetryAudioEngine {
 
     if (!nextMuted) {
       const ctx = this.ensureContext();
-      if (ctx && this.masterGain) {
-        const t = ctx.currentTime;
-        this.masterGain.gain.cancelScheduledValues(t);
-        this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, t);
-        this.masterGain.gain.linearRampToValueAtTime(
-          MASTER_GAIN_LEVEL,
-          t + 0.08
-        );
-      }
+      const startAudio = () => {
+        if (this.muted || !this.ctx || this.ctx.state === "closed") return;
+        if (this.masterGain) {
+          const t = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(t);
+          this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, t);
+          this.masterGain.gain.linearRampToValueAtTime(
+            MASTER_GAIN_LEVEL,
+            t + 0.08
+          );
+        }
+        if (!options?.skipAmbient && !this.activeLayer) {
+          this.startAmbientSoundtrack();
+        }
+        if (wasMuted && options?.playBoot) {
+          this.playBootSequence();
+        }
+      };
 
-      if (!options?.skipAmbient && !this.activeLayer) {
-        this.startAmbientSoundtrack();
-      }
-      if (wasMuted && options?.playBoot) {
-        this.playBootSequence();
+      if (ctx && ctx.state === "suspended") {
+        void ctx.resume().then(startAudio).catch(startAudio);
+      } else {
+        startAudio();
       }
     } else {
       if (this.ctx && this.masterGain) {

@@ -73,6 +73,10 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
   }, [onComplete]);
 
   const triggerReveal = useCallback((withSound: boolean) => {
+    if (withSound) {
+      audioEngine.enable();
+    }
+
     if (completedRef.current) return;
     completedRef.current = true;
 
@@ -87,9 +91,7 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
       autoTimerRef.current = null;
     }
 
-    if (withSound) {
-      audioEngine.enable();
-    } else {
+    if (!withSound) {
       audioEngine.playClickHarmonic();
     }
 
@@ -194,7 +196,7 @@ export function Preloader({ onRevealStart, onComplete }: PreloaderProps) {
         setPhase("ready");
         autoTimerRef.current = window.setTimeout(() => {
           triggerReveal(false);
-        }, 1200);
+        }, 3200);
       }
     };
 
