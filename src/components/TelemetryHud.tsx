@@ -15,14 +15,11 @@ import {
   Mail,
   FileDown,
   Send,
-  Sun,
-  Moon,
   X,
 } from "lucide-react";
 import {
   SHADER_THEMES,
   SHADER_THEME_ORDER,
-  type AmbientTone,
   type ShaderThemeId,
 } from "@/lib/themes";
 import { audioEngine } from "@/lib/audio";
@@ -32,8 +29,6 @@ import { scrollToSection } from "@/components/SmoothScroll";
 interface TelemetryHudProps {
   activeTheme: ShaderThemeId;
   onThemeChange: (theme: ShaderThemeId) => void;
-  ambientTone?: AmbientTone;
-  onAmbientToneToggle?: () => void;
 }
 
 const ACT_ROUTES = [
@@ -62,8 +57,6 @@ function getBengaluruTime(): string {
 export function TelemetryHud({
   activeTheme,
   onThemeChange,
-  ambientTone = "night",
-  onAmbientToneToggle,
 }: TelemetryHudProps) {
   const [istTime, setIstTime] = useState<string>("--:--:--");
   const [muted, setMuted] = useState<boolean>(true);
@@ -181,31 +174,8 @@ export function TelemetryHud({
           </Link>
         </div>
 
-        {/* Calm Material Mode + Ambient Tone + Sound + PING + Cmd+K */}
+        {/* Calm Material Mode + Sound + PING + Cmd+K */}
         <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-          {/* IST Ambient Tone Toggle (DAY / NIGHT) */}
-          {onAmbientToneToggle && (
-            <button
-              type="button"
-              data-cursor="AMBIENT"
-              onMouseEnter={() => audioEngine.playHoverTick()}
-              onClick={() => {
-                audioEngine.playClickHarmonic();
-                onAmbientToneToggle();
-              }}
-              title={`IST Ambient Tone: ${ambientTone.toUpperCase()} (click to toggle)`}
-              aria-label={`Toggle ambient tone (currently ${ambientTone})`}
-              className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#09090B]/75 px-3 py-2 font-mono text-[10px] tracking-[0.14em] text-zinc-300 backdrop-blur-md transition-colors hover:border-[#D6B48C]/50 hover:text-[#F4F1EA] cursor-pointer"
-            >
-              {ambientTone === "day" ? (
-                <Sun className="h-3 w-3 text-[#D6B48C]" />
-              ) : (
-                <Moon className="h-3 w-3 text-zinc-400" />
-              )}
-              <span>{ambientTone === "day" ? "DAY" : "NIGHT"}</span>
-            </button>
-          )}
-
           {/* Material Mode Switcher */}
           <div
             className="flex items-center gap-0.5 rounded-full border border-white/[0.08] bg-[#09090B]/75 p-1 backdrop-blur-md"

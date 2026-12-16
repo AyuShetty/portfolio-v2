@@ -15,10 +15,8 @@ import { AtelierTerminal } from "@/components/AtelierTerminal";
 import { SkillPlayground } from "@/components/SkillPlayground";
 import { ContactPitWall } from "@/components/ContactPitWall";
 import {
-  getIstAmbientTone,
   SHADER_THEME_ORDER,
   SHADER_THEMES,
-  type AmbientTone,
   type ShaderThemeId,
 } from "@/lib/themes";
 import { audioEngine } from "@/lib/audio";
@@ -26,7 +24,6 @@ import { audioEngine } from "@/lib/audio";
 export default function HomePage() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [shaderTheme, setShaderTheme] = useState<ShaderThemeId>("titanium");
-  const [ambientTone, setAmbientTone] = useState<AmbientTone>("night");
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const heroAnimatedRef = useRef(false);
 
@@ -54,48 +51,6 @@ export default function HomePage() {
     setPreloaderDone(true);
     runHeroReveal();
   }, [runHeroReveal]);
-
-  useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => {
-      let next: AmbientTone = getIstAmbientTone();
-      try {
-        const saved = window.localStorage.getItem("ayu-ambient-tone");
-        if (saved === "day" || saved === "night") {
-          next = saved;
-        }
-      } catch {
-        // Ignore storage errors
-      }
-      setAmbientTone(next);
-      document.documentElement.dataset.ambientTone = next;
-    });
-
-    const onSync = (e: Event) => {
-      const next = (e as CustomEvent<AmbientTone>).detail;
-      if (next === "day" || next === "night") {
-        setAmbientTone(next);
-      }
-    };
-    window.addEventListener("ayu:ambient-tone", onSync);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("ayu:ambient-tone", onSync);
-    };
-  }, []);
-
-  const handleToggleAmbientTone = useCallback(() => {
-    setAmbientTone((prev) => {
-      const next: AmbientTone = prev === "day" ? "night" : "day";
-      document.documentElement.dataset.ambientTone = next;
-      try {
-        window.localStorage.setItem("ayu-ambient-tone", next);
-      } catch {
-        // Ignore storage errors
-      }
-      window.dispatchEvent(new CustomEvent("ayu:ambient-tone", { detail: next }));
-      return next;
-    });
-  }, []);
 
   // Throttled passive scroll listener modulating Web Audio low-pass filter
   useEffect(() => {
@@ -136,12 +91,9 @@ export default function HomePage() {
       <TelemetryHud
         activeTheme={shaderTheme}
         onThemeChange={setShaderTheme}
-        ambientTone={ambientTone}
-        onAmbientToneToggle={handleToggleAmbientTone}
       />
 
       <main
-        data-ambient-tone={ambientTone}
         data-shader-theme={shaderTheme}
         className="relative text-[#F4F1EA] transition-colors duration-700"
         style={{ backgroundColor: pageBg }}

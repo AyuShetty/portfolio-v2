@@ -165,16 +165,3 @@ body {
 .animate-arch-flow {
   animation: arch-flow 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
-
-/* Universal Light (DAY) Mode Color Flip (preserves photos, videos, and 3D canvases) */
-html[data-ambient-tone="day"] {
-  filter: invert(0.94) hue-rotate(180deg);
-  background-color: #09090b;
-}
-
-html[data-ambient-tone="day"] img,
-html[data-ambient-tone="day"] video,
-html[data-ambient-tone="day"] canvas,
-html[data-ambient-tone="day"] [data-preserve-color="true"] {
-  filter: invert(1) hue-rotate(180deg);
-}

@@ -8,7 +8,6 @@ import {
 import "./globals.css";
 import { FilmGrain } from "@/components/FilmGrain";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
-import { GlobalThemeProvider } from "@/components/GlobalThemeProvider";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -192,15 +191,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={`${syne.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} dark`}
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("ayu-ambient-tone");if(t==="day"||t==="night"){document.documentElement.dataset.ambientTone=t;}}catch(e){}})();`,
-          }}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -210,7 +203,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[#09090B] text-[#F4F1EA] font-sans antialiased selection:bg-[#D6B48C] selection:text-[#09090B] overflow-x-hidden">
         <AnalyticsTracker />
-        <GlobalThemeProvider />
         {children}
         <FilmGrain />
       </body>
