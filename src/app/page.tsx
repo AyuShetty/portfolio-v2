@@ -105,17 +105,10 @@ export default function HomePage() {
 
   const themeCfg = SHADER_THEMES[shaderTheme];
   const isAlabaster = shaderTheme === "alabaster";
-  const isDay = ambientTone === "day";
-  const pageBg = isDay
-    ? "#F4F1EA"
-    : isAlabaster
-      ? themeCfg.canvasBgHex
-      : themeCfg.canvasBgHex;
-  const vignetteEdge = isDay
-    ? "rgba(244, 241, 234, 0.72)"
-    : isAlabaster
-      ? "rgba(18, 17, 16, 0.72)"
-      : "rgba(9, 9, 11, 0.72)";
+  const pageBg = themeCfg.canvasBgHex;
+  const vignetteEdge = isAlabaster
+    ? "rgba(18, 17, 16, 0.72)"
+    : "rgba(9, 9, 11, 0.72)";
 
   return (
     <SmoothScroll>
@@ -138,9 +131,7 @@ export default function HomePage() {
       <main
         data-ambient-tone={ambientTone}
         data-shader-theme={shaderTheme}
-        className={`relative transition-colors duration-500 ${
-          isDay ? "text-[#18181B]" : "text-[#F4F1EA]"
-        }`}
+        className="relative text-[#F4F1EA] transition-colors duration-700"
         style={{ backgroundColor: pageBg }}
       >
         {/* ACT 01 // THE LIQUID TITANIUM HERO STAGE */}
@@ -155,9 +146,7 @@ export default function HomePage() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-700"
             style={{
-              background: isDay && !isAlabaster
-                ? "radial-gradient(ellipse 72% 56% at 50% 42%, rgba(214, 180, 140, 0.065) 0%, transparent 74%)"
-                : themeCfg.ambientGlow,
+              background: themeCfg.ambientGlow,
             }}
           />
           <div

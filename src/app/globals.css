@@ -166,94 +166,15 @@ body {
   animation: arch-flow 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Light (DAY) Mode Theme Overrides */
-[data-ambient-tone="day"] body {
-  background-color: #f4f1ea;
-  color: #18181b;
+/* Universal Light (DAY) Mode Color Flip (preserves photos, videos, and 3D canvases) */
+html[data-ambient-tone="day"] {
+  filter: invert(0.94) hue-rotate(180deg);
+  background-color: #09090b;
 }
 
-[data-ambient-tone="day"] .telemetry-grid {
-  background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.06) 1px, transparent 1px);
-}
-
-[data-ambient-tone="day"] .bg-\[\#09090B\],
-[data-ambient-tone="day"] .bg-\[\#09090B\]\/90,
-[data-ambient-tone="day"] .bg-\[\#09090B\]\/95,
-[data-ambient-tone="day"] .bg-\[\#06070A\],
-[data-ambient-tone="day"] .bg-\[\#06070A\]\/92,
-[data-ambient-tone="day"] .bg-\[\#050608\],
-[data-ambient-tone="day"] .bg-\[\#08080A\],
-[data-ambient-tone="day"] .bg-\[\#08080B\],
-[data-ambient-tone="day"] .bg-\[\#0B0B0E\] {
-  background-color: #f4f1ea !important;
-}
-
-[data-ambient-tone="day"] .bg-\[\#111114\],
-[data-ambient-tone="day"] .bg-\[\#111114\]\/75,
-[data-ambient-tone="day"] .bg-\[\#111114\]\/80,
-[data-ambient-tone="day"] .bg-\[\#111114\]\/85,
-[data-ambient-tone="day"] .bg-\[\#111114\]\/90,
-[data-ambient-tone="day"] .bg-\[\#111114\]\/95,
-[data-ambient-tone="day"] .bg-\[\#0E0E12\],
-[data-ambient-tone="day"] .bg-\[\#0D0D11\],
-[data-ambient-tone="day"] .bg-\[\#0B0D14\]\/90,
-[data-ambient-tone="day"] .bg-\[\#0C0E14\],
-[data-ambient-tone="day"] .bg-\[\#121216\],
-[data-ambient-tone="day"] .bg-\[\#121215\] {
-  background-color: #ebe6dc !important;
-}
-
-[data-ambient-tone="day"] .bg-\[\#141418\],
-[data-ambient-tone="day"] .bg-\[\#16161B\],
-[data-ambient-tone="day"] .bg-\[\#18181C\],
-[data-ambient-tone="day"] .bg-\[\#18181D\] {
-  background-color: #e2dcd0 !important;
-}
-
-[data-ambient-tone="day"] .text-\[\#F4F1EA\],
-[data-ambient-tone="day"] .text-\[\#F4F1EA\]\/90,
-[data-ambient-tone="day"] .text-white {
-  color: #18181b !important;
-}
-
-[data-ambient-tone="day"] .text-zinc-200,
-[data-ambient-tone="day"] .text-zinc-300 {
-  color: #27272a !important;
-}
-
-[data-ambient-tone="day"] .text-zinc-400,
-[data-ambient-tone="day"] .text-zinc-500 {
-  color: #52525b !important;
-}
-
-[data-ambient-tone="day"] .text-\[\#D6B48C\],
-[data-ambient-tone="day"] .text-\[\#C89B6E\] {
-  color: #8f5e2e !important;
-}
-
-[data-ambient-tone="day"] .border-white\/\[0\.08\],
-[data-ambient-tone="day"] .border-white\/\[0\.1\],
-[data-ambient-tone="day"] .border-white\/10,
-[data-ambient-tone="day"] .border-white\/12,
-[data-ambient-tone="day"] .border-white\/15 {
-  border-color: rgba(24, 24, 27, 0.14) !important;
-}
-
-/* Keep the 3D Corridor Stage dark & high-contrast inside Light Mode */
-[data-ambient-tone="day"] [aria-label="Inception Corridor 3D Project Vault"],
-[data-ambient-tone="day"] [aria-label="Inception Corridor 3D Project Vault"] .bg-\[\#09090B\],
-[data-ambient-tone="day"] [aria-label="Inception Corridor 3D Project Vault"] .bg-\[\#0B0B0E\] {
-  background-color: #09090b !important;
-}
-
-[data-ambient-tone="day"] [aria-label="Inception Corridor 3D Project Vault"] .text-\[\#F4F1EA\],
-[data-ambient-tone="day"] [aria-label="Inception Corridor 3D Project Vault"] .text-white {
-  color: #f4f1ea !important;
-}
-
-[data-ambient-tone="day"] [aria-label="Inception Corridor 3D Project Vault"] .text-zinc-300,
-[data-ambient-tone="day"] [aria-label="Inception Corridor 3D Project Vault"] .text-zinc-400 {
-  color: #a1a1aa !important;
+html[data-ambient-tone="day"] img,
+html[data-ambient-tone="day"] video,
+html[data-ambient-tone="day"] canvas,
+html[data-ambient-tone="day"] [data-preserve-color="true"] {
+  filter: invert(1) hue-rotate(180deg);
 }
