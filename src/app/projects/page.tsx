@@ -148,7 +148,7 @@ export default function ProjectsIndexPage() {
               <div className="flex items-center gap-2 pt-2 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C]">
                 <Compass className="h-3.5 w-3.5" />
                 <span>
-                  ARTIFACT ARCHIVE // {PROJECTS.length} SHIPPED +{" "}
+                  ARTIFACT ARCHIVE // {PROJECTS.length + 1} SHIPPED +{" "}
                   {WIP_PROJECTS.length} ACTIVE
                 </span>
               </div>
@@ -229,6 +229,65 @@ export default function ProjectsIndexPage() {
                 </div>
               </Link>
             ))}
+
+            {/* Sankalpa BDA Gunjuru (Live external deployment, no individual /projects/[id] page) */}
+            <a
+              href="https://bda-sankalpa-gunjur.ayushetty.me"
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="LIVE"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0E0E12] transition-all hover:-translate-y-0.5 hover:border-[#C89B6E]/80"
+            >
+              <div className="relative h-52 w-full overflow-hidden border-b border-white/[0.08]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/sankalpa-og.png"
+                  alt="Sankalpa BDA Gunjuru"
+                  className="h-full w-full object-cover brightness-[0.82] transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="pointer-events-none absolute inset-x-4 top-3 flex items-center justify-between font-mono text-[9px] tracking-[0.2em]">
+                  <span className="rounded border border-[#C89B6E]/35 bg-[#09090B]/90 px-2 py-0.5 text-[#D6B48C]">
+                    {"09 // 2026"}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded border border-emerald-400/35 bg-[#09090B]/90 px-2 py-0.5 text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    LIVE PROD
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <div className="font-mono text-[9px] tracking-[0.18em] text-zinc-400">
+                    CIVIC PLATFORM // WORK REVIEW
+                  </div>
+                  <h2 className="mt-1 flex items-center justify-between gap-2 font-display text-2xl font-extrabold uppercase tracking-tight text-[#F4F1EA] group-hover:text-[#D6B48C]">
+                    <span>Sankalpa BDA Gunjuru</span>
+                    <ArrowUpRight className="h-5 w-5 shrink-0 text-[#C89B6E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                    Live civic infrastructure work review tracker for BDA Gunjuru with strict RBAC and PostgreSQL serverless APIs.
+                  </p>
+                  <div className="mt-4 flex items-center justify-between rounded-xl border border-white/12 bg-[#121216] px-3 py-2 font-mono text-[10px] text-zinc-300">
+                    <span>STRICT RBAC · POSTGRESQL</span>
+                    <span className="text-[#D6B48C]">EXTERNAL LIVE SITE</span>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-white/[0.08] pt-4">
+                  {["JavaScript", "PostgreSQL", "Vercel Serverless", "RBAC"].map(
+                    (tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border border-white/10 bg-[#141418] px-2.5 py-0.5 font-mono text-[9px] tracking-[0.1em] text-zinc-300"
+                      >
+                        {tech}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            </a>
           </div>
 
           {/* Work In Progress Section */}
