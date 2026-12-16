@@ -57,31 +57,45 @@ export default function HomePage() {
 
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
+      let next: AmbientTone = getIstAmbientTone();
       try {
         const saved = window.localStorage.getItem("ayu-ambient-tone");
         if (saved === "day" || saved === "night") {
-          setAmbientTone(saved);
-          return;
+          next = saved;
         }
       } catch {
         // Ignore storage errors
       }
-      setAmbientTone(getIstAmbientTone());
+      setAmbientTone(next);
+      document.documentElement.dataset.ambientTone = next;
     });
-    return () => window.cancelAnimationFrame(rafId);
+
+    const onSync = (e: Event) => {
+      const next = (e as CustomEvent<AmbientTone>).detail;
+      if (next === "day" || next === "night") {
+        setAmbientTone(next);
+      }
+    };
+    window.addEventListener("ayu:ambient-tone", onSync);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("ayu:ambient-tone", onSync);
+    };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.ambientTone = ambientTone;
-    try {
-      window.localStorage.setItem("ayu-ambient-tone", ambientTone);
-    } catch {
-      // Ignore storage errors
-    }
-    window.dispatchEvent(
-      new CustomEvent("ayu:ambient-tone", { detail: ambientTone })
-    );
-  }, [ambientTone]);
+  const handleToggleAmbientTone = useCallback(() => {
+    setAmbientTone((prev) => {
+      const next: AmbientTone = prev === "day" ? "night" : "day";
+      document.documentElement.dataset.ambientTone = next;
+      try {
+        window.localStorage.setItem("ayu-ambient-tone", next);
+      } catch {
+        // Ignore storage errors
+      }
+      window.dispatchEvent(new CustomEvent("ayu:ambient-tone", { detail: next }));
+      return next;
+    });
+  }, []);
 
   // Throttled passive scroll listener modulating Web Audio low-pass filter
   useEffect(() => {
@@ -123,9 +137,7 @@ export default function HomePage() {
         activeTheme={shaderTheme}
         onThemeChange={setShaderTheme}
         ambientTone={ambientTone}
-        onAmbientToneToggle={() =>
-          setAmbientTone((prev) => (prev === "day" ? "night" : "day"))
-        }
+        onAmbientToneToggle={handleToggleAmbientTone}
       />
 
       <main
