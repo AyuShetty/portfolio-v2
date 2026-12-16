@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ArrowDown, ArrowUpRight, Terminal } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight, FileDown, Layers, Sparkles, Terminal } from "lucide-react";
 import { Preloader } from "@/components/Preloader";
 import { MagneticCursor } from "@/components/MagneticCursor";
 import { SmoothScroll, scrollToSection } from "@/components/SmoothScroll";
@@ -15,6 +16,7 @@ import { SkillPlayground } from "@/components/SkillPlayground";
 import { ContactPitWall } from "@/components/ContactPitWall";
 import {
   getIstAmbientTone,
+  SHADER_THEME_ORDER,
   SHADER_THEMES,
   type AmbientTone,
   type ShaderThemeId,
@@ -124,7 +126,7 @@ export default function HomePage() {
         <section
           id="act-01"
           ref={heroContainerRef}
-          className="relative flex h-screen min-h-[680px] w-full flex-col justify-between overflow-hidden px-5 pb-7 pt-24 md:px-10 md:pb-10 md:pt-28"
+          className="relative flex h-screen min-h-[640px] w-full flex-col justify-between overflow-hidden px-5 pb-6 pt-20 md:px-10 md:pb-8 md:pt-24"
         >
           {/* Ambient Architectural Grid, Theme Glow & Radial Vignette */}
           <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-45" />
@@ -167,52 +169,123 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="hero-reveal opacity-0 hidden md:flex flex-col items-end font-mono text-[11px] tracking-[0.16em] text-zinc-400">
-              <span className="text-[#F4F1EA]">
-                FINISH :: {themeCfg.label}
-              </span>
-              <span className="text-zinc-500">
-                {themeCfg.subtitle}
+            <div className="hero-reveal opacity-0 hidden md:flex flex-col items-end gap-2 font-mono text-[11px] tracking-[0.16em] text-zinc-400">
+              <div className="flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#111114]/80 px-3 py-1.5 backdrop-blur-md">
+                <span className="text-[10px] text-[#F4F1EA]">
+                  FINISH :: {themeCfg.label}
+                </span>
+                <div className="flex items-center gap-1.5 border-l border-white/10 pl-2">
+                  {SHADER_THEME_ORDER.map((id) => {
+                    const cfg = SHADER_THEMES[id];
+                    const active = id === shaderTheme;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        data-cursor="FINISH"
+                        aria-label={`Switch sculpture finish to ${cfg.label}`}
+                        onClick={() => {
+                          audioEngine.playClickHarmonic();
+                          setShaderTheme(id);
+                        }}
+                        className={`pointer-events-auto h-3 w-3 rounded-full border transition-transform cursor-pointer ${
+                          active
+                            ? "scale-125 border-white"
+                            : "border-white/30 opacity-60 hover:opacity-100"
+                        }`}
+                        style={{ backgroundColor: cfg.accentHex }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+              <span className="text-[10px] text-zinc-500">
+                {themeCfg.subtitle} · MOVE CURSOR TO WARP MESH
               </span>
             </div>
           </div>
 
-          {/* Center-Lower Editorial Kinetic Headline */}
-          <div className="pointer-events-none relative z-10 my-auto flex flex-col justify-end pt-10 md:pt-16">
-            <div className="hero-reveal opacity-0 mb-2 flex items-center gap-3 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C] md:mb-3">
+          {/* Center-Lower Editorial Kinetic Headline + Direct Above-the-Fold CTAs */}
+          <div className="pointer-events-none relative z-10 my-auto flex flex-col justify-end pt-6 md:pt-10">
+            <div className="hero-reveal opacity-0 mb-2 flex items-center gap-3 font-mono text-[11px] tracking-[0.24em] text-[#D6B48C] md:mb-2.5">
               <Terminal className="h-3.5 w-3.5" />
               <span>ACT 01 // ARCHITECT PROFILE</span>
             </div>
 
             <h1 className="hero-reveal opacity-0 select-none leading-[0.84]">
-              <span className="block font-display text-[15.5vw] font-extrabold uppercase tracking-[-0.045em] text-[#F4F1EA] drop-shadow-[0_12px_40px_rgba(0,0,0,0.75)] sm:text-[13.5vw] md:text-[10.8vw]">
+              <span className="block font-display text-[15vw] font-extrabold uppercase tracking-[-0.045em] text-[#F4F1EA] drop-shadow-[0_12px_40px_rgba(0,0,0,0.75)] sm:text-[13vw] md:text-[10vw]">
                 AYUSH
               </span>
-              <span className="-mt-2 block font-serif text-[17vw] italic font-normal tracking-[-0.02em] text-[#D6B48C] sm:text-[14.5vw] md:-mt-4 md:text-[11.5vw]">
+              <span className="-mt-2 block font-serif text-[16.5vw] italic font-normal tracking-[-0.02em] text-[#D6B48C] sm:text-[14vw] md:-mt-3 md:text-[10.8vw]">
                 Shetty
               </span>
             </h1>
 
-            <p className="hero-reveal opacity-0 mt-4 max-w-2xl font-serif italic text-lg leading-snug text-[#F4F1EA]/90 sm:text-xl md:mt-5 md:text-2xl">
+            <p className="hero-reveal opacity-0 mt-3 max-w-2xl font-serif italic text-lg leading-snug text-[#F4F1EA]/90 sm:text-xl md:mt-4 md:text-2xl">
               Engineering zero-latency AI systems, resilient infrastructure, and tactile web architecture.
             </p>
+
+            {/* Above-the-Fold Direct Action Pills */}
+            <div className="hero-reveal opacity-0 pointer-events-auto mt-5 flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/projects"
+                data-cursor="OPEN"
+                onClick={() => audioEngine.playClickHarmonic()}
+                className="inline-flex items-center gap-2 rounded-full bg-[#C89B6E] px-4 py-2 font-mono text-[10px] font-bold tracking-[0.16em] text-[#09090B] transition-colors hover:bg-[#F4F1EA]"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>EXPLORE PROJECTS (10)</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/about"
+                data-cursor="ABOUT"
+                onClick={() => audioEngine.playClickHarmonic()}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111114]/85 px-4 py-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-[#F4F1EA] transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#C89B6E]" />
+                <span>ABOUT SPIRAL</span>
+              </Link>
+              <a
+                href="/Ayush-N-Shetty-Resume.pdf"
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="RESUME"
+                onClick={() => audioEngine.playClickHarmonic()}
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111114]/85 px-4 py-2 font-mono text-[10px] font-semibold tracking-[0.16em] text-zinc-300 transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C]"
+              >
+                <FileDown className="h-3.5 w-3.5 text-[#D6B48C]" />
+                <span>RESUME PDF</span>
+              </a>
+            </div>
           </div>
 
           {/* Bottom Bar & Scroll Indicator */}
-          <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 border-t border-white/[0.08] pt-4">
-            <div className="hero-reveal opacity-0 pointer-events-none space-y-1 font-mono text-[10px] tracking-[0.18em] text-zinc-400">
+          <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 border-t border-white/[0.08] pt-3.5">
+            <div className="hero-reveal opacity-0 pointer-events-none space-y-1 font-mono text-[10px] tracking-[0.16em] text-zinc-400">
               <div className="text-[#F4F1EA]">
                 BASE :: BENGALURU, INDIA (UTC+05:30)
               </div>
-              <div className="text-zinc-500">
-                PORTFOLIO V2 // V1 ARCHIVE AT{" "}
+              <div className="pointer-events-auto flex flex-wrap items-center gap-2 text-zinc-500">
+                <Link href="/projects/avarch-tenure" className="hover:text-[#D6B48C]">
+                  3 YRS @ AVARCH
+                </Link>
+                <span>/</span>
+                <Link href="/projects/facial-keygen" className="hover:text-[#D6B48C]">
+                  2-YR FACIAL-KEYGEN
+                </Link>
+                <span>/</span>
+                <Link href="/projects/job-apply-pilot" className="hover:text-[#D6B48C]">
+                  JOB APPLY PILOT
+                </Link>
+                <span>/</span>
                 <a
                   href="https://v1.ayushetty.me"
                   target="_blank"
                   rel="noreferrer"
-                  className="pointer-events-auto text-[#D6B48C] underline-offset-4 hover:underline"
+                  className="text-[#D6B48C] underline-offset-4 hover:underline"
                 >
-                  V1.AYUSHETTY.ME
+                  V1 ARCHIVE
                 </a>
               </div>
             </div>
