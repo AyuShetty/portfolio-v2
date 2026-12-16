@@ -774,15 +774,6 @@ export function ProjectVault() {
         end: () => `+=${scrollDistance}`,
         pin: true,
         scrub: true,
-        snap:
-          len > 1
-            ? {
-                snapTo: 1 / (len - 1),
-                duration: { min: 0.16, max: 0.38 },
-                delay: 0.08,
-                ease: "power2.out",
-              }
-            : undefined,
         anticipatePin: 1,
         fastScrollEnd: true,
         preventOverlaps: true,
