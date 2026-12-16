@@ -21,7 +21,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { ScrollNextPortal } from "@/components/ScrollNextPortal";
 
 export const metadata: Metadata = {
-  title: "Shipped Artifacts & Work In Progress // Ayush Shetty",
+  title: "Shipped Artifacts & Work In Progress",
   description:
     "Prioritized engineering case studies and active builds by Ayush Shetty.",
 };

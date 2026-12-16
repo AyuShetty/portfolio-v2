@@ -34,15 +34,15 @@ export async function generateMetadata({
 
   if (!project) {
     return {
-      title: "Project Not Found // Ayush Shetty",
+      title: "Project Not Found",
     };
   }
 
   return {
-    title: `${project.title} // Ayush Shetty`,
+    title: project.title,
     description: project.tagline,
     openGraph: {
-      title: `${project.title} — ${project.category}`,
+      title: `${project.title} | ${project.category}`,
       description: project.description,
       images: project.image ? [{ url: project.image }] : undefined,
     },

@@ -37,13 +37,13 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://ayushetty.me"),
   title: {
-    default: "Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder",
-    template: "%s | Ayush N Shetty",
+    default: "AYUSH SHETTY | Full-Stack Product Engineer & AI/Web3 Systems Builder",
+    template: "%s | AYUSH SHETTY",
   },
   description:
-    "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Built EIPsInsight v2.0 (ETH ESP-backed) at Avarch LLC, Job Apply Pilot, Facial-Keygen, Customised AI Tutors, DieCast HotWheels Market, AirGesture, AgenTip, and InterTalk Local AI.",
+    "Interactive WebGL portfolio of AYUSH SHETTY | Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Built EIPsInsight v2.0 (ETH ESP-backed) at Avarch LLC, Job Apply Pilot, Facial-Keygen, Customised AI Tutors, DieCast HotWheels Market, AirGesture, AgenTip, and InterTalk Local AI.",
   keywords: [
-    "Ayush N Shetty",
+    "AYUSH SHETTY",
     "Ayush Shetty",
     "AyuShetty",
     "Full-Stack Product Engineer",
@@ -63,9 +63,9 @@ export const metadata: Metadata = {
     "Multi-Agent AI Systems",
     "Computer Vision",
   ],
-  authors: [{ name: "Ayush N Shetty", url: "https://ayushetty.me" }],
-  creator: "Ayush N Shetty",
-  publisher: "Ayush N Shetty",
+  authors: [{ name: "AYUSH SHETTY", url: "https://ayushetty.me" }],
+  creator: "AYUSH SHETTY",
+  publisher: "AYUSH SHETTY",
   alternates: {
     canonical: "https://ayushetty.me",
   },
@@ -85,25 +85,25 @@ export const metadata: Metadata = {
     apple: "/favicon.ico",
   },
   openGraph: {
-    title: "Ayush N Shetty — Craft & Architecture",
+    title: "AYUSH SHETTY | Craft & Architecture",
     description:
       "Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India. Interactive WebGL portfolio featuring Job Apply Pilot, Facial-Keygen, Avarch LLC, AirGesture, AgenTip, Customised AI Tutors, and DieCast Market.",
     url: "https://ayushetty.me",
-    siteName: "Ayush N Shetty",
+    siteName: "AYUSH SHETTY",
     locale: "en_IN",
     images: [
       {
         url: "/images/ayush-portrait.jpeg",
         width: 1200,
         height: 1200,
-        alt: "Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder",
+        alt: "AYUSH SHETTY | Full-Stack Product Engineer & AI/Web3 Systems Builder",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ayush N Shetty — Craft & Architecture",
+    title: "AYUSH SHETTY | Craft & Architecture",
     description:
       "Full-Stack Product Engineer & AI/Web3 Systems Builder in Bengaluru, India.",
     creator: "@ayushshetty",
@@ -117,7 +117,7 @@ const STRUCTURED_DATA = {
     {
       "@type": "Person",
       "@id": "https://ayushetty.me/#person",
-      name: "Ayush N Shetty",
+      name: "AYUSH SHETTY",
       alternateName: ["Ayush Shetty", "AyuShetty"],
       url: "https://ayushetty.me",
       image: "https://ayushetty.me/images/ayush-portrait.jpeg",
@@ -162,7 +162,7 @@ const STRUCTURED_DATA = {
         "ASP.NET Core",
       ],
       award: [
-        "Ethereum Ecosystem Support Program (ESP) Backed Contributor — EIPsInsight v2.0",
+        "Ethereum Ecosystem Support Program (ESP) Backed Contributor | EIPsInsight v2.0",
         "250+ Technical Articles Published at EtherWorld",
         "President, COPE NMAMIT",
         "Diya Ghar Student Mentorship",
@@ -172,9 +172,9 @@ const STRUCTURED_DATA = {
       "@type": "WebSite",
       "@id": "https://ayushetty.me/#website",
       url: "https://ayushetty.me",
-      name: "Ayush N Shetty — Craft & Architecture",
+      name: "AYUSH SHETTY | Craft & Architecture",
       description:
-        "Interactive WebGL portfolio of Ayush N Shetty — Full-Stack Product Engineer & AI/Web3 Systems Builder.",
+        "Interactive WebGL portfolio of AYUSH SHETTY | Full-Stack Product Engineer & AI/Web3 Systems Builder.",
       publisher: {
         "@id": "https://ayushetty.me/#person",
       },

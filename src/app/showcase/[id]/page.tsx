@@ -51,10 +51,10 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${project.title} — Interactive Showcase // Ayush Shetty`,
+    title: `${project.title} | Interactive Showcase`,
     description: project.tagline,
     openGraph: {
-      title: `${project.title} — Interactive Product Showcase`,
+      title: `${project.title} | Interactive Product Showcase`,
       description: project.tagline,
       images: project.image ? [{ url: project.image }] : undefined,
     },

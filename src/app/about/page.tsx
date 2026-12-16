@@ -6,7 +6,7 @@ import { MagneticCursor } from "@/components/MagneticCursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "About Ayush Shetty // Beyond the Code",
+  title: "About | Beyond the Code",
   description:
     "Beyond the code, life in motion: 47 spiraling fragments across 37 personal photographs, COPE NMAMIT, Diya Ghar, ETHMumbai, IBW25, Devcon India, DieCast 1:64, analog synths, and Bengaluru nights.",
 };
