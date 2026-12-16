@@ -560,7 +560,7 @@ export function ContactPitWall() {
           </button>
         </div>
 
-        {/* Lusion-Style Bottom Auto-Advance Portal Bar */}
+        {/* Bottom Auto-Advance Portal Bar */}
         <div
           ref={portalRef}
           data-portal-bar="about"

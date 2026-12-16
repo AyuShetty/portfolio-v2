@@ -191,7 +191,7 @@ export function TelemetryHud({
                   type="button"
                   data-cursor="MODE"
                   onClick={() => handleSelectTheme(id)}
-                  title={`${cfg.label} — ${cfg.subtitle}`}
+                  title={`${cfg.label} | ${cfg.subtitle}`}
                   className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] transition-all cursor-pointer ${
                     isActive
                       ? "bg-white/[0.1] text-[#F4F1EA] font-medium"
@@ -483,7 +483,7 @@ export function TelemetryHud({
                 >
                   <span className="flex items-center gap-2">
                     <Globe className="h-3.5 w-3.5 text-[#D6B48C]" />
-                    <span>OPEN /about — BEYOND THE CODE</span>
+                    <span>OPEN /about | BEYOND THE CODE</span>
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-[#D6B48C]" />
                 </Link>

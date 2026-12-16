@@ -66,7 +66,7 @@ export const PROJECTS: ProjectArtifact[] = [
     tagline:
       "Multi-platform job application autopilot built to reclaim hours lost to repetitive forms so builders can focus on solving real problems.",
     description:
-      "In today's market, applying to a handful of roles manually yields almost nothing. Built out of firsthand frustration, Job Apply Pilot automates profile-grounded form filling, ATS navigation, and submission verification across platforms—giving engineers back their time to build, ship, and learn instead of copy-pasting the same fields.",
+      "In today's market, applying to a handful of roles manually yields almost nothing. Built out of firsthand frustration, Job Apply Pilot automates profile-grounded form filling, ATS navigation, and submission verification across platforms, giving engineers back their time to build, ship, and learn instead of copy-pasting the same fields.",
     storyNote:
       "Built from personal necessity: stop burning 4 hours a day on repetitive ATS forms and spend that energy engineering real systems.",
     featuredBadge: "FLAGSHIP // OPEN AUTOMATION",
@@ -122,9 +122,9 @@ export const PROJECTS: ProjectArtifact[] = [
     tagline:
       "Engineering major project perfected over 2 years: deterministic cryptographic key generation from real-time facial geometry.",
     description:
-      "My flagship engineering major project—refined over two years of research and iteration. Facial-Keygen derives reproducible cryptographic key material directly from normalized 3D facial landmark ratios, combining real-time Python computer vision with tolerance-banded quantization and salted key derivation.",
+      "My flagship engineering major project, refined over two years of research and iteration. Facial-Keygen derives reproducible cryptographic key material directly from normalized 3D facial landmark ratios, combining real-time Python computer vision with tolerance-banded quantization and salted key derivation.",
     storyNote:
-      "Engineering Major Project — 2 years of iterative tuning across lighting variance, pose normalization, and KDF stability.",
+      "Engineering Major Project | 2 years of iterative tuning across lighting variance, pose normalization, and KDF stability.",
     featuredBadge: "HIGHLIGHT // 2-YEAR MAJOR PROJECT",
     archFlow: [
       "Facial Mesh Capture",
@@ -237,7 +237,7 @@ export const PROJECTS: ProjectArtifact[] = [
     description:
       "Created specifically at the request of a lecturer who needed to control projected slides and classroom screens without being tethered to a podium. AirGesture extracts 21 3D hand landmarks from a standard webcam and translates smooth, jitter-free gestures into deterministic OS pointer and slide events.",
     storyNote:
-      "Requested by a lecturer for live classroom control—zero extra hardware, just a webcam and smooth hand-tracking geometry.",
+      "Requested by a lecturer for live classroom control: zero extra hardware, just a webcam and smooth hand-tracking geometry.",
     archFlow: [
       "Webcam Frame Capture",
       "MediaPipe 21-Keypoints",
@@ -288,11 +288,11 @@ export const PROJECTS: ProjectArtifact[] = [
     categoryGroup: "AI / AGENTS",
     year: "2026",
     tagline:
-      "My first AI orchestration project—building private, everyday local AI infrastructure before multi-agent tooling became mainstream.",
+      "My first AI orchestration project, building private, everyday local AI infrastructure before multi-agent tooling became mainstream.",
     description:
       "Started as my first deep dive into orchestrating AI for everyday personal and engineering workflows. Combines a persistent local control plane (FastAPI + MCP SSE + SQLite WAL) with a Next.js Mission Control dashboard so autonomous agents can share memory, hand off tasks across quotas, and stream live execution telemetry.",
     storyNote:
-      "My first AI orchestration system—built to make local AI genuinely useful for everyday workflows before it was mainstream.",
+      "My first AI orchestration system, built to make local AI genuinely useful for everyday workflows before it was mainstream.",
     archFlow: [
       "Multi-Agent Workers",
       "MCP SSE Bus (:8001)",
@@ -349,7 +349,7 @@ export const PROJECTS: ProjectArtifact[] = [
     description:
       "Guided and architected for a hackathon as my flagship onchain payments project. AgenTip implements the HTTP 402 payment-required standard on Base L2, enabling autonomous AI workers and human users to negotiate, sign, and settle instant sub-cent USDC micropayments for API calls and digital work.",
     storyNote:
-      "Built under my guidance for a hackathon—turning HTTP 402 into a working Base L2 micropayment rail for AI agents.",
+      "Built under my guidance for a hackathon, turning HTTP 402 into a working Base L2 micropayment rail for AI agents.",
     archFlow: [
       "Agent / Client Request",
       "HTTP 402 Challenge",
@@ -460,7 +460,7 @@ export const PROJECTS: ProjectArtifact[] = [
     tagline:
       "The architectural blueprint used to build a 1:64 HotWheels collector marketplace tailored to a client's preferred tech stack.",
     description:
-      "Created as the full-stack blueprint for a collector-grade 1:64 HotWheels marketplace experience—subsequently adapted to match a client's preferred technology stack. Covers relational inventory modeling, rarity-indexed search, persistent garage cart state, RBAC admin controls, and transactional checkout.",
+      "Created as the full-stack blueprint for a collector-grade 1:64 HotWheels marketplace experience, subsequently adapted to match a client's preferred technology stack. Covers relational inventory modeling, rarity-indexed search, persistent garage cart state, RBAC admin controls, and transactional checkout.",
     storyNote:
       "Served as the core architectural blueprint before migrating into the client's preferred production stack.",
     archFlow: [
@@ -514,12 +514,12 @@ export const WIP_PROJECTS: ProjectArtifact[] = [
     title: "CityOS",
     category: "WORK IN PROGRESS // CIVIC INFRASTRUCTURE OS",
     categoryGroup: "FULL-STACK",
-    year: "2026 — WIP",
+    year: "2026 | WIP",
     isWip: true,
     tagline:
       "Operating system for streamlining and resolving civic infrastructure problems across my city as a whole.",
     description:
-      "Currently in active development to unify how urban issues—roadways, drainage, power, and public works—are reported, routed, verified, and tracked to resolution. Built on lessons from shipping real civic review tooling, expanded to city-scale triage and accountability.",
+      "Currently in active development to unify how urban issues (roadways, drainage, power, and public works) are reported, routed, verified, and tracked to resolution. Built on lessons from shipping real civic review tooling, expanded to city-scale triage and accountability.",
     storyNote:
       "Active Build: turning fragmented municipal complaints into structured, auditable city-wide resolution pipelines.",
     featuredBadge: "WORK IN PROGRESS // CIVIC OS",
@@ -570,12 +570,12 @@ export const WIP_PROJECTS: ProjectArtifact[] = [
     title: "TraceGrid",
     category: "WORK IN PROGRESS // OSINT & CYBERCRIME INTEL",
     categoryGroup: "AI / AGENTS",
-    year: "2026 — WIP",
+    year: "2026 | WIP",
     isWip: true,
     tagline:
       "OSINT and cybercrime investigation workbench correlating digital footprints, domains, wallets, and threat signals.",
     description:
-      "Currently building an open-source intelligence (OSINT) and cybercrime investigation platform—applying graph correlation, infrastructure enrichment, and automated entity resolution to help trace online fraud, phishing rings, and malicious infrastructure.",
+      "Currently building an open-source intelligence (OSINT) and cybercrime investigation platform, applying graph correlation, infrastructure enrichment, and automated entity resolution to help trace online fraud, phishing rings, and malicious infrastructure.",
     storyNote:
       "Active Build: learning deep OSINT workflows and engineering an entity-graph workbench for cybercrime analysis.",
     featuredBadge: "WORK IN PROGRESS // OSINT LAB",

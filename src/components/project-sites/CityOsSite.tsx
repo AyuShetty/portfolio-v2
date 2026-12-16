@@ -549,7 +549,7 @@ export function CityOsSite({ project, theme }: CityOsSiteProps) {
 
                 <div>
                   <div className="font-mono text-xs text-zinc-400">
-                    {`${spec.wardName} — ${spec.location}`}
+                    {`${spec.wardName} | ${spec.location}`}
                   </div>
                   <h3 className="mt-1.5 text-lg font-bold leading-snug text-white">
                     {spec.incidentTitle}

@@ -124,7 +124,7 @@ const LECTURE_SLIDES: LectureSlide[] = [
     title: "Touchless Classroom HCI",
     subtitle: "Why tether a professor to a laptop podium?",
     bulletPoints: [
-      "Standard 720p lecture-hall webcam — zero IR sensors or clickers",
+      "Standard 720p lecture-hall webcam, zero IR sensors or clickers",
       "Walk freely across the whiteboard while controlling slides mid-air",
       "Deterministic keyboard & pointer dispatch via Python + PyAutoGUI",
     ],

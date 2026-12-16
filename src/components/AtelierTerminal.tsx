@@ -79,9 +79,9 @@ function buildCommandOutput(raw: string): TerminalLine[] {
   if (cmd === "experience") {
     return [
       { id: "e1", type: "accent", text: "ENGINEERING TIMELINE" },
-      { id: "e2", type: "output", text: "2025        Avarch LLC — Product Engineering Intern" },
+      { id: "e2", type: "output", text: "2025        Avarch LLC | Product Engineering Intern" },
       { id: "e3", type: "muted", text: "            Built EIPsInsight v2.0 (ETH ESP backed) & Eth.Ed modules with Next.js + PostgreSQL." },
-      { id: "e4", type: "output", text: "2026        Sankalpa BDA Gunjuru — Lead Full-Stack Engineer" },
+      { id: "e4", type: "output", text: "2026        Sankalpa BDA Gunjuru | Lead Full-Stack Engineer" },
       { id: "e5", type: "muted", text: "            Shipped live civic work-review portal with strict RBAC & PostgreSQL serverless APIs." },
       { id: "e6", type: "output", text: "2025–2026   Independent AI & Systems Builds" },
       { id: "e7", type: "muted", text: "            Customised AI Tutors (Grounded RAG), InterTalk (MCP SSE), AgenTip (x402), DieCast." },
@@ -90,7 +90,7 @@ function buildCommandOutput(raw: string): TerminalLine[] {
 
   if (cmd === "projects") {
     return [
-      { id: "p0", type: "accent", text: `SHIPPED ARTIFACTS (${PROJECTS.length}) — CLICK TO OPEN PAGE` },
+      { id: "p0", type: "accent", text: `SHIPPED ARTIFACTS (${PROJECTS.length}) | CLICK TO OPEN PAGE` },
       ...PROJECTS.map((p) => ({
         id: `proj-${p.id}`,
         type: "link" as const,

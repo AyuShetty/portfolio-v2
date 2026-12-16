@@ -221,7 +221,7 @@ function JobApplyPilotShowcase() {
       if (phase === 0) {
         setLogs((prev) => [
           ...prev,
-          `[${candidate.portal.toUpperCase()}] Opening ${candidate.company} — ${candidate.role}`,
+          `[${candidate.portal.toUpperCase()}] Opening ${candidate.company} | ${candidate.role}`,
         ]);
       } else if (phase === 1) {
         const hookMsg =
@@ -1005,7 +1005,7 @@ function AirGestureShowcase() {
   const [emaAlpha, setEmaAlpha] = useState(0.28);
   const [osEvents, setOsEvents] = useState<string[]>([
     "[INIT] MediaPipe Hands initialized (21 keypoints @ 30 FPS)",
-    "[READY] Calibration complete — gesture state machine armed",
+    "[READY] Calibration complete | gesture state machine armed",
   ]);
 
   const triggerGesture = (mode: GestureMode) => {
