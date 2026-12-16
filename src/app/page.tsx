@@ -336,6 +336,18 @@ export default function HomePage() {
                 <span>X</span>
                 <ArrowUpRight className="h-3 w-3" />
               </a>
+              <span className="text-zinc-700">/</span>
+              <a
+                href="https://instagram.com/ayushetty.eth"
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="OPEN"
+                onClick={() => audioEngine.playClickHarmonic()}
+                className="flex items-center gap-1 text-zinc-400 transition-colors hover:text-[#D6B48C]"
+              >
+                <span>IG</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
             </div>
           </div>
         </section>

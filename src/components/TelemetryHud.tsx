@@ -355,7 +355,7 @@ export function TelemetryHud({
 
             {/* Social & Resume Links */}
             <div className="mt-5 space-y-2">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <a
                   href="https://github.com/AyuShetty"
                   target="_blank"
@@ -390,6 +390,18 @@ export function TelemetryHud({
                   className="flex items-center justify-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 font-mono text-[10px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#D6B48C]/60 hover:text-[#D6B48C]"
                 >
                   <span>X</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://instagram.com/ayushetty.eth"
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="OPEN"
+                  onMouseEnter={() => audioEngine.playHoverTick()}
+                  onClick={() => audioEngine.playClickHarmonic()}
+                  className="flex items-center justify-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 font-mono text-[10px] tracking-[0.14em] text-zinc-300 transition-colors hover:border-[#D6B48C]/60 hover:text-[#D6B48C]"
+                >
+                  <span>IG</span>
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
               </div>

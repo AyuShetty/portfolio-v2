@@ -125,6 +125,7 @@ function buildCommandOutput(raw: string): TerminalLine[] {
       { id: "c3", type: "link", text: "GitHub    : github.com/AyuShetty", href: "https://github.com/AyuShetty" },
       { id: "c4", type: "link", text: "LinkedIn  : linkedin.com/in/ayushetty", href: "https://linkedin.com/in/ayushetty" },
       { id: "c5", type: "link", text: "X         : x.com/AyuShettyEth", href: "https://x.com/AyuShettyEth" },
+      { id: "c6", type: "link", text: "Instagram : instagram.com/ayushetty.eth", href: "https://instagram.com/ayushetty.eth" },
     ];
   }
 

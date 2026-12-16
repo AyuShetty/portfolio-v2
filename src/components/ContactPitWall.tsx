@@ -490,6 +490,21 @@ export function ContactPitWall() {
 
             <MagneticButtonWrap>
               <a
+                href="https://instagram.com/ayushetty.eth"
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="OPEN"
+                onMouseEnter={() => audioEngine.playHoverTick()}
+                onClick={() => audioEngine.playClickHarmonic()}
+                className="flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#111114]/90 px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.16em] text-zinc-200 transition-colors hover:border-[#D6B48C] hover:text-[#D6B48C]"
+              >
+                <span>INSTAGRAM</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </MagneticButtonWrap>
+
+            <MagneticButtonWrap>
+              <a
                 href="/Ayush-N-Shetty-Resume.pdf"
                 target="_blank"
                 rel="noreferrer"

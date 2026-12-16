@@ -143,9 +143,10 @@ const STRUCTURED_DATA = {
       sameAs: [
         "https://github.com/AyuShetty",
         "https://www.linkedin.com/in/ayushnshetty/",
-        "https://x.com/ayushshetty",
+        "https://x.com/AyuShettyEth",
+        "https://instagram.com/ayushetty.eth",
         "https://ayushetty.me",
-        "https://ayushetty.me",
+        "https://v1.ayushetty.me",
       ],
       knowsAbout: [
         "TypeScript",

@@ -985,6 +985,16 @@ export function AboutEditorial() {
               </a>
               <span className="text-zinc-700">/</span>
               <a
+                href="https://instagram.com/ayushetty.eth"
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="INSTAGRAM"
+                className="transition-colors hover:text-[#D6B48C]"
+              >
+                INSTAGRAM
+              </a>
+              <span className="text-zinc-700">/</span>
+              <a
                 href="mailto:ayush.avarch@gmail.com"
                 data-cursor="EMAIL"
                 className="transition-colors hover:text-[#D6B48C]"
