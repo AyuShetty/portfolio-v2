@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, FileDown, Layers } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileDown, Info, Layers, X } from "lucide-react";
 import { Preloader } from "@/components/Preloader";
 import { MagneticCursor } from "@/components/MagneticCursor";
 import { SmoothScroll, scrollToSection } from "@/components/SmoothScroll";
@@ -24,6 +24,7 @@ import { audioEngine } from "@/lib/audio";
 export default function HomePage() {
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [shaderTheme, setShaderTheme] = useState<ShaderThemeId>("titanium");
+  const [intentOpen, setIntentOpen] = useState(false);
   const heroContainerRef = useRef<HTMLDivElement>(null);
   const heroAnimatedRef = useRef(false);
 
@@ -124,8 +125,8 @@ export default function HomePage() {
           <HeroCanvas theme={shaderTheme} />
 
           {/* Top Minimal Telemetry Row */}
-          <div className="pointer-events-none relative z-10 flex flex-wrap items-center justify-between gap-4">
-            <div className="hero-reveal opacity-0">
+          <div className="pointer-events-none relative z-20 flex flex-wrap items-center justify-between gap-4">
+            <div className="hero-reveal opacity-0 pointer-events-auto relative flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#111114]/75 px-3.5 py-1 backdrop-blur-md">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
@@ -135,6 +136,68 @@ export default function HomePage() {
                   AYUSH SHETTY // V2
                 </span>
               </div>
+
+              <button
+                type="button"
+                data-cursor="INTENT"
+                onClick={() => {
+                  audioEngine.playClickHarmonic();
+                  setIntentOpen((prev) => !prev);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#111114]/75 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-[#D6B48C] backdrop-blur-md transition-colors hover:border-[#C89B6E] hover:text-[#F4F1EA] cursor-pointer"
+              >
+                <Info className="h-3 w-3" />
+                <span>WHY THIS FORM</span>
+              </button>
+
+              {intentOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Sculpture design intent"
+                  className="absolute left-0 top-10 z-30 w-80 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[#C89B6E]/40 bg-[#0D0D11]/95 p-4 font-mono shadow-2xl backdrop-blur-md sm:w-96"
+                >
+                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-2 text-[10px] tracking-[0.18em] text-[#D6B48C]">
+                    <span>OBJECT INTENT // PHILOSOPHY</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        audioEngine.playClickHarmonic();
+                        setIntentOpen(false);
+                      }}
+                      aria-label="Close intent panel"
+                      className="text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-3 space-y-2.5 text-[11px] leading-relaxed">
+                    <div>
+                      <span className="font-bold text-[#F4F1EA]">
+                        01. SPHERICAL SHELL
+                      </span>
+                      <p className="text-zinc-400">
+                        Analytical thinking &amp; structural clarity: holding complex systems together under real-world constraints.
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[#F4F1EA]">
+                        02. FLUID DEFORMATION
+                      </span>
+                      <p className="text-zinc-400">
+                        Adaptability in motion: reshaping in real time to new stacks, domains, and feedback without breaking form.
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-bold text-[#F4F1EA]">
+                        03. ORBITAL RING &amp; FIELD
+                      </span>
+                      <p className="text-zinc-400">
+                        Closed-loop iteration &amp; curiosity: shipping, measuring, and refining with intent.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="hero-reveal opacity-0 hidden md:flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#111114]/80 px-3 py-1.5 font-mono backdrop-blur-md">
