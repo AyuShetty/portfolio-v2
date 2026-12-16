@@ -287,7 +287,7 @@ export function CraftSectors() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-all duration-700 ease-out"
           style={{
-            background: `radial-gradient(circle at 65% 45%, ${activeChapter.glowRgba} 0%, rgba(9, 9, 11, 0.85) 55%, #09090B 100%)`,
+            background: `radial-gradient(circle at 65% 45%, ${activeChapter.glowRgba} 0%, transparent 65%)`,
           }}
         />
         <div className="pointer-events-none absolute inset-0 telemetry-grid opacity-30" />

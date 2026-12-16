@@ -57,10 +57,28 @@ export default function HomePage() {
 
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
+      try {
+        const saved = window.localStorage.getItem("ayu-ambient-tone");
+        if (saved === "day" || saved === "night") {
+          setAmbientTone(saved);
+          return;
+        }
+      } catch {
+        // Ignore storage errors
+      }
       setAmbientTone(getIstAmbientTone());
     });
     return () => window.cancelAnimationFrame(rafId);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.ambientTone = ambientTone;
+    try {
+      window.localStorage.setItem("ayu-ambient-tone", ambientTone);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [ambientTone]);
 
   // Throttled passive scroll listener modulating Web Audio low-pass filter
   useEffect(() => {
@@ -85,17 +103,15 @@ export default function HomePage() {
   const themeCfg = SHADER_THEMES[shaderTheme];
   const isAlabaster = shaderTheme === "alabaster";
   const isDay = ambientTone === "day";
-  const pageBg = isAlabaster
-    ? themeCfg.canvasBgHex
-    : isDay && shaderTheme === "titanium"
-      ? "#0D0D10"
-      : isDay && shaderTheme === "obsidian"
-        ? "#0E0D0C"
-        : themeCfg.canvasBgHex;
-  const vignetteEdge = isAlabaster
-    ? "rgba(18, 17, 16, 0.72)"
-    : isDay
-      ? "rgba(13, 13, 16, 0.72)"
+  const pageBg = isDay
+    ? "#F4F1EA"
+    : isAlabaster
+      ? themeCfg.canvasBgHex
+      : themeCfg.canvasBgHex;
+  const vignetteEdge = isDay
+    ? "rgba(244, 241, 234, 0.72)"
+    : isAlabaster
+      ? "rgba(18, 17, 16, 0.72)"
       : "rgba(9, 9, 11, 0.72)";
 
   return (
@@ -119,7 +135,9 @@ export default function HomePage() {
       <main
         data-ambient-tone={ambientTone}
         data-shader-theme={shaderTheme}
-        className="relative text-[#F4F1EA] transition-colors duration-700"
+        className={`relative transition-colors duration-500 ${
+          isDay ? "text-[#18181B]" : "text-[#F4F1EA]"
+        }`}
         style={{ backgroundColor: pageBg }}
       >
         {/* ACT 01 // THE LIQUID TITANIUM HERO STAGE */}
