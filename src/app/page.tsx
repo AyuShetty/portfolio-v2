@@ -78,6 +78,9 @@ export default function HomePage() {
     } catch {
       // Ignore storage errors
     }
+    window.dispatchEvent(
+      new CustomEvent("ayu:ambient-tone", { detail: ambientTone })
+    );
   }, [ambientTone]);
 
   // Throttled passive scroll listener modulating Web Audio low-pass filter

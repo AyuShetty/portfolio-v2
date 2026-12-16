@@ -180,7 +180,13 @@ body {
 
 [data-ambient-tone="day"] .bg-\[\#09090B\],
 [data-ambient-tone="day"] .bg-\[\#09090B\]\/90,
-[data-ambient-tone="day"] .bg-\[\#09090B\]\/95 {
+[data-ambient-tone="day"] .bg-\[\#09090B\]\/95,
+[data-ambient-tone="day"] .bg-\[\#06070A\],
+[data-ambient-tone="day"] .bg-\[\#06070A\]\/92,
+[data-ambient-tone="day"] .bg-\[\#050608\],
+[data-ambient-tone="day"] .bg-\[\#08080A\],
+[data-ambient-tone="day"] .bg-\[\#08080B\],
+[data-ambient-tone="day"] .bg-\[\#0B0B0E\] {
   background-color: #f4f1ea !important;
 }
 
@@ -192,7 +198,10 @@ body {
 [data-ambient-tone="day"] .bg-\[\#111114\]\/95,
 [data-ambient-tone="day"] .bg-\[\#0E0E12\],
 [data-ambient-tone="day"] .bg-\[\#0D0D11\],
-[data-ambient-tone="day"] .bg-\[\#0B0D14\]\/90 {
+[data-ambient-tone="day"] .bg-\[\#0B0D14\]\/90,
+[data-ambient-tone="day"] .bg-\[\#0C0E14\],
+[data-ambient-tone="day"] .bg-\[\#121216\],
+[data-ambient-tone="day"] .bg-\[\#121215\] {
   background-color: #ebe6dc !important;
 }
 
