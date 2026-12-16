@@ -25,20 +25,25 @@ import {
 } from "lucide-react";
 import {
   PROJECTS,
+  WIP_PROJECTS,
   type ProjectArtifact,
   type ProjectCategoryGroup,
   type ProjectPattern,
 } from "@/data/projects";
+import { getProjectTheme } from "@/lib/projectThemes";
 import { audioEngine } from "@/lib/audio";
 import { trackEvent } from "@/lib/analytics";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FILTERS: Array<"ALL" | ProjectCategoryGroup> = [
+type VaultFilter = "ALL" | ProjectCategoryGroup | "WIP";
+
+const FILTERS: VaultFilter[] = [
   "ALL",
   "AI / AGENTS",
   "FULL-STACK",
   "WEB3 / SYSTEMS",
+  "WIP",
 ];
 
 const STEP_Z = 560;
@@ -453,7 +458,7 @@ function ProjectVisualPreview({
 }
 
 export function ProjectVault() {
-  const [filter, setFilter] = useState<"ALL" | ProjectCategoryGroup>("ALL");
+  const [filter, setFilter] = useState<VaultFilter>("ALL");
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedProject, setSelectedProject] =
     useState<ProjectArtifact | null>(null);
@@ -472,7 +477,7 @@ export function ProjectVault() {
   const lastFocusedElRef = useRef<HTMLElement | null>(null);
   const archBulletRefs = useRef<Record<number, HTMLLIElement | null>>({});
   const mountRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const slabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const slabRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const plinthRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Respect user's reduced-motion preference by defaulting to flat grid
@@ -521,6 +526,7 @@ export function ProjectVault() {
 
   const filteredProjects = useMemo(() => {
     if (filter === "ALL") return PROJECTS;
+    if (filter === "WIP") return WIP_PROJECTS;
     return PROJECTS.filter((p) => p.categoryGroup === filter);
   }, [filter]);
 
@@ -865,7 +871,7 @@ export function ProjectVault() {
   );
 
   const handleFilterChange = useCallback(
-    (nextFilter: "ALL" | ProjectCategoryGroup) => {
+    (nextFilter: VaultFilter) => {
       if (nextFilter === filter) return;
       audioEngine.playClickHarmonic();
       const st = scrollTriggerRef.current;
@@ -1044,6 +1050,7 @@ export function ProjectVault() {
   }, [selectedProject, viewMode, handleStepCorridor, handleStepDrawer, closeCaseStudy]);
 
   const activeProject = filteredProjects[safeActiveIdx] ?? filteredProjects[0];
+  const activeTheme = getProjectTheme(activeProject?.id ?? "");
   const activeSurface = SURFACE_LABELS[safeActiveIdx % 4];
 
   // Corridor structural dimensions derived from tunnelRadius (capped for Safari CoreAnimation perf)
@@ -1282,14 +1289,12 @@ export function ProjectVault() {
               }}
               className="relative mt-6 h-[500px] overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#09090B] select-none focus:outline-none focus-visible:border-[#C89B6E]/60 sm:h-[560px] md:mt-4 md:h-auto md:min-h-[380px] md:flex-1"
             >
-              {/* Ambient Tunnel Depth Vignette + Active Bay Accent Glow */}
+              {/* Ambient Tunnel Depth Vignette + Active Bay Theme Glow */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
                 style={{
-                  background: `radial-gradient(circle at 50% 58%, ${
-                    activeProject?.accentColor ?? "#C89B6E"
-                  }14 0%, transparent 42%), radial-gradient(circle at 50% 50%, transparent 32%, rgba(9, 9, 11, 0.58) 78%, rgba(9, 9, 11, 0.94) 100%)`,
+                  background: `radial-gradient(circle at 50% 58%, ${activeTheme.accent}1C 0%, transparent 46%), radial-gradient(circle at 50% 50%, transparent 32%, rgba(9, 9, 11, 0.58) 78%, rgba(9, 9, 11, 0.94) 100%)`,
                 }}
               />
 
@@ -1474,7 +1479,10 @@ export function ProjectVault() {
             >
               {filteredProjects.map((project, index) => {
                 const isActive = index === safeActiveIdx;
+                const bayTheme = getProjectTheme(project.id);
                 const slotZ = -(BASE_Z + index * STEP_Z);
+                const depthOffsetX = isActive ? 0 : index % 2 === 0 ? -28 : 28;
+                const depthScale = isActive ? 1 : 0.92;
                 const surfaceTag = SURFACE_LABELS[index % 4];
 
                 return (
@@ -1493,7 +1501,8 @@ export function ProjectVault() {
                       height: 0,
                       transformStyle: "preserve-3d",
                       WebkitTransformStyle: "preserve-3d",
-                      transform: `translate3d(0px, 0px, ${slotZ}px)`,
+                      transform: `translate3d(${depthOffsetX}px, 0px, ${slotZ}px) scale(${depthScale})`,
+                      transition: "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
                       zIndex: isActive ? 100 : Math.max(1, 50 - index),
                     }}
                   >
@@ -1542,14 +1551,26 @@ export function ProjectVault() {
                     </div>
 
                     {/* Suspended Project Slab (zero backdrop-blur on 3D surface) */}
-                    <button
+                    <div
                       ref={(el) => {
                         slabRefs.current[project.id] = el;
                       }}
-                      type="button"
-                      data-cursor={isActive ? "OPEN" : "ROLL"}
+                      role="button"
+                      tabIndex={0}
+                      data-cursor={isActive ? "PEEK" : "ROLL"}
                       data-project-slab={project.id}
                       onMouseEnter={() => audioEngine.playHoverTick()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          if (isActive) {
+                            audioEngine.playClickHarmonic();
+                            openCaseStudy(project);
+                          } else {
+                            rollToIndex(index);
+                          }
+                        }
+                      }}
                       onClick={() => {
                         if (performance.now() < dragStateRef.current.suppressClickUntil) {
                           return;
@@ -1569,32 +1590,36 @@ export function ProjectVault() {
                         height: slabHeight,
                         backfaceVisibility: "hidden",
                         WebkitBackfaceVisibility: "hidden",
+                        borderColor: isActive ? `${bayTheme.accent}CC` : "rgba(255, 255, 255, 0.14)",
+                        backgroundColor: isActive ? bayTheme.surface : "#0B0B0E",
                         boxShadow: isActive
-                          ? "0 24px 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(200, 155, 110, 0.16)"
+                          ? `0 24px 70px rgba(0, 0, 0, 0.85), 0 0 38px ${bayTheme.accent}28`
                           : "0 16px 40px rgba(0, 0, 0, 0.75)",
                       }}
-                      className={`group flex flex-col overflow-hidden rounded-2xl border text-left transition-colors duration-300 cursor-pointer ${
-                        isActive
-                          ? "border-[#C89B6E]/80 bg-[#0E0E12]"
-                          : "border-white/15 bg-[#0B0B0E] hover:border-[#C89B6E]/45"
-                      }`}
+                      className="group flex flex-col overflow-hidden rounded-2xl border text-left transition-colors duration-300 cursor-pointer"
                     >
-                      {/* Top Copper Hairline Accent */}
+                      {/* Top Theme Hairline Accent */}
                       <div
                         aria-hidden="true"
                         className="h-[2px] w-full shrink-0"
                         style={{
                           background: isActive
-                            ? "linear-gradient(90deg, transparent, #C89B6E, #F4F1EA, #C89B6E, transparent)"
+                            ? `linear-gradient(90deg, transparent, ${bayTheme.accent}, ${bayTheme.secondary}, ${bayTheme.accent}, transparent)`
                             : "linear-gradient(90deg, transparent, rgba(228,228,231,0.2), transparent)",
                         }}
                       />
 
-                      {/* Upper Visual Preview */}
-                      <div className="relative h-[44%] w-full shrink-0 overflow-hidden border-b border-white/[0.08]">
+                      {/* Upper Visual Preview (50% height for 16:9 UI framing) */}
+                      <div className="relative h-[50%] w-full shrink-0 overflow-hidden border-b border-white/[0.08]">
                         <ProjectVisualPreview project={project} active={isActive} />
                         <div className="pointer-events-none absolute inset-x-3.5 top-2.5 flex items-center justify-between font-mono text-[9px] tracking-[0.2em]">
-                          <span className="rounded bg-[#09090B]/90 px-2 py-0.5 text-[#D6B48C] border border-[#C89B6E]/35">
+                          <span
+                            className="rounded border bg-[#09090B]/90 px-2 py-0.5"
+                            style={{
+                              borderColor: `${bayTheme.accent}55`,
+                              color: bayTheme.secondary,
+                            }}
+                          >
                             {`${project.index} // ${project.year}`}
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -1605,7 +1630,7 @@ export function ProjectVault() {
                               </span>
                             )}
                             <span className="rounded bg-[#09090B]/90 px-2 py-0.5 text-zinc-300 border border-white/10">
-                              {project.categoryGroup}
+                              {project.isWip ? "WIP" : project.categoryGroup}
                             </span>
                           </div>
                         </div>
@@ -1628,7 +1653,13 @@ export function ProjectVault() {
                         <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-2.5">
                           <div className="flex flex-wrap items-center gap-1.5 overflow-hidden">
                             {isActive && project.metrics[0] && (
-                              <span className="rounded-full border border-[#C89B6E]/40 bg-[#181410] px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.1em] text-[#D6B48C]">
+                              <span
+                                className="rounded-full border bg-[#09090B]/70 px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.1em]"
+                                style={{
+                                  borderColor: `${bayTheme.accent}66`,
+                                  color: bayTheme.secondary,
+                                }}
+                              >
                                 {project.metrics[0].value}
                               </span>
                             )}
@@ -1642,20 +1673,33 @@ export function ProjectVault() {
                             ))}
                           </div>
 
-                          <span
-                            className={`shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[9px] font-bold tracking-[0.16em] transition-colors ${
-                              isActive
-                                ? "bg-[#C89B6E] text-[#09090B] group-hover:bg-[#E4E4E7]"
-                                : "border border-white/15 bg-[#141418] text-zinc-300"
-                            }`}
-                          >
-                            <span>
-                              {isActive ? "OPEN CASE STUDY →" : "FOCUS →"}
+                          {isActive ? (
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <span className="hidden sm:inline-flex items-center rounded-full border border-white/15 bg-[#141418] px-2.5 py-1 font-mono text-[9px] tracking-[0.14em] text-zinc-300">
+                                PEEK
+                              </span>
+                              <Link
+                                href={`/projects/${project.id}`}
+                                data-cursor="OPEN"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  audioEngine.playClickHarmonic();
+                                }}
+                                className="inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[9px] font-bold tracking-[0.16em] text-[#09090B] transition-opacity hover:opacity-90"
+                                style={{ backgroundColor: bayTheme.accent }}
+                              >
+                                <span>OPEN PAGE</span>
+                                <ArrowUpRight className="h-3 w-3" />
+                              </Link>
+                            </div>
+                          ) : (
+                            <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#141418] px-3 py-1 font-mono text-[9px] font-bold tracking-[0.16em] text-zinc-300">
+                              <span>FOCUS →</span>
                             </span>
-                          </span>
+                          )}
                         </div>
                       </div>
-                    </button>
+                    </div>
                   </div>
                 );
               })}
